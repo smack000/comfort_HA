@@ -9,6 +9,7 @@ Merged from multiple forks:
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any
 
 from homeassistant.components.climate import (
@@ -25,6 +26,7 @@ from homeassistant.components.climate.const import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -573,31 +575,37 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         return bool(has_data) and self.device.available
 
     async def _send_command_and_refresh(self, commands: dict[str, Any]) -> None:
-        """Send command and ensure fresh status update."""
-        device_data = self.device.device_data
+        """Send a command. The coordinator shows it at once, on every entity."""
         _LOGGER.debug(
-            "send_command_and_refresh for %s: commands=%s, device_data spHeat=%s spCool=%s",
+            "send_command_and_refresh for %s: commands=%s",
             self.device.device_serial, commands,
-            device_data.get("spHeat"), device_data.get("spCool"),
         )
-
-        # Cache the command first
-        self.device.cache_commands(commands)
-
-        # Trigger a state update for this entity to reflect cached changes
-        _LOGGER.debug(
-            "Writing HA state (optimistic) for %s: target_temp_low=%s target_temp_high=%s target_temp=%s",
-            self.device.device_serial,
-            self.native_target_temperature_low, self.native_target_temperature_high,
-            self.native_target_temperature,
-        )
-        self.async_write_ha_state()
-
-        # Send the command and refresh the device
         await self.device.send_command(commands)
 
-        # Trigger another state update to reflect refreshed changes
-        self.async_write_ha_state()
+    def _setpoint(self, value: float, mode: str) -> float:
+        """An HA setpoint as Kumo Celsius, refused if outside its mode's limits.
+
+        min_temp/max_temp span every mode, so HA's own check lets through, say,
+        52 F in cool, where the unit's lowest cool setpoint is 61 F (16 C).
+        mode is "cool" for spCool and "heat" for spHeat, in heat_cool too: the
+        profile's "auto" minimum (16 C) is above the 15.5 C (60 F) spHeat that
+        Austin's units take in heat_cool.
+        """
+        if not math.isfinite(value):
+            raise ServiceValidationError(f"Temperature {value} is not a number")
+        celsius = self._ha_to_kumo(value)
+        profile = self.device.profile_data
+        profile_data = (profile[0] if isinstance(profile, list) else profile) if profile else {}
+        mins = profile_data.get("minimumSetPoints", {})
+        maxs = profile_data.get("maximumSetPoints", {})
+        low = mins.get(mode, 16.0)
+        high = maxs.get(mode, 30.0)
+        if not low <= celsius <= high:
+            raise ServiceValidationError(
+                f"{value} is outside the {self.name} {mode} range "
+                f"{self._kumo_to_ha(low)} to {self._kumo_to_ha(high)}"
+            )
+        return celsius
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set new target HVAC mode."""
@@ -658,8 +666,15 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
             target_temp_high = kwargs.get(ATTR_TARGET_TEMP_HIGH)
             target_temp_low = kwargs.get(ATTR_TARGET_TEMP_LOW)
 
+            if kwargs.get(ATTR_TEMPERATURE) is not None and (
+                target_temp_high is None and target_temp_low is None
+            ):
+                raise ServiceValidationError(
+                    "heat_cool takes target_temp_low and target_temp_high, not temperature"
+                )
+
             if target_temp_high is not None:
-                commands["spCool"] = self._ha_to_kumo(target_temp_high)
+                commands["spCool"] = self._setpoint(target_temp_high, "cool")
             else:
                 # Maintain existing high setpoint
                 sp_cool = device_data.get("spCool")
@@ -667,7 +682,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
                     commands["spCool"] = sp_cool
 
             if target_temp_low is not None:
-                commands["spHeat"] = self._ha_to_kumo(target_temp_low)
+                commands["spHeat"] = self._setpoint(target_temp_low, "heat")
             else:
                 # Maintain existing low setpoint
                 sp_heat = device_data.get("spHeat")
@@ -677,28 +692,30 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
             # Handle single setpoint modes
             target_temp = kwargs.get(ATTR_TEMPERATURE)
 
-            # Surface — rather than silently drop — a dual-setpoint range that
-            # was passed for a mode that can't use it (the original footgun).
+            # Refuse - rather than drop - a setpoint the effective mode cannot
+            # use, so the call fails instead of reporting success.
             if target_temp is None and (
                 kwargs.get(ATTR_TARGET_TEMP_LOW) is not None
                 or kwargs.get(ATTR_TARGET_TEMP_HIGH) is not None
             ):
-                _LOGGER.warning(
-                    "set_temperature for %s supplied target_temp_low/high but the "
-                    "effective mode is %s (not heat_cool); range setpoints ignored. "
-                    "Pass hvac_mode: heat_cool to set a temperature range.",
-                    self.device.device_serial, hvac_mode,
+                raise ServiceValidationError(
+                    f"A temperature range needs heat_cool; the mode is {hvac_mode}. "
+                    "Pass hvac_mode: heat_cool to set a range."
+                )
+            if target_temp is not None and hvac_mode not in (HVACMode.COOL, HVACMode.HEAT):
+                raise ServiceValidationError(
+                    f"A temperature can be set in heat or cool; the mode is {hvac_mode}"
                 )
 
             if target_temp is not None:
                 if hvac_mode == HVACMode.COOL:
-                    commands["spCool"] = self._ha_to_kumo(target_temp)
+                    commands["spCool"] = self._setpoint(target_temp, "cool")
                     # Maintain heat setpoint
                     sp_heat = device_data.get("spHeat")
                     if sp_heat is not None:
                         commands["spHeat"] = sp_heat
                 elif hvac_mode == HVACMode.HEAT:
-                    commands["spHeat"] = self._ha_to_kumo(target_temp)
+                    commands["spHeat"] = self._setpoint(target_temp, "heat")
                     # Maintain cool setpoint
                     sp_cool = device_data.get("spCool")
                     if sp_cool is not None:

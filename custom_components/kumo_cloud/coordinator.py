@@ -1,12 +1,15 @@
-from datetime import datetime, timedelta, timezone
+from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 import asyncio
 import logging
+import math
 
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 
 from .api import KumoCloudAPI, KumoCloudAuthError, KumoCloudConnectionError
 from .const import DOMAIN, DEFAULT_SCAN_INTERVAL, LOG_VERSION
@@ -28,6 +31,61 @@ PLACEHOLDER_VALUE = "unset"
 PLACEHOLDER_KEYS = ("operationMode", "fanSpeed", "airDirection")
 
 _NOT_GIVEN: Any = object()
+
+# A command the cloud accepted is shown until a report shows it, or until this
+# long after the unit's newest command was accepted; then the unit is read
+# again. A command not sent yet is never dropped by the window. The cloud
+# reports a command a poll or more after accepting it.
+PENDING_WINDOW = 300
+# Sends to one unit are at least this far apart: rapid commands may be dropped or
+# applied out of order by the cloud.
+MIN_SEND_GAP = 5.0
+# Setpoints are stored at 0.5 C steps; a report within this shows the command.
+SETPOINT_TOLERANCE = 0.26
+AUTO_MODES = ("auto", "autoCool", "autoHeat")
+
+QUEUED = "queued"
+IN_FLIGHT = "in_flight"
+SENT = "sent"
+FAILED = "failed"
+
+
+@dataclass(eq=False)
+class PendingCommand:
+    """One call's commands for one unit. Compared by identity."""
+
+    commands: dict[str, Any]
+    created: float
+    state: str = QUEUED
+    error: BaseException | None = None
+
+    def apply(self, record: dict[str, Any]) -> None:
+        """Change a report to show these commands done."""
+        record.update(self.commands)
+        mode = self.commands.get("operationMode")
+        if mode is not None and "power" not in self.commands:
+            # The cloud reports off as power 0; any other mode means on.
+            record["power"] = 0 if mode == "off" else 1
+
+    def shown_by(self, report: dict[str, Any]) -> bool:
+        """Whether a report shows every one of these commands done."""
+        for key, value in self.commands.items():
+            reported = report.get(key)
+            if key == "operationMode":
+                if value == "off":
+                    if report.get("power") != 0 and reported != "off":
+                        return False
+                elif value == "auto":
+                    if reported not in AUTO_MODES or report.get("power") == 0:
+                        return False
+                elif reported != value or report.get("power") == 0:
+                    return False
+            elif isinstance(value, (int, float)) and isinstance(reported, (int, float)):
+                if abs(float(value) - float(reported)) > SETPOINT_TOLERANCE:
+                    return False
+            elif reported != value:
+                return False
+        return True
 
 
 class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
@@ -64,17 +122,163 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         self.device_statuses: dict[str, dict[str, Any]] = {}
         self.zone_notifications: dict[str, dict[str, Any]] = {}
 
-        # Instance variable to store cached commands
-        self.cached_commands: dict[tuple[str, str], tuple[str, Any]] = {}
+        # Commands per unit, oldest first, until a report shows them. Shown over
+        # self.devices, which holds only what the cloud reported.
+        self.pending: dict[str, list[PendingCommand]] = {}
+        self._send_locks: dict[str, asyncio.Lock] = {}
+        self._last_send: dict[str, float] = {}
+        self._windows: dict[str, CALLBACK_TYPE] = {}
 
-    def _process_pending_commands(self, device_serial: str, device_detail: dict[str, Any]) -> None:
-        """Process cached commands and cull outdated commands for a device."""
-        self.cull_cached_commands(device_serial)
+    # ---- pending commands ---------------------------------------------------
 
-        # Reapply cached commands to the device details
-        for (cached_device_serial, command), (_, command_value) in self.cached_commands.items():
-            if cached_device_serial == device_serial:
-                device_detail[command] = command_value
+    def device_state(self, device_serial: str) -> dict[str, Any]:
+        """The unit's newest report with its pending commands applied, oldest first."""
+        record = dict(self.devices.get(device_serial, {}))
+        if not record:
+            return record
+        for command in self.pending.get(device_serial, []):
+            command.apply(record)
+        return record
+
+    @callback
+    def _note_report(self, device_serial: str, report: dict[str, Any]) -> None:
+        """Keep a report as soon as it is read, and clear the commands it shows.
+
+        Only the leading commands, and only ones the cloud accepted: a report from
+        before set-A-then-set-B may show neither, and must not clear B. Entities
+        read self.devices at once, so they never see a command cleared against a
+        report that is not there yet.
+        """
+        self.devices[device_serial] = report
+        queue = self.pending.get(device_serial)
+        while queue and queue[0].state == SENT and queue[0].shown_by(report):
+            queue.pop(0)
+        if not queue:
+            self._reschedule_window(device_serial)
+
+    @callback
+    def _remove_pending(self, device_serial: str, command: PendingCommand) -> None:
+        queue = self.pending.get(device_serial, [])
+        queue[:] = [c for c in queue if c is not command]
+        self._reschedule_window(device_serial)
+
+    @callback
+    def _reschedule_window(self, device_serial: str) -> None:
+        """The window ends PENDING_WINDOW after the newest remaining command."""
+        if cancel := self._windows.pop(device_serial, None):
+            cancel()
+        queue = self.pending.get(device_serial)
+        if not queue:
+            self.pending.pop(device_serial, None)
+            return
+        newest = max(c.created for c in queue)
+        delay = max(newest + PENDING_WINDOW - self.hass.loop.time(), 0)
+
+        @callback
+        def _expire(_now: Any) -> None:
+            self._windows.pop(device_serial, None)
+            queue = self.pending.get(device_serial, [])
+            # Commands not sent yet belong to a running call, which removes them
+            # itself if they are never sent.
+            queue[:] = [c for c in queue if c.state != SENT]
+            if not queue:
+                self.pending.pop(device_serial, None)
+            self.async_update_listeners()
+            self.hass.async_create_background_task(
+                self.async_refresh(), f"kumo_cloud window refresh {device_serial}"
+            )
+
+        self._windows[device_serial] = async_call_later(self.hass, delay, _expire)
+
+    async def async_send(self, device_serial: str, commands: dict[str, Any]) -> None:
+        """Send one call's commands to a unit, after the calls before it.
+
+        The commands show at once. Sends to a unit go one at a time, at least
+        MIN_SEND_GAP apart; commands queued behind a send go out together in the
+        next one (last write wins per key). Each caller gets its own result: a
+        refused send raises in every call whose commands it carried, and a caller
+        that is cancelled takes no other caller's commands with it.
+        """
+        entry = PendingCommand(dict(commands), self.hass.loop.time())
+        self.pending.setdefault(device_serial, []).append(entry)
+        self._reschedule_window(device_serial)
+        self.async_update_listeners()
+        try:
+            async with self._send_locks.setdefault(device_serial, asyncio.Lock()):
+                if entry.state == QUEUED:
+                    await self._send_queued(device_serial, entry)
+        except BaseException:
+            if entry.state in (QUEUED, FAILED):
+                self._remove_pending(device_serial, entry)
+            # A cancelled refresh does not tell the entities; tell them here.
+            self.async_update_listeners()
+            raise
+        if entry.error is not None:
+            raise entry.error
+
+    async def _send_queued(self, device_serial: str, owner: PendingCommand) -> None:
+        """Send every queued command of the unit as one batch. Caller holds the lock."""
+        loop = self.hass.loop
+        wait = self._last_send.get(device_serial, -math.inf) + MIN_SEND_GAP - loop.time()
+        if wait > 0:
+            _LOGGER.debug("Rate limiting device %s: waiting %.1fs", device_serial, wait)
+            await asyncio.sleep(wait)
+        batch = [c for c in self.pending.get(device_serial, []) if c.state == QUEUED]
+        to_send: dict[str, Any] = {}
+        for command in batch:
+            to_send.update(command.commands)
+            command.state = IN_FLIGHT
+        try:
+            response = await self._send_with_reauth(device_serial, to_send)
+        except Exception as err:
+            _LOGGER.error("Failed to send command to device %s: %s", device_serial, err)
+            for command in batch:
+                command.state = FAILED
+                command.error = err
+                self._remove_pending(device_serial, command)
+            self.async_update_listeners()
+            return
+        except BaseException:
+            # Cancelled while the request was out: it may have arrived. The
+            # owner's command is kept as sent; the others go back to the queue
+            # for their own callers to send.
+            for command in batch:
+                command.state = SENT if command is owner else QUEUED
+            raise
+        finally:
+            self._last_send[device_serial] = loop.time()
+        _LOGGER.debug(
+            "Sent command to device %s: %s, Response: %s", device_serial, to_send, response
+        )
+        # The window runs from when the cloud accepted the commands, not from
+        # when they were asked for: a command that waited behind the rate limit
+        # or a slow send must still get the whole window to be reported.
+        accepted = loop.time()
+        for command in batch:
+            command.state = SENT
+            command.created = accepted
+        self._reschedule_window(device_serial)
+        # Wait a moment for the command to be processed, then read the unit,
+        # unless a newer command is already waiting to go out.
+        await asyncio.sleep(1)
+        if not any(c.state == QUEUED for c in self.pending.get(device_serial, [])):
+            await self.async_refresh_device(device_serial)
+
+    async def _send_with_reauth(self, device_serial: str, commands: dict[str, Any]) -> Any:
+        """Send, logging in again once if the cloud answers 401."""
+        try:
+            return await self.api.send_command(device_serial, commands)
+        except KumoCloudAuthError as err:
+            _LOGGER.debug("Command rejected (%s); re-authenticating", err)
+        await self._reauthenticate()
+        return await self.api.send_command(device_serial, commands)
+
+    async def async_shutdown(self) -> None:
+        """Cancel the pending-command windows."""
+        for cancel in self._windows.values():
+            cancel()
+        self._windows = {}
+        await super().async_shutdown()
 
     def _fill_placeholders(
         self,
@@ -121,20 +325,23 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
         Tries the refresh token first. If the cloud rejects that too, logs in
         again with the stored credentials. Raises KumoCloudAuthError only when
-        the cloud rejects the credentials themselves.
+        the cloud rejects the credentials themselves. Holds the API's refresh
+        lock, so a poll and a command that both got a 401 do not refresh at
+        the same time and spend one refresh token twice.
         """
-        try:
-            await self.api.refresh_access_token()
-            return
-        except KumoCloudAuthError as err:
-            _LOGGER.debug("Token refresh rejected (%s); logging in again", err)
+        async with self.api._refresh_lock:
+            try:
+                await self.api.refresh_access_token()
+                return
+            except KumoCloudAuthError as err:
+                _LOGGER.debug("Token refresh rejected (%s); logging in again", err)
 
-        entry = self.config_entry
-        username = entry.data.get(CONF_USERNAME) if entry else None
-        password = entry.data.get(CONF_PASSWORD) if entry else None
-        if not username or not password:
-            raise KumoCloudAuthError("Refresh token rejected and no stored credentials")
-        await self.api.login(username, password)
+            entry = self.config_entry
+            username = entry.data.get(CONF_USERNAME) if entry else None
+            password = entry.data.get(CONF_PASSWORD) if entry else None
+            if not username or not password:
+                raise KumoCloudAuthError("Refresh token rejected and no stored credentials")
+            await self.api.login(username, password)
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from Kumo Cloud, re-authenticating once on a 401.
@@ -296,9 +503,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                         device_serial, device_detail, self.devices.get(device_serial, {})
                     )
 
-                # Process pending commands for the device
-                self._process_pending_commands(device_serial, device_detail)
-
+                # Kept at once, and the commands it shows are cleared.
+                self._note_report(device_serial, device_detail)
                 devices[device_serial] = device_detail
                 device_profiles[device_serial] = result_map.get("profile") or []
 
@@ -327,7 +533,10 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
         # Store the data for access by entities
         self.zones = zones
-        self.devices = devices
+        for gone in set(self.devices) - set(devices):
+            del self.devices[gone]
+            self.pending.pop(gone, None)
+            self._reschedule_window(gone)
         self.device_profiles = device_profiles
         self.wireless_sensors = wireless_sensors
         self.device_statuses = device_statuses
@@ -335,7 +544,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
         return {
             "zones": zones,
-            "devices": devices,
+            "devices": self.devices,
             "device_profiles": device_profiles,
             "wireless_sensors": wireless_sensors,
             "device_statuses": device_statuses,
@@ -367,25 +576,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 device_serial, device_detail, self.devices.get(device_serial, {})
             )
 
-            # Process pending commands for the device
-            self._process_pending_commands(device_serial, device_detail)
-
-            _LOGGER.debug(
-                "Device details for %s (after pending commands): roomTemp=%s, spHeat=%s, spCool=%s, "
-                "operationMode=%s, power=%s, fanSpeed=%s, airDirection=%s, humidity=%s",
-                device_serial,
-                device_detail.get("roomTemp"),
-                device_detail.get("spHeat"),
-                device_detail.get("spCool"),
-                device_detail.get("operationMode"),
-                device_detail.get("power"),
-                device_detail.get("fanSpeed"),
-                device_detail.get("airDirection"),
-                device_detail.get("humidity"),
-            )
-
-            # Update the cached device data
-            self.devices[device_serial] = device_detail
+            # Keep the report and clear the commands it shows.
+            self._note_report(device_serial, device_detail)
 
             # Update the coordinator's data dict
             self.data = {
@@ -405,74 +597,6 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         except Exception as err:
             _LOGGER.warning("Failed to refresh device %s: %s", device_serial, err)
 
-    def cache_command(self, device_serial: str, command: str, value: Any) -> None:
-        """Cache a command with its value and timestamp.
-
-        Cached commands are used for optimistic UI updates: after we send a
-        command the Kumo Cloud API may take an indeterminate amount of time to
-        reflect the new value in subsequent GET responses.  By storing the
-        sent value here and re-applying it over the polled data in
-        _process_pending_commands(), the UI immediately shows what the user
-        asked for rather than snapping back to the stale cloud value.  Entries
-        are evicted by cull_cached_commands() once they exceed the 60-second
-        TTL, by which point the cloud should have caught up.
-
-        Also immediately writes the value into coordinator.devices[serial] so
-        that async_write_ha_state() called right after cache_commands() picks
-        up the user's intent without waiting for the next device refresh.
-        """
-        current_time = datetime.now(timezone.utc).isoformat()
-        self.cached_commands[(device_serial, command)] = (current_time, value)
-        _LOGGER.debug(
-            "Cached command for device %s: %s=%s (cached_at=%s)",
-            device_serial, command, value, current_time
-        )
-        # Immediately apply to live device data so the first async_write_ha_state()
-        # after cache_commands() shows the user's new value rather than stale API data.
-        if device_serial in self.devices:
-            self.devices[device_serial][command] = value
-
-    def discard_cached_commands(self, device_serial: str, commands: Any) -> None:
-        """Forget cached (optimistic) values for commands that were never delivered.
-
-        Without this a command the cloud rejected kept being painted over the
-        polled data for up to a minute, so the entity went on showing a
-        setpoint the unit never received.
-        """
-        for command in list(commands):
-            if self.cached_commands.pop((device_serial, command), None) is not None:
-                _LOGGER.debug(
-                    "Discarded cached command %s for device %s (not delivered)",
-                    command, device_serial,
-                )
-
-    def cull_cached_commands(self, device_serial: str) -> None:
-        """Remove cached commands for a device that have exceeded the 60-second TTL."""
-        to_remove = []
-        now = datetime.now(timezone.utc)
-
-        for key, value in self.cached_commands.items():
-            cached_device_serial, command = key
-            cached_date, _ = value
-            cached_date_obj = datetime.fromisoformat(cached_date)
-            age = (now - cached_date_obj).total_seconds()
-
-            if cached_device_serial == device_serial and age >= 60:
-                _LOGGER.debug(
-                    "Evicting cached command %s for device %s (TTL expired, age=%.1fs)",
-                    command, cached_device_serial, age,
-                )
-                to_remove.append(key)
-
-        for key in to_remove:
-            del self.cached_commands[key]
-
-        if to_remove:
-            _LOGGER.debug(
-                "Culled %d TTL-expired cached commands for device %s. Remaining: %d",
-                len(to_remove), device_serial, len(self.cached_commands)
-            )
-
 class KumoCloudDevice:
     """Representation of a Kumo Cloud device."""
 
@@ -489,8 +613,6 @@ class KumoCloudDevice:
         self._zone_data: dict[str, Any] | None = None
         self._device_data: dict[str, Any] | None = None
         self._profile_data: list[dict[str, Any]] | None = None
-        self._send_lock = asyncio.Lock()
-        self._pending_commands: dict[str, Any] | None = None
 
     @property
     def zone_data(self) -> dict[str, Any]:
@@ -503,9 +625,8 @@ class KumoCloudDevice:
 
     @property
     def device_data(self) -> dict[str, Any]:
-        """Get the device data."""
-        # Always get fresh data from coordinator
-        return self.coordinator.devices.get(self.device_serial, {})
+        """The unit's newest report with its pending commands applied."""
+        return self.coordinator.device_state(self.device_serial)
 
     @property
     def profile_data(self) -> list[dict[str, Any]]:
@@ -558,140 +679,5 @@ class KumoCloudDevice:
         return f"{self.device_serial}_{self.zone_id}"
 
     async def send_command(self, commands: dict[str, Any]) -> None:
-        """Send a command to the device.
-
-        Enforces two rate-limiting guarantees:
-
-        1. **Serialization** — only one API call is in-flight at a time per
-           device.  If a second command arrives while one is already being sent,
-           it is held in a last-write-wins pending slot (_pending_commands) and
-           dispatched automatically once the in-flight call completes.
-
-        2. **Minimum inter-send gap** — after each send completes (including the
-           1-second settle sleep and a device refresh), a further delay is
-           inserted so that consecutive sends are always at least 5 seconds
-           apart.  This prevents the Kumo Cloud API from receiving rapid-fire
-           commands that it may silently drop or apply out of order.
-        """
-        if self._send_lock.locked():
-            if self._pending_commands is None:
-                self._pending_commands = {}
-            self._pending_commands.update(commands)
-            _LOGGER.debug(
-                "Command queued for device %s (in-flight): %s", self.device_serial, commands
-            )
-            return
-
-        async with self._send_lock:
-            to_send = commands
-            first_error: Exception | None = None
-            try:
-                while True:
-                    sent_at = asyncio.get_event_loop().time()
-                    try:
-                        response = await self.coordinator.api.send_command(self.device_serial, to_send)
-                        _LOGGER.debug(
-                            "Sent command to device %s: %s, Response: %s",
-                            self.device_serial, to_send, response,
-                        )
-
-                        # Wait a moment for the command to be processed
-                        await asyncio.sleep(1)
-
-                        # Only refresh when no newer command is already queued.
-                        # If a pending command exists, its cache entry already
-                        # reflects the user's latest intent; refreshing now would
-                        # briefly flash the stale intermediate value in the UI.
-                        if self._pending_commands is None:
-                            await self.coordinator.async_refresh_device(self.device_serial)
-
-                    except Exception as err:
-                        _LOGGER.error(
-                            "Failed to send command to device %s: %s", self.device_serial, err
-                        )
-                        if first_error is None:
-                            first_error = err
-                        # Forget the optimistic values of the batch that
-                        # failed, except keys a newer queued command has
-                        # since set again. Then refresh, so the UI goes back
-                        # to the confirmed cloud state.
-                        queued = self._pending_commands or {}
-                        self.coordinator.discard_cached_commands(
-                            self.device_serial,
-                            [key for key in to_send if key not in queued],
-                        )
-                        if self._pending_commands is None:
-                            try:
-                                await self.coordinator.async_refresh_device(self.device_serial)
-                            except Exception:
-                                pass
-                        # No `raise` here: commands queued behind the failed
-                        # one are still sent below, and the error is raised
-                        # once the queue is empty. Raising at this point left
-                        # them in _pending_commands, to be sent right AFTER
-                        # the next, newer command and so overwrite it.
-
-                    to_send = self._pending_commands
-                    self._pending_commands = None
-                    if to_send is None:
-                        break
-
-                    # Enforce a minimum 5-second gap between sends; the 1s sleep +
-                    # refresh above already count toward this.
-                    remaining = 5.0 - (asyncio.get_event_loop().time() - sent_at)
-                    if remaining > 0:
-                        _LOGGER.debug(
-                            "Rate limiting device %s: waiting %.1fs before next command",
-                            self.device_serial, remaining,
-                        )
-                        try:
-                            await asyncio.sleep(remaining)
-                        except asyncio.CancelledError:
-                            # Put the batch back so the handler below
-                            # accounts for it as well.
-                            to_send.update(self._pending_commands or {})
-                            self._pending_commands = to_send
-                            raise
-
-                    # Absorb any commands that arrived DURING the rate-limit
-                    # window (last-write-wins per key).  This prevents a stale
-                    # intermediate value (e.g. 63°F) from being sent to the cloud
-                    # after the user has already committed to a newer one (65°F).
-                    if self._pending_commands is not None:
-                        to_send.update(self._pending_commands)
-                        self._pending_commands = None
-                        _LOGGER.debug(
-                            "Merged commands arriving during rate-limit window "
-                            "for device %s; will send: %s",
-                            self.device_serial, to_send,
-                        )
-
-                    _LOGGER.debug(
-                        "Sending queued command for device %s: %s", self.device_serial, to_send
-                    )
-            except asyncio.CancelledError:
-                # The task draining the queue was cancelled (for example an
-                # automation in `restart` mode). Queued commands cannot be
-                # sent any more; drop them here, loudly, instead of leaving
-                # them to go out after some later, newer command.
-                dropped = self._pending_commands
-                self._pending_commands = None
-                if dropped:
-                    _LOGGER.warning(
-                        "Send to device %s was cancelled; dropping queued command %s",
-                        self.device_serial, dropped,
-                    )
-                    self.coordinator.discard_cached_commands(self.device_serial, dropped)
-                raise
-
-            if first_error is not None:
-                raise first_error
-
-    def cache_command(self, command: str, value: Any) -> None:
-        """Cache a command with its value and timestamp in the coordinator."""
-        self.coordinator.cache_command(self.device_serial, command, value)
-
-    def cache_commands(self, commands: dict[str, Any]) -> None:
-        """Cache multiple commands with their values and timestamps in the coordinator."""
-        for command, value in commands.items():
-            self.cache_command(command, value)
+        """Send a command to the unit; see KumoCloudDataUpdateCoordinator.async_send."""
+        await self.coordinator.async_send(self.device_serial, commands)
