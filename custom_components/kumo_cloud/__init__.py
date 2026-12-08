@@ -46,7 +46,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise ConfigEntryNotReady(f"Unable to connect: {err}") from err
 
     # Create the coordinator
-    coordinator = KumoCloudDataUpdateCoordinator(hass, api, entry.data[CONF_SITE_ID])
+    coordinator = KumoCloudDataUpdateCoordinator(
+        hass, api, entry.data[CONF_SITE_ID], config_entry=entry
+    )
 
     # Fetch initial data so we have data when entities are added
     await coordinator.async_config_entry_first_refresh()

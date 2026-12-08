@@ -3,6 +3,8 @@ from typing import Any
 import asyncio
 import logging
 
+from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.core import HomeAssistant
 
@@ -19,16 +21,39 @@ class _VersionedLogger(logging.LoggerAdapter):
 
 _LOGGER = _VersionedLogger(logging.getLogger(__name__))
 
+# The cloud briefly serves a placeholder record while an adapter reconnects:
+# operationMode / fanSpeed / airDirection are the literal string "unset" and
+# roomTemp is 0. Seen at Austin 2026-11-28 18:03 CT on two units for one poll.
+PLACEHOLDER_VALUE = "unset"
+PLACEHOLDER_KEYS = ("operationMode", "fanSpeed", "airDirection")
+
+_NOT_GIVEN: Any = object()
+
+
 class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
     """Class to manage fetching Kumo Cloud data."""
 
-    def __init__(self, hass: HomeAssistant, api: KumoCloudAPI, site_id: str) -> None:
-        """Initialize the coordinator."""
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        api: KumoCloudAPI,
+        site_id: str,
+        config_entry: Any = _NOT_GIVEN,
+    ) -> None:
+        """Initialize the coordinator.
+
+        Pass the config entry explicitly; Home Assistant otherwise finds it
+        through a context variable, which only works during entry setup.
+        """
+        kwargs: dict[str, Any] = {}
+        if config_entry is not _NOT_GIVEN:
+            kwargs["config_entry"] = config_entry
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
             update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
+            **kwargs,
         )
         self.api = api
         self.site_id = site_id
@@ -51,8 +76,104 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             if cached_device_serial == device_serial:
                 device_detail[command] = command_value
 
+    def _fill_placeholders(
+        self,
+        device_serial: str,
+        device_detail: dict[str, Any],
+        previous: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Replace the cloud's "unset" placeholder values with the last real ones.
+
+        Taken at face value a placeholder record made the climate entity
+        report hvac mode `off` and 0 C (32 F) for one poll, which looks like a
+        real mode change to any automation watching the entity. Each
+        placeholder field falls back to the value from the previous poll, or
+        to None (unknown) when there is none.
+        """
+        placeholder_keys = [
+            key for key in PLACEHOLDER_KEYS if device_detail.get(key) == PLACEHOLDER_VALUE
+        ]
+        if not placeholder_keys:
+            return device_detail
+
+        filled = dict(device_detail)
+        for key in placeholder_keys:
+            previous_value = previous.get(key)
+            filled[key] = None if previous_value == PLACEHOLDER_VALUE else previous_value
+
+        if "operationMode" in placeholder_keys:
+            # The whole record is a placeholder; its roomTemp of 0 is not a reading.
+            filled["roomTemp"] = previous.get("roomTemp")
+
+        # A whole placeholder record is worth a warning; a single field that
+        # is unset on its own may simply be a feature the unit lacks.
+        log = _LOGGER.warning if "operationMode" in placeholder_keys else _LOGGER.debug
+        log(
+            "Cloud returned placeholder values for %s (%s unset); "
+            "keeping the previous values for this poll",
+            device_serial,
+            ", ".join(placeholder_keys),
+        )
+        return filled
+
+    async def _reauthenticate(self) -> None:
+        """Get a working access token after the API answered 401.
+
+        Tries the refresh token first. If the cloud rejects that too, logs in
+        again with the stored credentials. Raises KumoCloudAuthError only when
+        the cloud rejects the credentials themselves.
+        """
+        try:
+            await self.api.refresh_access_token()
+            return
+        except KumoCloudAuthError as err:
+            _LOGGER.debug("Token refresh rejected (%s); logging in again", err)
+
+        entry = self.config_entry
+        username = entry.data.get(CONF_USERNAME) if entry else None
+        password = entry.data.get(CONF_PASSWORD) if entry else None
+        if not username or not password:
+            raise KumoCloudAuthError("Refresh token rejected and no stored credentials")
+        await self.api.login(username, password)
+
     async def _async_update_data(self) -> dict[str, Any]:
-        """Fetch data from Kumo Cloud.
+        """Fetch data from Kumo Cloud, re-authenticating once on a 401.
+
+        The retry is a single explicit second attempt. It used to be a
+        recursive call, which had no limit if the cloud kept answering 401
+        after a successful refresh, and it never fell back to a fresh login,
+        so a rejected refresh token left the integration failing until Home
+        Assistant was restarted.
+        """
+        try:
+            try:
+                return await self._fetch_all()
+            except KumoCloudAuthError as err:
+                _LOGGER.debug("Request rejected (%s); re-authenticating", err)
+
+            try:
+                await self._reauthenticate()
+            except KumoCloudAuthError as err:
+                # The stored credentials themselves were rejected: ask the
+                # user for new ones instead of failing every minute.
+                raise ConfigEntryAuthFailed(f"Authentication failed: {err}") from err
+
+            try:
+                return await self._fetch_all()
+            except KumoCloudAuthError as err:
+                raise UpdateFailed(
+                    f"Still rejected after re-authenticating: {err}"
+                ) from err
+
+        except (ConfigEntryAuthFailed, UpdateFailed):
+            raise
+        except KumoCloudConnectionError as err:
+            raise UpdateFailed(f"Error communicating with API: {err}") from err
+        except Exception as err:
+            raise UpdateFailed(f"Unexpected error: {err}") from err
+
+    async def _fetch_all(self) -> dict[str, Any]:
+        """Fetch zones and per-device data from Kumo Cloud.
 
         Two API endpoints provide device state. Understanding which fields come
         from each is important — they are NOT interchangeable:
@@ -90,131 +211,137 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         for zone-level metadata (hasSensor, connected as a fallback) and device
         discovery (deviceSerial, zone name).
         """
-        try:
-            # Get zones for the site
-            zones = await self.api.get_zones(self.site_id)
+        # Get zones for the site
+        zones = await self.api.get_zones(self.site_id)
 
-            # Get device details for each zone
-            devices = {}
-            device_profiles = {}
-            wireless_sensors = {}
-            device_statuses = {}
-            zone_notifications = {}
+        # Get device details for each zone
+        devices = {}
+        device_profiles = {}
+        wireless_sensors = {}
+        device_statuses = {}
+        zone_notifications = {}
 
-            for zone in zones:
-                if "adapter" in zone and zone["adapter"]:
-                    device_serial = zone["adapter"]["deviceSerial"]
-                    zone_id = zone["id"]
-                    has_sensor = zone["adapter"].get("hasSensor", False)
+        for zone in zones:
+            if "adapter" in zone and zone["adapter"]:
+                device_serial = zone["adapter"]["deviceSerial"]
+                zone_id = zone["id"]
+                has_sensor = zone["adapter"].get("hasSensor", False)
 
-                    # Build task list — fetch device data, profile, status, and
-                    # notification preferences in parallel; add wireless sensor
-                    # only for zones that have one (hasSensor flag).
-                    task_keys = ["detail", "profile", "status", "notifications"]
-                    tasks = [
-                        self.api.get_device_details(device_serial),
-                        self.api.get_device_profile(device_serial),
-                        self.api.get_device_status(device_serial),
-                        self.api.get_zone_notification_preferences(zone_id),
-                    ]
-                    # Also fetch wireless sensor data if the zone has one
-                    if has_sensor:
-                        task_keys.append("sensor")
-                        tasks.append(self.api.get_wireless_sensor(device_serial))
+                # Build task list — fetch device data, profile, status, and
+                # notification preferences in parallel; add wireless sensor
+                # only for zones that have one (hasSensor flag).
+                task_keys = ["detail", "profile", "status", "notifications"]
+                tasks = [
+                    self.api.get_device_details(device_serial),
+                    self.api.get_device_profile(device_serial),
+                    self.api.get_device_status(device_serial),
+                    self.api.get_zone_notification_preferences(zone_id),
+                ]
+                # Also fetch wireless sensor data if the zone has one
+                if has_sensor:
+                    task_keys.append("sensor")
+                    tasks.append(self.api.get_wireless_sensor(device_serial))
 
-                    results = await asyncio.gather(*tasks, return_exceptions=True)
+                results = await asyncio.gather(*tasks, return_exceptions=True)
 
-                    result_map: dict[str, Any] = {}
-                    for key, result in zip(task_keys, results):
-                        if isinstance(result, Exception):
-                            _LOGGER.debug("Failed to fetch %s for %s: %s", key, device_serial, result)
-                            result_map[key] = None
-                        else:
-                            result_map[key] = result
+                result_map: dict[str, Any] = {}
+                failed: set[str] = set()
+                for key, result in zip(task_keys, results):
+                    if isinstance(result, Exception):
+                        _LOGGER.debug("Failed to fetch %s for %s: %s", key, device_serial, result)
+                        result_map[key] = None
+                        failed.add(key)
+                    else:
+                        result_map[key] = result
 
-                    device_detail = result_map.get("detail")
-                    if device_detail is None:
-                        # GET /devices/{serial} failed (network error, timeout, or non-2xx
-                        # response). Rather than overwriting self.devices[serial] with an
-                        # empty dict — which would make the entity go unavailable for one
-                        # full 60-second poll cycle — fall back to whatever we fetched
-                        # successfully last time. Pending commands are still applied below,
-                        # so any in-flight optimistic UI updates remain valid.
-                        # On the very first poll this will be {} (no previous data), which
-                        # correctly leaves the entity unavailable until a fetch succeeds.
-                        previous = self.devices.get(device_serial, {})
-                        device_detail = dict(previous)  # shallow copy; values are scalars
-                        if previous:
-                            _LOGGER.warning(
-                                "Device details fetch failed for %s; retaining previous data",
-                                device_serial,
-                            )
-                        else:
-                            _LOGGER.warning(
-                                "Device details fetch failed for %s; no previous data to fall back to",
-                                device_serial,
-                            )
+                # A failed side fetch keeps last poll's value, the same as
+                # the device detail below. Otherwise one failed /profile
+                # request removed heat_cool from hvac_modes and reset the
+                # min/max setpoints for a minute, and the diagnostic sensors
+                # dropped to unknown. A fetch that succeeded with "nothing
+                # there" (404 -> None) is still taken as is.
+                if "profile" in failed:
+                    result_map["profile"] = self.device_profiles.get(device_serial)
+                if "status" in failed:
+                    result_map["status"] = self.device_statuses.get(device_serial)
+                if "notifications" in failed:
+                    result_map["notifications"] = self.zone_notifications.get(zone_id)
+                if "sensor" in failed:
+                    result_map["sensor"] = self.wireless_sensors.get(device_serial)
 
-                    # Process pending commands for the device
-                    self._process_pending_commands(device_serial, device_detail)
-
-                    devices[device_serial] = device_detail
-                    device_profiles[device_serial] = result_map.get("profile") or []
-
-                    if result_map.get("status"):
-                        device_statuses[device_serial] = result_map["status"]
-
-                    if result_map.get("notifications"):
-                        zone_notifications[zone_id] = result_map["notifications"]
-
-                    if has_sensor and result_map.get("sensor"):
-                        wireless_sensors[device_serial] = result_map["sensor"]
-
-                    _LOGGER.debug(
-                        "Device details fetched for %s: roomTemp=%s, spHeat=%s, spCool=%s, "
-                        "operationMode=%s, power=%s, fanSpeed=%s, airDirection=%s, humidity=%s",
-                        device_serial,
-                        device_detail.get("roomTemp"),
-                        device_detail.get("spHeat"),
-                        device_detail.get("spCool"),
-                        device_detail.get("operationMode"),
-                        device_detail.get("power"),
-                        device_detail.get("fanSpeed"),
-                        device_detail.get("airDirection"),
-                        device_detail.get("humidity"),
+                device_detail = result_map.get("detail")
+                if device_detail is None:
+                    # GET /devices/{serial} failed (network error, timeout, or non-2xx
+                    # response). Rather than overwriting self.devices[serial] with an
+                    # empty dict — which would make the entity go unavailable for one
+                    # full 60-second poll cycle — fall back to whatever we fetched
+                    # successfully last time. Pending commands are still applied below,
+                    # so any in-flight optimistic UI updates remain valid.
+                    # On the very first poll this will be {} (no previous data), which
+                    # correctly leaves the entity unavailable until a fetch succeeds.
+                    previous = self.devices.get(device_serial, {})
+                    device_detail = dict(previous)  # shallow copy; values are scalars
+                    if previous:
+                        _LOGGER.warning(
+                            "Device details fetch failed for %s; retaining previous data",
+                            device_serial,
+                        )
+                    else:
+                        _LOGGER.warning(
+                            "Device details fetch failed for %s; no previous data to fall back to",
+                            device_serial,
+                        )
+                else:
+                    device_detail = self._fill_placeholders(
+                        device_serial, device_detail, self.devices.get(device_serial, {})
                     )
 
-            # Store the data for access by entities
-            self.zones = zones
-            self.devices = devices
-            self.device_profiles = device_profiles
-            self.wireless_sensors = wireless_sensors
-            self.device_statuses = device_statuses
-            self.zone_notifications = zone_notifications
+                # Process pending commands for the device
+                self._process_pending_commands(device_serial, device_detail)
 
-            return {
-                "zones": zones,
-                "devices": devices,
-                "device_profiles": device_profiles,
-                "wireless_sensors": wireless_sensors,
-                "device_statuses": device_statuses,
-                "zone_notifications": zone_notifications,
-            }
+                devices[device_serial] = device_detail
+                device_profiles[device_serial] = result_map.get("profile") or []
 
-        except KumoCloudAuthError as err:
-            # Try to refresh token once
-            try:
-                await self.api.refresh_access_token()
-                # Retry the request
-                return await self._async_update_data()
-            except KumoCloudAuthError as refresh_err:
-                raise UpdateFailed(
-                    f"Authentication failed: {refresh_err}"
-                ) from refresh_err
-        except KumoCloudConnectionError as err:
-            raise UpdateFailed(f"Error communicating with API: {err}") from err
-        except Exception as err:
-            raise UpdateFailed(f"Unexpected error: {err}") from err
+                if result_map.get("status"):
+                    device_statuses[device_serial] = result_map["status"]
+
+                if result_map.get("notifications"):
+                    zone_notifications[zone_id] = result_map["notifications"]
+
+                if has_sensor and result_map.get("sensor"):
+                    wireless_sensors[device_serial] = result_map["sensor"]
+
+                _LOGGER.debug(
+                    "Device details fetched for %s: roomTemp=%s, spHeat=%s, spCool=%s, "
+                    "operationMode=%s, power=%s, fanSpeed=%s, airDirection=%s, humidity=%s",
+                    device_serial,
+                    device_detail.get("roomTemp"),
+                    device_detail.get("spHeat"),
+                    device_detail.get("spCool"),
+                    device_detail.get("operationMode"),
+                    device_detail.get("power"),
+                    device_detail.get("fanSpeed"),
+                    device_detail.get("airDirection"),
+                    device_detail.get("humidity"),
+                )
+
+        # Store the data for access by entities
+        self.zones = zones
+        self.devices = devices
+        self.device_profiles = device_profiles
+        self.wireless_sensors = wireless_sensors
+        self.device_statuses = device_statuses
+        self.zone_notifications = zone_notifications
+
+        return {
+            "zones": zones,
+            "devices": devices,
+            "device_profiles": device_profiles,
+            "wireless_sensors": wireless_sensors,
+            "device_statuses": device_statuses,
+            "zone_notifications": zone_notifications,
+        }
+
 
     async def async_refresh_device(self, device_serial: str) -> None:
         """Refresh a specific device's data immediately."""
@@ -234,6 +361,10 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 device_detail.get("fanSpeed"),
                 device_detail.get("airDirection"),
                 device_detail.get("humidity"),
+            )
+
+            device_detail = self._fill_placeholders(
+                device_serial, device_detail, self.devices.get(device_serial, {})
             )
 
             # Process pending commands for the device
@@ -300,6 +431,20 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         # after cache_commands() shows the user's new value rather than stale API data.
         if device_serial in self.devices:
             self.devices[device_serial][command] = value
+
+    def discard_cached_commands(self, device_serial: str, commands: Any) -> None:
+        """Forget cached (optimistic) values for commands that were never delivered.
+
+        Without this a command the cloud rejected kept being painted over the
+        polled data for up to a minute, so the entity went on showing a
+        setpoint the unit never received.
+        """
+        for command in list(commands):
+            if self.cached_commands.pop((device_serial, command), None) is not None:
+                _LOGGER.debug(
+                    "Discarded cached command %s for device %s (not delivered)",
+                    command, device_serial,
+                )
 
     def cull_cached_commands(self, device_serial: str) -> None:
         """Remove cached commands for a device that have exceeded the 60-second TTL."""
@@ -439,68 +584,108 @@ class KumoCloudDevice:
 
         async with self._send_lock:
             to_send = commands
-            while True:
-                sent_at = asyncio.get_event_loop().time()
-                try:
-                    response = await self.coordinator.api.send_command(self.device_serial, to_send)
-                    _LOGGER.debug(
-                        "Sent command to device %s: %s, Response: %s",
-                        self.device_serial, to_send, response,
-                    )
-
-                    # Wait a moment for the command to be processed
-                    await asyncio.sleep(1)
-
-                    # Only refresh when no newer command is already queued.
-                    # If a pending command exists, its cache entry already
-                    # reflects the user's latest intent; refreshing now would
-                    # briefly flash the stale intermediate value in the UI.
-                    if self._pending_commands is None:
-                        await self.coordinator.async_refresh_device(self.device_serial)
-
-                except Exception as err:
-                    _LOGGER.error(
-                        "Failed to send command to device %s: %s", self.device_serial, err
-                    )
-                    # Best-effort refresh so the UI reverts to confirmed cloud
-                    # state rather than staying on an optimistic cached value.
+            first_error: Exception | None = None
+            try:
+                while True:
+                    sent_at = asyncio.get_event_loop().time()
                     try:
-                        await self.coordinator.async_refresh_device(self.device_serial)
-                    except Exception:
-                        pass
-                    raise
+                        response = await self.coordinator.api.send_command(self.device_serial, to_send)
+                        _LOGGER.debug(
+                            "Sent command to device %s: %s, Response: %s",
+                            self.device_serial, to_send, response,
+                        )
 
-                to_send = self._pending_commands
-                self._pending_commands = None
-                if to_send is None:
-                    break
+                        # Wait a moment for the command to be processed
+                        await asyncio.sleep(1)
 
-                # Enforce a minimum 5-second gap between sends; the 1s sleep +
-                # refresh above already count toward this.
-                remaining = 5.0 - (asyncio.get_event_loop().time() - sent_at)
-                if remaining > 0:
-                    _LOGGER.debug(
-                        "Rate limiting device %s: waiting %.1fs before next command",
-                        self.device_serial, remaining,
-                    )
-                    await asyncio.sleep(remaining)
+                        # Only refresh when no newer command is already queued.
+                        # If a pending command exists, its cache entry already
+                        # reflects the user's latest intent; refreshing now would
+                        # briefly flash the stale intermediate value in the UI.
+                        if self._pending_commands is None:
+                            await self.coordinator.async_refresh_device(self.device_serial)
 
-                # Absorb any commands that arrived DURING the rate-limit
-                # window (last-write-wins per key).  This prevents a stale
-                # intermediate value (e.g. 63°F) from being sent to the cloud
-                # after the user has already committed to a newer one (65°F).
-                if self._pending_commands is not None:
-                    to_send.update(self._pending_commands)
+                    except Exception as err:
+                        _LOGGER.error(
+                            "Failed to send command to device %s: %s", self.device_serial, err
+                        )
+                        if first_error is None:
+                            first_error = err
+                        # Forget the optimistic values of the batch that
+                        # failed, except keys a newer queued command has
+                        # since set again. Then refresh, so the UI goes back
+                        # to the confirmed cloud state.
+                        queued = self._pending_commands or {}
+                        self.coordinator.discard_cached_commands(
+                            self.device_serial,
+                            [key for key in to_send if key not in queued],
+                        )
+                        if self._pending_commands is None:
+                            try:
+                                await self.coordinator.async_refresh_device(self.device_serial)
+                            except Exception:
+                                pass
+                        # No `raise` here: commands queued behind the failed
+                        # one are still sent below, and the error is raised
+                        # once the queue is empty. Raising at this point left
+                        # them in _pending_commands, to be sent right AFTER
+                        # the next, newer command and so overwrite it.
+
+                    to_send = self._pending_commands
                     self._pending_commands = None
-                    _LOGGER.debug(
-                        "Merged commands arriving during rate-limit window "
-                        "for device %s; will send: %s",
-                        self.device_serial, to_send,
-                    )
+                    if to_send is None:
+                        break
 
-                _LOGGER.debug(
-                    "Sending queued command for device %s: %s", self.device_serial, to_send
-                )
+                    # Enforce a minimum 5-second gap between sends; the 1s sleep +
+                    # refresh above already count toward this.
+                    remaining = 5.0 - (asyncio.get_event_loop().time() - sent_at)
+                    if remaining > 0:
+                        _LOGGER.debug(
+                            "Rate limiting device %s: waiting %.1fs before next command",
+                            self.device_serial, remaining,
+                        )
+                        try:
+                            await asyncio.sleep(remaining)
+                        except asyncio.CancelledError:
+                            # Put the batch back so the handler below
+                            # accounts for it as well.
+                            to_send.update(self._pending_commands or {})
+                            self._pending_commands = to_send
+                            raise
+
+                    # Absorb any commands that arrived DURING the rate-limit
+                    # window (last-write-wins per key).  This prevents a stale
+                    # intermediate value (e.g. 63°F) from being sent to the cloud
+                    # after the user has already committed to a newer one (65°F).
+                    if self._pending_commands is not None:
+                        to_send.update(self._pending_commands)
+                        self._pending_commands = None
+                        _LOGGER.debug(
+                            "Merged commands arriving during rate-limit window "
+                            "for device %s; will send: %s",
+                            self.device_serial, to_send,
+                        )
+
+                    _LOGGER.debug(
+                        "Sending queued command for device %s: %s", self.device_serial, to_send
+                    )
+            except asyncio.CancelledError:
+                # The task draining the queue was cancelled (for example an
+                # automation in `restart` mode). Queued commands cannot be
+                # sent any more; drop them here, loudly, instead of leaving
+                # them to go out after some later, newer command.
+                dropped = self._pending_commands
+                self._pending_commands = None
+                if dropped:
+                    _LOGGER.warning(
+                        "Send to device %s was cancelled; dropping queued command %s",
+                        self.device_serial, dropped,
+                    )
+                    self.coordinator.discard_cached_commands(self.device_serial, dropped)
+                raise
+
+            if first_error is not None:
+                raise first_error
 
     def cache_command(self, command: str, value: Any) -> None:
         """Cache a command with its value and timestamp in the coordinator."""
