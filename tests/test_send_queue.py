@@ -134,12 +134,12 @@ async def test_accepted_command_shows_until_a_report_shows_it(api, coordinator, 
 async def test_report_clears_only_leading_commands(api, coordinator, fast_sleep):
     """A then B: a report showing A clears A, and B is still shown."""
     device = await start(coordinator)
-    await device.send_command({"spCool": 22.0})
+    await device.send_command({"spCool": 22.0, "spHeat": 18.0})
     await device.send_command({"spCool": 25.0})
-    api.details[LIVING] = detail(spCool=25.0)  # shows B but not A
+    api.details[LIVING] = detail(spCool=25.0)  # shows B but not A's spHeat
     await coordinator.async_refresh_device(LIVING)
     assert len(coordinator.pending[LIVING]) == 2  # A is first and not shown
-    api.details[LIVING] = detail(spCool=22.0)  # the cloud has done A
+    api.details[LIVING] = detail(spCool=22.0, spHeat=18.0)  # the cloud has done A
     await coordinator.async_refresh_device(LIVING)
     assert len(coordinator.pending[LIVING]) == 1
     assert device.device_data["spCool"] == 25.0
@@ -171,11 +171,13 @@ async def test_cancelled_sender_does_not_drop_the_queued_command(api, coordinato
     first.cancel()
     with pytest.raises(asyncio.CancelledError):
         await first
+    api.details[LIVING] = detail(operationMode="heat")  # MODE not done (yet)
     api.send_gate.set()
     async with asyncio.timeout(5):
         await second
     assert sent(api) == [SCHEDULE]
-    assert device.device_data["spCool"] == 23.5
+    # MODE may have reached the cloud, so it stays shown, with SCHEDULE after it.
+    assert [c.commands for c in coordinator.pending[LIVING]] == [MODE, SCHEDULE]
 
 
 async def test_cancelled_sender_puts_back_the_commands_it_carried(
@@ -407,3 +409,155 @@ async def test_stored_tokens_are_refreshed_before_use():
     with patch("custom_components.kumo_cloud.KumoCloudAPI", API), pytest.raises(Stop):
         await async_setup_entry(None, entry)
     assert seen["expires"] is not None and seen["expires"] <= datetime.now()
+
+
+async def test_superseded_command_does_not_hold_the_queue(api, coordinator, fast_sleep):
+    """72, 73, 74 while dragging the card: 73 is never reported, and must not
+    keep 74 pending after the unit reports 74."""
+    device = await start(coordinator)
+    await device.send_command({"spCool": 22.0})
+    await device.send_command({"spCool": 25.0})
+    api.details[LIVING] = detail(spCool=25.0)
+    await coordinator.async_refresh_device(LIVING)
+    assert not coordinator.pending
+    api.details[LIVING] = detail(spCool=26.0)  # changed at the remote afterwards
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["spCool"] == 26.0
+
+
+async def test_merged_commands_clear_together(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    first = asyncio.create_task(device.send_command(dict(MODE)))
+    await asyncio.sleep(0)
+    async with asyncio.timeout(5):
+        await asyncio.gather(
+            first,
+            device.send_command({"spCool": 25.0, "spHeat": 20.0}),
+            device.send_command({"spCool": 24.0}),
+        )
+    api.details[LIVING] = detail(operationMode="autoCool", spCool=24.0, spHeat=20.0)
+    await coordinator.async_refresh_device(LIVING)
+    assert not coordinator.pending
+
+
+async def test_both_callers_cancelled_leaves_nothing_behind(api, coordinator, fast_sleep):
+    """B rides in A's send; B is cancelled, then A: B must not go out later."""
+    device = await start(coordinator)
+    api.send_gate = first_gate = asyncio.Event()
+    earlier = asyncio.create_task(device.send_command(dict(MODE)))
+    await settle()
+    a = asyncio.create_task(device.send_command({"spCool": 25.0}))
+    b = asyncio.create_task(device.send_command({"spHeat": 15.0}))
+    await settle()
+    api.send_gate = asyncio.Event()
+    first_gate.set()
+    async with asyncio.timeout(5):
+        await earlier
+        while coordinator.pending[LIVING][1].state != "in_flight":
+            await asyncio.sleep(0)
+    b.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await b
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await a
+    assert device.device_data["spHeat"] != 15.0
+    api.send_gate.set()
+    await device.send_command({"fanSpeed": "low"})  # hours later
+    assert sent(api)[-1] == {"fanSpeed": "low"}
+
+
+async def test_cancelled_owner_still_gets_a_window(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """Owner cancelled mid-send after the window ended: its command still expires."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.1)
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    task = asyncio.create_task(device.send_command({"spCool": 22.0}))
+    await _REAL_SLEEP(0.25)  # the window ends while the send is out
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert device.device_data["spCool"] == 22.0  # it may have arrived
+    await _REAL_SLEEP(0.3)
+    await settle()
+    assert device.device_data["spCool"] == 23.5
+    api.send_gate.set()
+
+
+async def test_window_end_publishes_no_stale_state(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """Reported only by the read at the window's end: no flash of the old value."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.05)
+    device = await start(coordinator)
+    await device.send_command({"spCool": 22.0})
+    seen: list[float] = []
+    remove = coordinator.async_add_listener(
+        lambda: seen.append(device.device_data["spCool"])
+    )
+    api.details[LIVING] = detail(spCool=22.0)  # the unit has now done it
+    await _REAL_SLEEP(0.2)
+    await settle()
+    remove()
+    assert seen and set(seen) == {22.0}
+
+
+async def test_setpoint_limits_in_celsius(lite_hass, api, coordinator, fast_sleep):
+    from homeassistant.util.unit_system import METRIC_SYSTEM
+
+    lite_hass.config.units = METRIC_SYSTEM
+    api.details = {LIVING: detail(operationMode="cool")}
+    entity = climate(lite_hass, await start(coordinator))
+    with pytest.raises(ServiceValidationError, match="Living and Kitchen cool range 16"):
+        await entity.async_set_temperature(temperature=15.5)
+    await entity.async_set_temperature(temperature=16)
+    assert sent(api)[-1]["spCool"] == 16.0
+
+
+async def test_window_runs_from_the_cancel(api, coordinator, fast_sleep, monkeypatch):
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.3)
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    task = asyncio.create_task(device.send_command({"spCool": 22.0}))
+    await _REAL_SLEEP(0.2)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    await _REAL_SLEEP(0.15)  # 0.35 after the ask, 0.15 after the cancel
+    assert device.device_data["spCool"] == 22.0
+    await _REAL_SLEEP(0.3)
+    await settle()
+    assert device.device_data["spCool"] == 23.5
+    api.send_gate.set()
+
+
+async def test_report_cannot_skip_a_command_set_again_by_a_failed_one(
+    api, coordinator, fast_sleep
+):
+    """A (accepted) then B (out, then refused): a report must still show A to clear it."""
+    device = await start(coordinator)
+    await device.send_command({"spCool": 22.0})
+    api.send_gate = asyncio.Event()
+    b = asyncio.create_task(device.send_command({"spCool": 25.0}))
+    await _REAL_SLEEP(0.01)
+    await coordinator.async_refresh_device(LIVING)  # 23.5: shows neither
+    api.send_results = [KumoCloudConnectionError("HTTP error: 500")]
+    api.send_gate.set()
+    with pytest.raises(KumoCloudConnectionError):
+        async with asyncio.timeout(5):
+            await b
+    assert device.device_data["spCool"] == 22.0
+
+
+async def test_no_window_armed_after_shutdown(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    task = asyncio.create_task(device.send_command({"spCool": 22.0}))
+    await settle()
+    await coordinator.async_shutdown()
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await task
+    assert coordinator._windows == {}
