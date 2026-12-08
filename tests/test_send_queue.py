@@ -1,15 +1,21 @@
-"""KumoCloudDevice.send_command: ordering, failures, cancellation."""
+"""Commands: order, merging, pending state, failures, cancellation, the window."""
 
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 
 import pytest
 
-from custom_components.kumo_cloud.api import KumoCloudConnectionError
+from homeassistant.components.climate import HVACMode
+from homeassistant.exceptions import ServiceValidationError
+
+from custom_components.kumo_cloud import coordinator as coordinator_module
+from custom_components.kumo_cloud.api import KumoCloudAuthError, KumoCloudConnectionError
+from custom_components.kumo_cloud.climate import KumoCloudClimate
 from custom_components.kumo_cloud.coordinator import KumoCloudDevice
 
-from .conftest import LIVING
+from .conftest import _REAL_SLEEP, LIVING, PROFILE, detail
 
 MODE = {"operationMode": "auto", "spCool": 24.5, "spHeat": 21.5}
 SCHEDULE = {"spCool": 23.5, "spHeat": 20.0}
@@ -26,6 +32,17 @@ async def settle() -> None:
         await asyncio.sleep(0)
 
 
+def climate(lite_hass, device) -> KumoCloudClimate:
+    entity = KumoCloudClimate(device)
+    entity.hass = lite_hass
+    entity.async_write_ha_state = lambda: None
+    return entity
+
+
+def sent(api) -> list[dict]:
+    return [commands for _, commands in api.sent]
+
+
 async def test_scheduler_pattern_mode_then_setpoints(api, coordinator, fast_sleep):
     """Replays Austin 2026-11-28 19:00:00: set_hvac_mode, then set_temperature 5 ms later.
 
@@ -36,96 +53,357 @@ async def test_scheduler_pattern_mode_then_setpoints(api, coordinator, fast_slee
     device = await start(coordinator)
     first = asyncio.create_task(device.send_command(dict(MODE)))
     await asyncio.sleep(0)
-    await device.send_command(dict(SCHEDULE))  # queued, returns at once
-    await first
+    async with asyncio.timeout(5):
+        await asyncio.gather(first, device.send_command(dict(SCHEDULE)))
 
-    assert api.sent == [(LIVING, MODE), (LIVING, SCHEDULE)]
+    assert sent(api) == [MODE, SCHEDULE]
     assert any(3.0 < delay <= 5.0 for delay in fast_sleep), fast_sleep
-    assert device._pending_commands is None
 
 
 async def test_failed_send_does_not_strand_the_queued_command(api, coordinator, fast_sleep):
-    """A queued command must not go out AFTER a later, newer one.
-
-    Before the fix: the mode command failed, the queued schedule setpoints
-    stayed in _pending_commands, and hours later they were sent 5 s after a
-    manual change, overwriting it. Sent order was MODE, MANUAL, SCHEDULE.
-    """
+    """A queued command must not go out AFTER a later, newer one."""
     device = await start(coordinator)
     api.send_results = [KumoCloudConnectionError("HTTP error: 500")]
 
     first = asyncio.create_task(device.send_command(dict(MODE)))
     await asyncio.sleep(0)
-    await device.send_command(dict(SCHEDULE))
-    with pytest.raises(KumoCloudConnectionError):
-        await first
+    async with asyncio.timeout(5):
+        results = await asyncio.gather(
+            first, device.send_command(dict(SCHEDULE)), return_exceptions=True
+        )
+    assert isinstance(results[0], KumoCloudConnectionError)
+    assert results[1] is None  # its own send worked: no error for it
 
-    # ...later, a manual change:
-    await device.send_command(dict(MANUAL))
+    await device.send_command(dict(MANUAL))  # ...later, a manual change
+    assert sent(api) == [MODE, SCHEDULE, MANUAL]
 
-    assert [commands for _, commands in api.sent] == [MODE, SCHEDULE, MANUAL]
-    assert api.sent[-1][1] == MANUAL
-    assert device._pending_commands is None
+
+async def test_error_reaches_every_caller_of_the_failed_batch(api, coordinator, fast_sleep):
+    """Two calls merged into one send that fails: both raise; the one before does not."""
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    first = asyncio.create_task(device.send_command(dict(MODE)))
+    await settle()
+    second = asyncio.create_task(device.send_command({"spCool": 25.0}))
+    third = asyncio.create_task(device.send_command({"spHeat": 19.0}))
+    await settle()
+    api.send_results = [None, KumoCloudConnectionError("HTTP error: 500")]
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        results = await asyncio.gather(first, second, third, return_exceptions=True)
+    assert results[0] is None
+    assert isinstance(results[1], KumoCloudConnectionError)
+    assert isinstance(results[2], KumoCloudConnectionError)
+    assert sent(api) == [MODE, {"spCool": 25.0, "spHeat": 19.0}]
+    # The refused values are not shown; the accepted mode still is.
+    state = device.device_data
+    assert (state["spCool"], state["spHeat"]) == (24.5, 21.5)
 
 
 async def test_failed_send_drops_its_optimistic_values(api, coordinator, fast_sleep):
-    """After a rejected command the entity must show the cloud's values again.
-
-    Before the fix the cached values were painted over polled data for up to
-    60 s more, although the comment said the refresh reverts the UI.
-    """
     device = await start(coordinator)
+    api.send_gate = asyncio.Event()
     api.send_results = [KumoCloudConnectionError("HTTP error: 500")]
-
-    device.cache_commands(MANUAL)
-    assert coordinator.devices[LIVING]["spCool"] == 22.0  # optimistic
+    task = asyncio.create_task(device.send_command(dict(MANUAL)))
+    await settle()
+    assert device.device_data["spCool"] == 22.0  # shown while it is out
+    api.send_gate.set()
     with pytest.raises(KumoCloudConnectionError):
-        await device.send_command(dict(MANUAL))
+        async with asyncio.timeout(5):
+            await task
+    assert device.device_data["spCool"] == 23.5  # cloud value again
+    assert device.device_data["spHeat"] == 20
+    assert not coordinator.pending
 
-    assert coordinator.cached_commands == {}
-    assert coordinator.devices[LIVING]["spCool"] == 23.5  # cloud value again
-    assert coordinator.devices[LIVING]["spHeat"] == 20
 
-
-async def test_successful_send_keeps_its_optimistic_values(api, coordinator, fast_sleep):
+async def test_accepted_command_shows_until_a_report_shows_it(api, coordinator, fast_sleep):
     device = await start(coordinator)
-    device.cache_commands(MANUAL)
     await device.send_command(dict(MANUAL))
-    # Cloud still answers the old setpoints; the cache covers the gap.
-    assert coordinator.devices[LIVING]["spCool"] == 22.0
+    assert coordinator.devices[LIVING]["spCool"] == 23.5  # the cloud has not caught up
+    assert device.device_data["spCool"] == 22.0  # the command is shown over it
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["spCool"] == 22.0
+    api.details[LIVING] = detail(spCool=22.0, spHeat=18.0)
+    await coordinator.async_refresh_device(LIVING)
+    assert not coordinator.pending
+    api.details[LIVING] = detail(spCool=26.0)  # changed at the remote afterwards
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["spCool"] == 26.0
 
 
-async def test_cancelled_sender_drops_the_queue_loudly(api, coordinator, fast_sleep, caplog):
-    """Cancelling the task that drains the queue must not strand a command.
-
-    Before the fix the queued command stayed behind silently and went out
-    after the next command: sent order was MODE, MANUAL, SCHEDULE.
-    """
+async def test_report_clears_only_leading_commands(api, coordinator, fast_sleep):
+    """A then B: a report showing A clears A, and B is still shown."""
     device = await start(coordinator)
-    api.send_gate = asyncio.Event()  # hold the first POST in flight
+    await device.send_command({"spCool": 22.0})
+    await device.send_command({"spCool": 25.0})
+    api.details[LIVING] = detail(spCool=25.0)  # shows B but not A
+    await coordinator.async_refresh_device(LIVING)
+    assert len(coordinator.pending[LIVING]) == 2  # A is first and not shown
+    api.details[LIVING] = detail(spCool=22.0)  # the cloud has done A
+    await coordinator.async_refresh_device(LIVING)
+    assert len(coordinator.pending[LIVING]) == 1
+    assert device.device_data["spCool"] == 25.0
 
+
+async def test_report_read_before_the_send_does_not_confirm_it(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    task = asyncio.create_task(device.send_command({"spCool": 22.0}))
+    await settle()
+    api.details[LIVING] = detail(spCool=22.0)  # set at the remote meanwhile
+    await coordinator.async_refresh_device(LIVING)
+    api.details[LIVING] = detail(spCool=23.5)  # and back
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await task
+    await coordinator.async_refresh_device(LIVING)  # lags the command
+    assert device.device_data["spCool"] == 22.0
+
+
+async def test_cancelled_sender_does_not_drop_the_queued_command(api, coordinator, fast_sleep):
+    """Cancelling the call whose send is out must not take others' commands with it."""
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
     first = asyncio.create_task(device.send_command(dict(MODE)))
     await settle()
-    device.cache_commands(SCHEDULE)
-    await device.send_command(dict(SCHEDULE))  # queued
+    second = asyncio.create_task(device.send_command(dict(SCHEDULE)))
+    await settle()
     first.cancel()
     with pytest.raises(asyncio.CancelledError):
         await first
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await second
+    assert sent(api) == [SCHEDULE]
+    assert device.device_data["spCool"] == 23.5
 
-    assert device._pending_commands is None
-    assert "dropping queued command" in caplog.text
-    assert (LIVING, "spCool") not in coordinator.cached_commands
 
-    api.send_gate = None
-    await device.send_command(dict(MANUAL))
-    assert [commands for _, commands in api.sent] == [MANUAL]
+async def test_cancelled_sender_puts_back_the_commands_it_carried(
+    api, coordinator, fast_sleep
+):
+    """A's send also carries B's command; A is cancelled while it is out: B is sent."""
+    device = await start(coordinator)
+    api.send_gate = first_gate = asyncio.Event()
+    earlier = asyncio.create_task(device.send_command(dict(MODE)))
+    await settle()
+    a = asyncio.create_task(device.send_command({"spCool": 25.0}))
+    b = asyncio.create_task(device.send_command({"spHeat": 19.0}))
+    await settle()
+    api.send_gate = asyncio.Event()  # holds the next send, A's batch
+    first_gate.set()
+    async with asyncio.timeout(5):
+        await earlier
+        while coordinator.pending[LIVING][1].state != "in_flight":  # A's batch is out
+            await asyncio.sleep(0)
+    assert coordinator.pending[LIVING][2].state == "in_flight"  # B rides with it
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await a
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await b
+    assert sent(api) == [MODE, {"spHeat": 19.0}]
+
+
+async def test_cancelled_queued_caller_sends_nothing(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    first = asyncio.create_task(device.send_command(dict(MODE)))
+    await settle()
+    second = asyncio.create_task(device.send_command({"spCool": 30.0}))
+    await settle()
+    assert device.device_data["spCool"] == 30.0
+    second.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await second
+    assert device.device_data["spCool"] == 24.5  # MODE's value, not the cancelled one
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await first
+    assert sent(api) == [MODE]
 
 
 async def test_commands_arriving_while_queued_merge_last_write_wins(api, coordinator, fast_sleep):
     device = await start(coordinator)
     first = asyncio.create_task(device.send_command(dict(MODE)))
     await asyncio.sleep(0)
-    await device.send_command({"spCool": 25.0, "spHeat": 20.0})
-    await device.send_command({"spCool": 24.0})
-    await first
-    assert [commands for _, commands in api.sent] == [MODE, {"spCool": 24.0, "spHeat": 20.0}]
+    async with asyncio.timeout(5):
+        await asyncio.gather(
+            first,
+            device.send_command({"spCool": 25.0, "spHeat": 20.0}),
+            device.send_command({"spCool": 24.0}),
+        )
+    assert sent(api) == [MODE, {"spCool": 24.0, "spHeat": 20.0}]
+
+
+async def test_window_ends_and_unit_is_read_again(api, coordinator, fast_sleep, monkeypatch):
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.05)
+    device = await start(coordinator)
+    await device.send_command(dict(MANUAL))
+    assert device.device_data["spCool"] == 22.0
+    calls = api.calls.count("get_zones")
+    await _REAL_SLEEP(0.2)
+    await settle()
+    assert device.device_data["spCool"] == 23.5  # never reported: the real value
+    assert not coordinator.pending
+    assert api.calls.count("get_zones") == calls + 1
+
+
+async def test_window_does_not_drop_a_command_not_yet_sent(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """The window starts when the cloud accepts the command, not when it was asked for."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.1)
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    task = asyncio.create_task(device.send_command(dict(MANUAL)))
+    await _REAL_SLEEP(0.3)  # longer than the window, still not sent
+    assert device.device_data["spCool"] == 22.0
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await task
+    await _REAL_SLEEP(0.03)
+    assert device.device_data["spCool"] == 22.0  # its window has just started
+    await _REAL_SLEEP(0.2)
+    await settle()
+    assert device.device_data["spCool"] == 23.5
+
+
+async def test_401_on_a_command_logs_in_again_and_sends_once_more(
+    api, coordinator, fast_sleep
+):
+    device = await start(coordinator)
+    api.send_results = [KumoCloudAuthError("Authentication failed")]
+    await device.send_command(dict(MANUAL))
+    assert sent(api) == [MANUAL, MANUAL]
+    assert "refresh" in api.calls
+    assert device.device_data["spCool"] == 22.0
+
+
+async def test_reauthentication_is_one_at_a_time(api, coordinator):
+    inside = 0
+    most = 0
+
+    async def refresh():
+        nonlocal inside, most
+        inside += 1
+        most = max(most, inside)
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        inside -= 1
+
+    api.refresh_access_token = refresh
+    async with asyncio.timeout(5):
+        await asyncio.gather(coordinator._reauthenticate(), coordinator._reauthenticate())
+    assert most == 1
+
+
+async def test_removed_unit_is_forgotten(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    await device.send_command(dict(MANUAL))
+    api.zones = []
+    await coordinator._async_update_data()
+    assert device.device_data == {}
+    assert not coordinator.pending
+
+
+# --- the climate entity on top of the queue ----------------------------------
+
+
+async def test_turn_on_from_off_then_set_temperature(lite_hass, api, coordinator, fast_sleep):
+    """Austin's pattern: turn_on, then set_temperature at once.
+
+    Before the fix the turn_on showed operationMode cool but power still 0,
+    so the entity stayed off and set_temperature, reading mode off, sent nothing.
+    """
+    api.details = {LIVING: detail(power=0, operationMode="off")}
+    entity = climate(lite_hass, await start(coordinator))
+    assert entity.hvac_mode == HVACMode.OFF
+    await entity.async_turn_on()
+    assert entity.hvac_mode == HVACMode.COOL
+    await entity.async_set_temperature(temperature=72)
+    assert sent(api)[-1]["spCool"] == 22.5
+
+
+async def test_setpoint_outside_the_mode_range_is_refused(lite_hass, api, coordinator):
+    """52 F is inside min_temp (heat goes to 10 C) but below cool's 16 C (61 F)."""
+    api.details = {LIVING: detail(operationMode="cool")}
+    entity = climate(lite_hass, await start(coordinator))
+    with pytest.raises(ServiceValidationError):
+        await entity.async_set_temperature(temperature=52)
+    assert api.sent == []
+    api.details = {LIVING: detail(operationMode="heat")}
+    await coordinator.async_refresh_device(LIVING)
+    await entity.async_set_temperature(temperature=52)  # 11 C: fine in heat
+    assert sent(api)[-1]["spHeat"] == 11.0
+
+
+async def test_heat_cool_range_checks_each_side(lite_hass, api, coordinator, fast_sleep):
+    """60 F low is Austin's normal heat_cool range; 89 F high is above cool's 31 C."""
+    entity = climate(lite_hass, await start(coordinator))
+    await entity.async_set_temperature(target_temp_low=60, target_temp_high=80)
+    assert sent(api)[-1] == {"spCool": 26.5, "spHeat": 15.5}
+    with pytest.raises(ServiceValidationError):
+        await entity.async_set_temperature(target_temp_low=60, target_temp_high=89)
+    # The high side is checked against cool's limits, the low side against heat's,
+    # not against the profile's "auto" limits.
+    api.profile = [
+        {
+            **PROFILE[0],
+            "minimumSetPoints": {"heat": 10, "cool": 16, "auto": 19},
+            "maximumSetPoints": {"heat": 31, "cool": 31, "auto": 26},
+        }
+    ]
+    await coordinator._async_update_data()
+    await entity.async_set_temperature(target_temp_low=60, target_temp_high=85)
+    assert sent(api)[-1] == {"spCool": 29.5, "spHeat": 15.5}
+
+
+@pytest.mark.parametrize(
+    ("mode", "kwargs"),
+    [
+        ("cool", {"target_temp_low": 65, "target_temp_high": 75}),
+        ("autoHeat", {"temperature": 70}),
+        ("vent", {"temperature": 70}),
+        ("cool", {"temperature": float("nan")}),
+    ],
+)
+async def test_set_temperature_that_cannot_apply_is_refused(
+    lite_hass, api, coordinator, mode, kwargs
+):
+    api.details = {LIVING: detail(operationMode=mode)}
+    entity = climate(lite_hass, await start(coordinator))
+    with pytest.raises(ServiceValidationError):
+        await entity.async_set_temperature(**kwargs)
+    assert api.sent == []
+
+
+async def test_stored_tokens_are_refreshed_before_use():
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from custom_components.kumo_cloud import async_setup_entry
+
+    seen = {}
+
+    class Stop(Exception):
+        pass
+
+    class API:
+        def __init__(self, hass):
+            self.access_token = None
+            self.token_expires_at = None
+
+        async def get_account_info(self):
+            seen["expires"] = self.token_expires_at
+            raise Stop
+
+    entry = SimpleNamespace(
+        data={
+            "username": "u", "password": "p", "site_id": "s",
+            "access_token": "a", "refresh_token": "r",
+        }
+    )
+    with patch("custom_components.kumo_cloud.KumoCloudAPI", API), pytest.raises(Stop):
+        await async_setup_entry(None, entry)
+    assert seen["expires"] is not None and seen["expires"] <= datetime.now()

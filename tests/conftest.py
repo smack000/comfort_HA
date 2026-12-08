@@ -91,6 +91,8 @@ class FakeAPI:
         self.username: str | None = None
         self.access_token: str | None = None
         self.refresh_token: str | None = None
+        self._refresh_lock = asyncio.Lock()
+        self.token_expires_at = None
 
     async def get_account_info(self) -> dict[str, Any]:
         self.calls.append("get_account_info")
@@ -166,9 +168,14 @@ def api() -> FakeAPI:
     return FakeAPI()
 
 
-@pytest.fixture
-def coordinator(lite_hass, api) -> KumoCloudDataUpdateCoordinator:
-    return KumoCloudDataUpdateCoordinator(lite_hass, api, "site-1", config_entry=None)
+@pytest_asyncio.fixture
+async def coordinator(lite_hass, api):
+    coordinator = KumoCloudDataUpdateCoordinator(
+        lite_hass, api, "site-1", config_entry=None
+    )
+    yield coordinator
+    # Cancel the pending-command windows so no timer outlives the test.
+    await coordinator.async_shutdown()
 
 
 @pytest.fixture

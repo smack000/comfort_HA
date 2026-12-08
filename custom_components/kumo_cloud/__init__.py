@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
@@ -27,6 +28,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         api.username = entry.data[CONF_USERNAME]
         api.access_token = entry.data["access_token"]
         api.refresh_token = entry.data["refresh_token"]
+        # The stored token's age is not known: refresh it before the first
+        # request. With no expiry set it was never refreshed ahead of time,
+        # and every request after it lapsed had to fail with 401 first.
+        api.token_expires_at = datetime.now()
 
     try:
         # Try to login or refresh tokens
