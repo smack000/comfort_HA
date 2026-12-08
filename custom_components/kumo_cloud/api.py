@@ -50,6 +50,11 @@ class KumoCloudAPI:
         self.access_token: str | None = None
         self.refresh_token: str | None = None
         self.token_expires_at: datetime | None = None
+        # Serializes token refreshes: the coordinator fires several requests
+        # in parallel and each one checks the token first. The refresh token
+        # is replaced on every refresh, so two refreshes with the same one
+        # must never run side by side.
+        self._refresh_lock = asyncio.Lock()
 
     async def login(self, username: str, password: str) -> dict[str, Any]:
         """Login to Kumo Cloud and return user data."""
@@ -83,10 +88,16 @@ class KumoCloudAPI:
 
                     return result
 
+        except KumoCloudError:
+            # Already classified (e.g. the 403 above). Without this clause the
+            # catch-all below turned a wrong password into a connection error,
+            # so the config flow said "cannot connect" and setup retried
+            # forever instead of asking for new credentials.
+            raise
         except asyncio.TimeoutError as err:
             raise KumoCloudConnectionError("Connection timeout") from err
         except ClientResponseError as err:
-            if err.status == 403:
+            if err.status in (401, 403):
                 raise KumoCloudAuthError("Invalid credentials") from err
             raise KumoCloudConnectionError(f"HTTP error: {err.status}") from err
         except Exception as err:
@@ -128,36 +139,51 @@ class KumoCloudAPI:
             raise KumoCloudConnectionError(
                 f"HTTP error during refresh: {err.status}"
             ) from err
+        except aiohttp.ClientError as err:
+            # DNS failure, refused connection, dropped socket...
+            raise KumoCloudConnectionError(
+                f"Connection error during refresh: {err}"
+            ) from err
 
     async def _ensure_token_valid(self) -> None:
         """Ensure access token is valid, refresh if needed."""
         if not self.access_token:
             raise KumoCloudAuthError("No access token available")
 
-        if (
+        if not self._token_needs_refresh():
+            return
+
+        async with self._refresh_lock:
+            # Another request may have refreshed while we waited for the lock.
+            if self._token_needs_refresh():
+                await self.refresh_access_token()
+
+    def _token_needs_refresh(self) -> bool:
+        """Return True when the access token is at or near its expiry."""
+        return bool(
             self.token_expires_at
             and datetime.now() + timedelta(seconds=TOKEN_EXPIRY_MARGIN)
             >= self.token_expires_at
-        ):
-            await self.refresh_access_token()
+        )
 
     async def _request(
         self, method: str, endpoint: str, data: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         """Make an authenticated request to the API."""
-        await self._ensure_token_valid()
-
         url = f"{self.base_url}/{API_VERSION}{endpoint}"
-        headers = {
-            "x-app-version": API_APP_VERSION,
-            "Authorization": f"Bearer {self.access_token}",
-            "Content-Type": "application/json",
-        }
 
         max_retries = 3
         base_delay = 60
-        
+
         for attempt in range(max_retries + 1):
+            # Checked on every attempt, not once: a retry can come minutes
+            # after the first try, by which time the token may have expired.
+            await self._ensure_token_valid()
+            headers = {
+                "x-app-version": API_APP_VERSION,
+                "Authorization": f"Bearer {self.access_token}",
+                "Content-Type": "application/json",
+            }
             try:
                 async with asyncio.timeout(30):
                     if method.upper() == "GET":
@@ -199,6 +225,12 @@ class KumoCloudAPI:
                     await asyncio.sleep(delay)
                     continue
                 raise KumoCloudConnectionError(f"HTTP error: {err.status}") from err
+            except aiohttp.ClientError as err:
+                # DNS failure, refused connection, dropped socket... Not
+                # retried here; the coordinator polls again in a minute.
+                raise KumoCloudConnectionError(f"Connection error: {err}") from err
+
+        raise KumoCloudConnectionError(f"Unsupported HTTP method: {method}")
 
     async def get_account_info(self) -> dict[str, Any]:
         """Get account information."""
