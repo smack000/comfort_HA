@@ -1,0 +1,185 @@
+"""Shared fixtures for the kumo_cloud tests.
+
+The tests run against the real Home Assistant package (base classes,
+exceptions, DataUpdateCoordinator) with a fake Kumo Cloud behind it. Nothing
+here talks to the network.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+import pytest_asyncio
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from homeassistant.core import HomeAssistant  # noqa: E402
+from homeassistant.helpers import frame  # noqa: E402
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM  # noqa: E402
+
+from custom_components.kumo_cloud.coordinator import (  # noqa: E402
+    KumoCloudDataUpdateCoordinator,
+)
+
+# Austin's three serials, as they appear in the Home Assistant log.
+_REAL_SLEEP = asyncio.sleep
+
+LIVING = "4134P0082100091F"
+SECOND = "4134P0082100073F"
+PRIMARY = "4134P0082100085F"
+
+PROFILE = [
+    {
+        "numberOfFanSpeeds": 5,
+        "hasVaneSwing": True,
+        "hasVaneDir": True,
+        "hasModeHeat": True,
+        "hasModeDry": True,
+        "hasModeVent": True,
+        "hasModeAuto": True,
+        "minimumSetPoints": {"heat": 10, "cool": 16, "auto": 16},
+        "maximumSetPoints": {"heat": 31, "cool": 31, "auto": 31},
+    }
+]
+
+
+def zone(serial: str, name: str, zone_id: str | None = None) -> dict[str, Any]:
+    return {
+        "id": zone_id or f"zone-{serial[-4:]}",
+        "name": name,
+        "adapter": {"deviceSerial": serial, "hasSensor": False, "connected": True},
+    }
+
+
+def detail(**overrides: Any) -> dict[str, Any]:
+    """A device record shaped like GET /v3/devices/{serial}."""
+    record = {
+        "roomTemp": 21.5,
+        "spHeat": 20,
+        "spCool": 23.5,
+        "operationMode": "autoHeat",
+        "power": 1,
+        "fanSpeed": "auto",
+        "airDirection": "vertical",
+        "humidity": 45,
+        "connected": True,
+    }
+    record.update(overrides)
+    return record
+
+
+class FakeAPI:
+    """Scriptable stand-in for KumoCloudAPI."""
+
+    def __init__(self) -> None:
+        self.zones: list[dict[str, Any]] = [zone(LIVING, "Living and Kitchen")]
+        self.details: dict[str, Any] = {LIVING: detail()}
+        self.profile: Any = PROFILE
+        self.status: Any = {"firmwareVersion": "02.08.08", "routerRssi": -40}
+        self.notifications: Any = None
+        self.sent: list[tuple[str, dict[str, Any]]] = []
+        self.send_results: list[Any] = []  # exceptions to raise, in order
+        self.zones_errors: list[Exception] = []
+        self.refresh_error: Exception | None = None
+        self.login_error: Exception | None = None
+        self.calls: list[str] = []
+        self.send_gate: asyncio.Event | None = None
+        self.username: str | None = None
+        self.access_token: str | None = None
+        self.refresh_token: str | None = None
+
+    async def get_account_info(self) -> dict[str, Any]:
+        self.calls.append("get_account_info")
+        return {}
+
+    async def get_zones(self, site_id: str) -> list[dict[str, Any]]:
+        self.calls.append("get_zones")
+        if self.zones_errors:
+            raise self.zones_errors.pop(0)
+        return self.zones
+
+    async def get_device_details(self, serial: str) -> dict[str, Any]:
+        value = self.details[serial]
+        if isinstance(value, Exception):
+            raise value
+        return dict(value)
+
+    async def get_device_profile(self, serial: str) -> Any:
+        if isinstance(self.profile, Exception):
+            raise self.profile
+        return self.profile
+
+    async def get_device_status(self, serial: str) -> Any:
+        if isinstance(self.status, Exception):
+            raise self.status
+        return self.status
+
+    async def get_zone_notification_preferences(self, zone_id: str) -> Any:
+        return self.notifications
+
+    async def get_wireless_sensor(self, serial: str) -> Any:
+        return None
+
+    async def refresh_access_token(self) -> None:
+        self.calls.append("refresh")
+        if self.refresh_error:
+            raise self.refresh_error
+
+    async def login(self, username: str, password: str) -> dict[str, Any]:
+        self.calls.append(f"login:{username}")
+        if self.login_error:
+            raise self.login_error
+        return {}
+
+    async def send_command(self, serial: str, commands: dict[str, Any]) -> dict[str, Any]:
+        await _REAL_SLEEP(0)  # a real request always yields to the loop
+        if self.send_gate is not None:
+            await self.send_gate.wait()
+        self.sent.append((serial, dict(commands)))
+        if self.send_results:
+            result = self.send_results.pop(0)
+            if isinstance(result, Exception):
+                raise result
+        return {"devices": [serial]}
+
+
+@pytest_asyncio.fixture
+async def lite_hass(tmp_path):
+    """A bare HomeAssistant object: enough for entities and the coordinator.
+
+    Named lite_hass so it does not hide the full `hass` fixture of
+    pytest-homeassistant-custom-component, which test_integration.py uses.
+    """
+    instance = HomeAssistant(str(tmp_path))
+    instance.config.units = US_CUSTOMARY_SYSTEM
+    frame.async_setup(instance)
+    yield instance
+    await instance.async_stop(force=True)
+
+
+@pytest.fixture
+def api() -> FakeAPI:
+    return FakeAPI()
+
+
+@pytest.fixture
+def coordinator(lite_hass, api) -> KumoCloudDataUpdateCoordinator:
+    return KumoCloudDataUpdateCoordinator(lite_hass, api, "site-1", config_entry=None)
+
+
+@pytest.fixture
+def fast_sleep(monkeypatch):
+    """Make asyncio.sleep return at once, recording the requested delays."""
+    real_sleep = asyncio.sleep
+    delays: list[float] = []
+
+    async def _sleep(delay: float, *args: Any, **kwargs: Any) -> None:
+        delays.append(delay)
+        await real_sleep(0)
+
+    monkeypatch.setattr(asyncio, "sleep", _sleep)
+    return delays

@@ -1,0 +1,160 @@
+"""KumoCloudAPI: error classification and token refresh."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import datetime, timedelta
+from typing import Any
+from unittest.mock import MagicMock
+
+import aiohttp
+import pytest
+
+from custom_components.kumo_cloud import api as api_module
+from custom_components.kumo_cloud.api import (
+    KumoCloudAPI,
+    KumoCloudAuthError,
+    KumoCloudConnectionError,
+)
+
+
+class FakeResponse:
+    def __init__(self, status: int = 200, payload: Any = None) -> None:
+        self.status = status
+        self._payload = payload if payload is not None else {}
+        self.content_type = "application/json"
+
+    def raise_for_status(self) -> None:
+        if self.status >= 400:
+            raise aiohttp.ClientResponseError(MagicMock(), (), status=self.status)
+
+    async def json(self) -> Any:
+        return self._payload
+
+    async def __aenter__(self) -> "FakeResponse":
+        return self
+
+    async def __aexit__(self, *exc: Any) -> bool:
+        return False
+
+
+class FakeSession:
+    """Answers from a queue; an exception in the queue is raised on connect."""
+
+    def __init__(self, *answers: Any) -> None:
+        self.answers = list(answers)
+        self.requests: list[tuple[str, str, Any]] = []
+
+    def _next(self, method: str, url: str, **kwargs: Any) -> FakeResponse:
+        self.requests.append((method, url, kwargs.get("json")))
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    def get(self, url: str, **kwargs: Any) -> FakeResponse:
+        return self._next("GET", url, **kwargs)
+
+    def post(self, url: str, **kwargs: Any) -> FakeResponse:
+        return self._next("POST", url, **kwargs)
+
+
+def make_api(monkeypatch, session: FakeSession) -> KumoCloudAPI:
+    monkeypatch.setattr(api_module, "async_get_clientsession", lambda hass: session)
+    client = KumoCloudAPI(MagicMock())
+    client.access_token = "access"
+    client.refresh_token = "refresh-0"
+    return client
+
+
+def dns_error() -> aiohttp.ClientConnectorError:
+    """The error in Austin's log: 'Timeout while contacting DNS servers'."""
+    return aiohttp.ClientConnectorDNSError(
+        MagicMock(host="app-prod.kumocloud.com", port=443, ssl=True),
+        OSError("Timeout while contacting DNS servers"),
+    )
+
+
+async def test_login_wrong_password_is_an_auth_error(monkeypatch):
+    """A 403 on /login must surface as KumoCloudAuthError.
+
+    Before the fix the catch-all `except Exception` re-wrapped it as
+    KumoCloudConnectionError, so the config flow answered "cannot connect"
+    and setup raised ConfigEntryNotReady (retry forever) instead of
+    ConfigEntryAuthFailed (ask for the password).
+    """
+    client = make_api(monkeypatch, FakeSession(FakeResponse(403)))
+    with pytest.raises(KumoCloudAuthError):
+        await client.login("user@example.com", "wrong")
+
+
+async def test_login_server_error_is_a_connection_error(monkeypatch):
+    client = make_api(monkeypatch, FakeSession(FakeResponse(503)))
+    with pytest.raises(KumoCloudConnectionError):
+        await client.login("user@example.com", "pw")
+
+
+async def test_login_stores_tokens(monkeypatch):
+    payload = {"token": {"access": "a1", "refresh": "r1"}}
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, payload)))
+    await client.login("user@example.com", "pw")
+    assert (client.access_token, client.refresh_token) == ("a1", "r1")
+
+
+async def test_request_dns_failure_is_a_connection_error(monkeypatch):
+    """Replays Austin 2026-11-27 03:07, 11-30 04:28 (DNS timeout on a GET).
+
+    aiohttp's connector error used to leave _request unclassified and reach
+    the coordinator's catch-all as "Unexpected error".
+    """
+    client = make_api(monkeypatch, FakeSession(dns_error()))
+    with pytest.raises(KumoCloudConnectionError, match="Connection error"):
+        await client.get_zones("site-1")
+
+
+async def test_refresh_dns_failure_is_a_connection_error(monkeypatch):
+    """Replays Austin 2026-12-01 15:06 (DNS timeout inside the token refresh)."""
+    client = make_api(monkeypatch, FakeSession(dns_error()))
+    client.token_expires_at = datetime.now() - timedelta(seconds=1)
+    with pytest.raises(KumoCloudConnectionError, match="during refresh"):
+        await client.get_zones("site-1")
+
+
+async def test_request_401_is_an_auth_error(monkeypatch):
+    client = make_api(monkeypatch, FakeSession(FakeResponse(401)))
+    with pytest.raises(KumoCloudAuthError):
+        await client.get_zones("site-1")
+
+
+async def test_parallel_requests_refresh_the_token_once(monkeypatch):
+    """The coordinator sends 4-5 requests at once per device.
+
+    With an expired token each of them used to start its own refresh with the
+    same refresh token.
+    """
+
+    class SlowRefreshSession(FakeSession):
+        def __init__(self) -> None:
+            super().__init__()
+            self.refreshes = 0
+
+        def post(self, url: str, **kwargs: Any) -> FakeResponse:
+            self.refreshes += 1
+            return SlowResponse(200, {"access": "a2", "refresh": "r2"})
+
+        def get(self, url: str, **kwargs: Any) -> FakeResponse:
+            return FakeResponse(200, {"ok": True})
+
+    class SlowResponse(FakeResponse):
+        async def json(self) -> Any:
+            await asyncio.sleep(0.01)
+            return self._payload
+
+    session = SlowRefreshSession()
+    client = make_api(monkeypatch, session)
+    client.token_expires_at = datetime.now() - timedelta(seconds=1)
+
+    await asyncio.gather(*(client.get_device_details("S") for _ in range(5)))
+
+    assert session.refreshes == 1
+    assert client.refresh_token == "r2"
