@@ -258,9 +258,11 @@ async def test_window_does_not_drop_a_command_not_yet_sent(
     monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.1)
     device = await start(coordinator)
     api.send_gate = asyncio.Event()
+    polls = api.calls.count("get_zones")
     task = asyncio.create_task(device.send_command(dict(MANUAL)))
     await _REAL_SLEEP(0.3)  # longer than the window, still not sent
     assert device.device_data["spCool"] == 22.0
+    assert api.calls.count("get_zones") - polls <= 1  # no reads back to back
     api.send_gate.set()
     async with asyncio.timeout(5):
         await task

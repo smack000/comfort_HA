@@ -185,16 +185,21 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
     @callback
     def _reschedule_window(self, device_serial: str) -> None:
-        """The window ends PENDING_WINDOW after the newest remaining command."""
+        """The window ends PENDING_WINDOW after the newest accepted command."""
         if cancel := self._windows.pop(device_serial, None):
             cancel()
         queue = self.pending.get(device_serial)
         if not queue:
             self.pending.pop(device_serial, None)
             return
-        if self._shut_down:
+        # Only accepted commands: an unsent one has no window yet (it gets one
+        # when the cloud accepts it). Counting it re-armed a window that had
+        # already ended, and the unit was read back to back while a slow send
+        # was out.
+        sent = [c for c in queue if c.state == SENT]
+        if self._shut_down or not sent:
             return
-        newest = max(c.created for c in queue)
+        newest = max(c.created for c in sent)
         delay = max(newest + PENDING_WINDOW - self.hass.loop.time(), 0)
 
         @callback
