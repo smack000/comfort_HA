@@ -233,11 +233,15 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         self.device = device
         self._attr_unique_id = device.unique_id
 
-        # Set up supported features based on device profile
-        self._setup_supported_features()
+    @property
+    def supported_features(self) -> ClimateEntityFeature:
+        """Return supported features based on the device profile.
 
-    def _setup_supported_features(self) -> None:
-        """Set up supported features based on device capabilities."""
+        Read from the current profile on every access. This used to be
+        computed once in __init__, so a profile fetch that failed on the first
+        poll left the entity without fan, swing and target-range support until
+        the next restart.
+        """
         features = (
             ClimateEntityFeature.TARGET_TEMPERATURE
             | ClimateEntityFeature.TURN_OFF
@@ -262,7 +266,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
             if profile_data.get("hasModeHeat", False):
                 features |= ClimateEntityFeature.TARGET_TEMPERATURE_RANGE
 
-        self._attr_supported_features = features
+        return features
 
     # ---- Device info --------------------------------------------------------
 
@@ -285,8 +289,14 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
 
     # ---- Temperature properties ---------------------------------------------
 
+    # Home Assistant 2026.11 renamed the climate temperature members to
+    # native_* (temperature_unit -> native_temperature_unit, and so on) and
+    # stops serving the old names in 2027.11. The properties below carry the
+    # new names; the old names are added at the end of the class when the
+    # installed Home Assistant predates the rename.
+
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement matching the HA configuration.
 
         When HA is configured for Fahrenheit we report in Fahrenheit and use
@@ -297,23 +307,23 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
 
     def _kumo_to_ha(self, celsius: float | None) -> float | None:
         """Convert a Kumo Cloud Celsius value to the HA display unit."""
-        if self.temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return _c_to_f(celsius)
         return celsius
 
     def _ha_to_kumo(self, temp: float) -> float:
         """Convert an HA temperature value to Kumo Cloud Celsius."""
-        if self.temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return _f_to_c(temp)
         return _round_temp_for_kumo(temp)
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._kumo_to_ha(self.device.device_data.get("roomTemp"))
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature for single-setpoint modes."""
         device_data = self.device.device_data
         hvac_mode = self.hvac_mode
@@ -327,14 +337,14 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         return None
 
     @property
-    def target_temperature_high(self) -> float | None:
+    def native_target_temperature_high(self) -> float | None:
         """Return the upper bound temperature for heat/cool mode."""
         if self.hvac_mode == HVACMode.HEAT_COOL:
             return self._kumo_to_ha(self.device.device_data.get("spCool"))
         return None
 
     @property
-    def target_temperature_low(self) -> float | None:
+    def native_target_temperature_low(self) -> float | None:
         """Return the lower bound temperature for heat/cool mode."""
         if self.hvac_mode == HVACMode.HEAT_COOL:
             return self._kumo_to_ha(self.device.device_data.get("spHeat"))
@@ -351,7 +361,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         else:
             min_c = 16.0
 			
-        if self.temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return _c_to_f(min_c)
 					
         return min_c
@@ -367,7 +377,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         else:
             max_c = 30.0
 
-        if self.temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return _c_to_f(max_c)
 					
         return max_c
@@ -382,13 +392,18 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         cleanly to a sub-integer Celsius value, so integer degrees are the
         minimum meaningful precision in Fahrenheit.
         """
-        if self.temperature_unit == UnitOfTemperature.FAHRENHEIT:
+        if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
             return 1.0
         return 0.5
 
     @property
-    def hvac_mode(self) -> HVACMode:
-        """Return current HVAC mode."""
+    def hvac_mode(self) -> HVACMode | None:
+        """Return current HVAC mode.
+
+        A mode this integration does not know is reported as unknown (None),
+        not as `off`: `off` is a real state that automations act on, and the
+        unit is powered on.
+        """
         device_data = self.device.device_data
         operation_mode = device_data.get("operationMode", OPERATION_MODE_OFF)
         power = device_data.get("power", 0)
@@ -396,7 +411,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         if power == 0:
             return HVACMode.OFF
 
-        return KUMO_TO_HVAC_MODE.get(operation_mode, HVACMode.OFF)
+        return KUMO_TO_HVAC_MODE.get(operation_mode)
 
     @property
     def hvac_modes(self) -> list[HVACMode]:
@@ -429,6 +444,8 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
     def hvac_action(self) -> HVACAction | None:
         """Return current HVAC action based on actual device status."""
         hvac_mode = self.hvac_mode
+        if hvac_mode is None:
+            return None
         if hvac_mode == HVACMode.OFF:
             return HVACAction.OFF
 
@@ -457,23 +474,23 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         ):
             # For auto mode, determine action based on current vs target temperature.
             # Dead-band is 0.5°C / 1°F — scale to whichever unit we're reporting in.
-            dead_band = 1.0 if self.temperature_unit == UnitOfTemperature.FAHRENHEIT else 0.5
-            current_temp = self.current_temperature
+            dead_band = 1.0 if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT else 0.5
+            current_temp = self.native_current_temperature
 
             if current_temp is not None:
                 # For autoCool/autoHeat, use the specific mode's action
                 if operation_mode == OPERATION_MODE_AUTO_COOL:
-                    target_temp = self.target_temperature_high
+                    target_temp = self.native_target_temperature_high
                     if target_temp is not None and current_temp > target_temp + dead_band:
                         return HVACAction.COOLING
                 elif operation_mode == OPERATION_MODE_AUTO_HEAT:
-                    target_temp = self.target_temperature_low
+                    target_temp = self.native_target_temperature_low
                     if target_temp is not None and current_temp < target_temp - dead_band:
                         return HVACAction.HEATING
                 else:
                     # For generic auto mode, check both setpoints
-                    high_temp = self.target_temperature_high
-                    low_temp = self.target_temperature_low
+                    high_temp = self.native_target_temperature_high
+                    low_temp = self.native_target_temperature_low
 
                     if high_temp is not None and current_temp > high_temp + dead_band:
                         return HVACAction.COOLING
@@ -571,7 +588,8 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         _LOGGER.debug(
             "Writing HA state (optimistic) for %s: target_temp_low=%s target_temp_high=%s target_temp=%s",
             self.device.device_serial,
-            self.target_temperature_low, self.target_temperature_high, self.target_temperature,
+            self.native_target_temperature_low, self.native_target_temperature_high,
+            self.native_target_temperature,
         )
         self.async_write_ha_state()
 
@@ -717,7 +735,13 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         device_data = self.device.device_data
         operation_mode = device_data.get("operationMode", OPERATION_MODE_COOL)
 
-        if operation_mode == OPERATION_MODE_OFF:
+        if operation_mode in (OPERATION_MODE_AUTO_COOL, OPERATION_MODE_AUTO_HEAT):
+            # autoCool / autoHeat are what the cloud REPORTS while a unit in
+            # auto is cooling or heating. The mode to command is "auto".
+            operation_mode = OPERATION_MODE_AUTO
+        elif operation_mode not in HVAC_TO_KUMO_MODE.values() or (
+            operation_mode == OPERATION_MODE_OFF
+        ):
             operation_mode = OPERATION_MODE_COOL
 
         commands = {"operationMode": operation_mode}
@@ -736,3 +760,11 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
     async def async_turn_off(self) -> None:
         """Turn the entity off."""
         await self._send_command_and_refresh({"operationMode": OPERATION_MODE_OFF})
+
+    # Home Assistant before 2026.11 reads the old member names.
+    if not hasattr(ClimateEntity, "native_temperature_unit"):
+        temperature_unit = native_temperature_unit
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
+        target_temperature_high = native_target_temperature_high
+        target_temperature_low = native_target_temperature_low
