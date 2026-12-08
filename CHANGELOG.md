@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.3.2] - 2026-12-08
+
+Fixes from a code review against a live install's logs. Tests are in `tests/` (`pytest`; they run against the real Home Assistant package with a fake cloud).
+
+### Fixed
+- **Placeholder records no longer show as `off`.** While an adapter reconnects the cloud can serve one record with `operationMode`, `fanSpeed` and `airDirection` set to the string `unset` and `roomTemp` 0. The climate entity reported hvac mode `off` and 32 °F / 0 °C for that poll. Those fields now keep the previous poll's value (unknown if there is none) and a warning is logged.
+- An operation mode the integration does not know is reported as unknown, not `off`.
+- A wrong password on login is an authentication error again. The catch-all in `login()` re-wrapped it as a connection error, so the config flow said "cannot connect" and setup retried forever instead of starting re-authentication.
+- A 401 during polling is retried once, not recursively without limit. If the refresh token is rejected the integration logs in again with the stored credentials; if those are rejected Home Assistant starts its re-authentication flow. Before, a rejected refresh token failed every poll until a restart.
+- Connection failures (DNS timeout, refused or dropped connection) are reported as `Error communicating with API`, not `Unexpected error`, including when they happen inside the token refresh or while sending a command.
+- Parallel requests no longer each start their own token refresh; the token is also re-checked before each retry of a request.
+- A command that fails no longer leaves the commands queued behind it stranded, to be sent right after the next, newer command. Queued commands are sent, then the error is raised. If the sending task is cancelled, the queued commands are dropped with a warning.
+- After a failed command the entity shows the cloud's values again at once. The optimistic values used to stay on screen for up to a minute.
+- A failed `/profile`, `/status`, `/sensor` or notification-preferences request keeps the previous data, as the device record already did. One failed profile request used to remove `heat_cool` from `hvac_modes` and reset min/max setpoints for a poll.
+- Supported features follow the current device profile. They used to be fixed when the entity was created, so a failed first profile fetch removed fan, vane and target-range support until a restart.
+- `climate.turn_on` on a unit reporting `autoHeat` / `autoCool` sends `auto`, not the reported sub-state.
+
+### Changed
+- The climate entity implements Home Assistant 2026.11's `native_temperature_unit`, `native_current_temperature`, `native_target_temperature`, `native_target_temperature_high` and `native_target_temperature_low`. The old names stop working in Home Assistant 2027.11. Older Home Assistant versions still get the old names.
+- The config entry is passed to the coordinator explicitly.
+
 ## [1.3.1] - 2026-07-11
 
 ### Fixed
