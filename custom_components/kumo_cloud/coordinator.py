@@ -58,6 +58,8 @@ class PendingCommand:
     created: float
     state: str = QUEUED
     error: BaseException | None = None
+    # The caller was cancelled while another caller's send carried this command.
+    abandoned: bool = False
 
     def apply(self, record: dict[str, Any]) -> None:
         """Change a report to show these commands done."""
@@ -67,9 +69,11 @@ class PendingCommand:
             # The cloud reports off as power 0; any other mode means on.
             record["power"] = 0 if mode == "off" else 1
 
-    def shown_by(self, report: dict[str, Any]) -> bool:
-        """Whether a report shows every one of these commands done."""
+    def shown_by(self, report: dict[str, Any], keys: set[str] | None = None) -> bool:
+        """Whether a report shows these commands done (only `keys`, if given)."""
         for key, value in self.commands.items():
+            if keys is not None and key not in keys:
+                continue
             reported = report.get(key)
             if key == "operationMode":
                 if value == "off":
@@ -86,6 +90,20 @@ class PendingCommand:
             elif reported != value:
                 return False
         return True
+
+
+def _own_keys(command: PendingCommand, later: list[PendingCommand]) -> set[str]:
+    """The keys of a command that no later accepted command sets again.
+
+    Only these can show in a report: a value set again later is never shown
+    and may never be reported (73 F while the card was dragged on to 74 F), so
+    it must not hold the commands behind it.
+    """
+    keys = set(command.commands)
+    for newer in later:
+        if newer.state == SENT:
+            keys -= set(newer.commands)
+    return keys
 
 
 class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
@@ -128,6 +146,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         self._send_locks: dict[str, asyncio.Lock] = {}
         self._last_send: dict[str, float] = {}
         self._windows: dict[str, CALLBACK_TYPE] = {}
+        self._shut_down = False
 
     # ---- pending commands ---------------------------------------------------
 
@@ -151,7 +170,9 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         """
         self.devices[device_serial] = report
         queue = self.pending.get(device_serial)
-        while queue and queue[0].state == SENT and queue[0].shown_by(report):
+        while queue and queue[0].state == SENT and queue[0].shown_by(
+            report, _own_keys(queue[0], queue[1:])
+        ):
             queue.pop(0)
         if not queue:
             self._reschedule_window(device_serial)
@@ -171,24 +192,36 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         if not queue:
             self.pending.pop(device_serial, None)
             return
+        if self._shut_down:
+            return
         newest = max(c.created for c in queue)
         delay = max(newest + PENDING_WINDOW - self.hass.loop.time(), 0)
 
         @callback
         def _expire(_now: Any) -> None:
             self._windows.pop(device_serial, None)
-            queue = self.pending.get(device_serial, [])
             # Commands not sent yet belong to a running call, which removes them
             # itself if they are never sent.
-            queue[:] = [c for c in queue if c.state != SENT]
-            if not queue:
-                self.pending.pop(device_serial, None)
-            self.async_update_listeners()
+            expired = [c for c in self.pending.get(device_serial, []) if c.state == SENT]
             self.hass.async_create_background_task(
-                self.async_refresh(), f"kumo_cloud window refresh {device_serial}"
+                self._end_window(device_serial, expired),
+                f"kumo_cloud window refresh {device_serial}",
             )
 
         self._windows[device_serial] = async_call_later(self.hass, delay, _expire)
+
+    async def _end_window(self, device_serial: str, expired: list[PendingCommand]) -> None:
+        """Read the unit, then drop the expired commands its report did not show.
+
+        Read first: dropping first published the report from before the command
+        for a moment, and an automation watching the entity saw a change that
+        never happened when the new report then showed the command done.
+        """
+        await self.async_refresh()
+        queue = self.pending.get(device_serial, [])
+        queue[:] = [c for c in queue if not any(c is e for e in expired)]
+        self._reschedule_window(device_serial)
+        self.async_update_listeners()
 
     async def async_send(self, device_serial: str, commands: dict[str, Any]) -> None:
         """Send one call's commands to a unit, after the calls before it.
@@ -200,16 +233,20 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         that is cancelled takes no other caller's commands with it.
         """
         entry = PendingCommand(dict(commands), self.hass.loop.time())
-        self.pending.setdefault(device_serial, []).append(entry)
-        self._reschedule_window(device_serial)
-        self.async_update_listeners()
         try:
+            self.pending.setdefault(device_serial, []).append(entry)
+            self._reschedule_window(device_serial)
+            self.async_update_listeners()
             async with self._send_locks.setdefault(device_serial, asyncio.Lock()):
                 if entry.state == QUEUED:
                     await self._send_queued(device_serial, entry)
         except BaseException:
             if entry.state in (QUEUED, FAILED):
                 self._remove_pending(device_serial, entry)
+            elif entry.state == IN_FLIGHT:
+                # Another caller's send carries it; if that send is cancelled
+                # too, nobody is left to send it again.
+                entry.abandoned = True
             # A cancelled refresh does not tell the entities; tell them here.
             self.async_update_listeners()
             raise
@@ -240,10 +277,18 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             return
         except BaseException:
             # Cancelled while the request was out: it may have arrived. The
-            # owner's command is kept as sent; the others go back to the queue
-            # for their own callers to send.
+            # owner's command is kept as sent, with a fresh window; the others go
+            # back to the queue for their own callers to send, unless their
+            # callers are gone too.
             for command in batch:
-                command.state = SENT if command is owner else QUEUED
+                if command is owner:
+                    command.state = SENT
+                    command.created = loop.time()
+                elif command.abandoned:
+                    self._remove_pending(device_serial, command)
+                else:
+                    command.state = QUEUED
+            self._reschedule_window(device_serial)
             raise
         finally:
             self._last_send[device_serial] = loop.time()
@@ -275,6 +320,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
     async def async_shutdown(self) -> None:
         """Cancel the pending-command windows."""
+        self._shut_down = True
         for cancel in self._windows.values():
             cancel()
         self._windows = {}

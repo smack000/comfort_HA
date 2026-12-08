@@ -602,7 +602,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         high = maxs.get(mode, 30.0)
         if not low <= celsius <= high:
             raise ServiceValidationError(
-                f"{value} is outside the {self.name} {mode} range "
+                f"{value} is outside the {self.device.name} {mode} range "
                 f"{self._kumo_to_ha(low)} to {self._kumo_to_ha(high)}"
             )
         return celsius
