@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0] - 2026-12-15
 
 ### Added
 - **Cloud push.** Device changes arrive over the Kumo Cloud Socket.IO service within seconds. The 60-second poll keeps running on its own schedule as the fallback; a push never postpones it. Reconnects back off from 2 to 60 s. A token the socket refuses is refreshed at most once (never a password login; the poll still does that and starts re-authentication). A push never clears a pending command: as in 1.3.3, only a successful read clears it, when its own data and the record kept both show the command (a failed read clears nothing; a placeholder field is judged on earlier reads only), so a lagging read cannot bring the old value back. The socket is closed when Home Assistant stops. New requirement: `python-socketio[client]>=5.11.0`.
