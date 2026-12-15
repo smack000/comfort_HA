@@ -74,4 +74,4 @@ PUSH_DEVICE_FIELDS = (
 
 # Monotonically increasing log version — bump this when deploying a new build
 # so log output identifies which code version is running
-LOG_VERSION = 6
+LOG_VERSION = 7
