@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock
 
+import json
+
 import aiohttp
 import pytest
 
@@ -29,6 +31,8 @@ class FakeResponse:
             raise aiohttp.ClientResponseError(MagicMock(), (), status=self.status)
 
     async def json(self) -> Any:
+        if isinstance(self._payload, Exception):
+            raise self._payload
         return self._payload
 
     async def __aenter__(self) -> "FakeResponse":
@@ -59,9 +63,9 @@ class FakeSession:
         return self._next("POST", url, **kwargs)
 
 
-def make_api(monkeypatch, session: FakeSession) -> KumoCloudAPI:
+def make_api(monkeypatch, session: FakeSession, on_token_update=None) -> KumoCloudAPI:
     monkeypatch.setattr(api_module, "async_get_clientsession", lambda hass: session)
-    client = KumoCloudAPI(MagicMock())
+    client = KumoCloudAPI(MagicMock(), on_token_update=on_token_update)
     client.access_token = "access"
     client.refresh_token = "refresh-0"
     return client
@@ -158,3 +162,105 @@ async def test_parallel_requests_refresh_the_token_once(monkeypatch):
 
     assert session.refreshes == 1
     assert client.refresh_token == "r2"
+
+
+# --- saving rotated tokens ----------------------------------------------------
+
+
+async def test_login_stores_tokens_and_calls_callback(monkeypatch):
+    saved = MagicMock()
+    payload = {"token": {"access": "a1", "refresh": "r1"}}
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, payload)), saved)
+    await client.login("user@example.com", "pw")
+    assert (client.access_token, client.refresh_token) == ("a1", "r1")
+    assert client.token_generation == 1
+    saved.assert_called_once_with()
+
+
+async def test_refresh_stores_new_pair_and_calls_callback(monkeypatch):
+    saved = MagicMock()
+    payload = {"access": "a2", "refresh": "r2"}
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, payload)), saved)
+    before = client.token_generation
+    await client.refresh_access_token()
+    assert (client.access_token, client.refresh_token) == ("a2", "r2")
+    assert client.token_generation == before + 1
+    saved.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"access": "a2"},
+        {"refresh": "r2"},
+        {"access": "", "refresh": "r2"},
+        {"access": "a2", "refresh": None},
+        {"access": 5, "refresh": "r2"},
+        ["a2", "r2"],
+    ],
+)
+async def test_invalid_token_pair_keeps_old_tokens(monkeypatch, payload):
+    saved = MagicMock()
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, payload)), saved)
+    with pytest.raises(KumoCloudConnectionError, match="invalid token pair"):
+        await client.refresh_access_token()
+    assert (client.access_token, client.refresh_token) == ("access", "refresh-0")
+    assert client.token_generation == 0
+    saved.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "payload", [{}, {"token": None}, {"token": {"access": "a1"}}, {"token": {"access": "a1", "refresh": ""}}]
+)
+async def test_invalid_login_answer_keeps_old_tokens(monkeypatch, payload):
+    saved = MagicMock()
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, payload)), saved)
+    with pytest.raises(KumoCloudConnectionError):
+        await client.login("user@example.com", "pw")
+    assert (client.access_token, client.refresh_token) == ("access", "refresh-0")
+    assert client.token_generation == 0
+    saved.assert_not_called()
+
+
+async def test_failing_token_save_does_not_fail_the_login(monkeypatch, caplog):
+    saved = MagicMock(side_effect=RuntimeError("entry gone"))
+    payload = {"token": {"access": "a1", "refresh": "r1"}}
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, payload)), saved)
+    await client.login("user@example.com", "pw")
+    assert client.access_token == "a1"
+    assert "Could not save the new Kumo Cloud tokens" in caplog.text
+
+
+async def test_get_access_token_refreshes_near_expiry(monkeypatch):
+    payload = {"access": "a2", "refresh": "r2"}
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, payload)))
+    client.token_expires_at = datetime.now() - timedelta(seconds=1)
+    assert await client.async_get_access_token() == "a2"
+    assert client.token_generation == 1
+
+
+async def test_get_access_token_without_token_is_an_auth_error(monkeypatch):
+    client = make_api(monkeypatch, FakeSession())
+    client.access_token = None
+    with pytest.raises(KumoCloudAuthError):
+        await client.async_get_access_token()
+
+
+def not_json() -> json.JSONDecodeError:
+    """What aiohttp raises for a JSON content type with a body that is not JSON."""
+    return json.JSONDecodeError("Expecting value", "<html>", 0)
+
+
+async def test_refresh_with_invalid_json_is_a_connection_error(monkeypatch):
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, not_json())))
+    with pytest.raises(KumoCloudConnectionError):
+        await client.refresh_access_token()
+    assert client.refresh_token == "refresh-0"
+
+
+async def test_request_with_invalid_json_is_a_connection_error(monkeypatch):
+    client = make_api(monkeypatch, FakeSession(FakeResponse(200, not_json())))
+    client.token_expires_at = None
+    monkeypatch.setattr(client, "_token_needs_refresh", lambda: False)
+    with pytest.raises(KumoCloudConnectionError):
+        await client.get_sites()

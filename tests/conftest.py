@@ -88,11 +88,35 @@ class FakeAPI:
         self.login_error: Exception | None = None
         self.calls: list[str] = []
         self.send_gate: asyncio.Event | None = None
+        self.detail_gates: list[asyncio.Event] = []
+        self.detail_requests = 0
         self.username: str | None = None
         self.access_token: str | None = None
         self.refresh_token: str | None = None
         self._refresh_lock = asyncio.Lock()
         self.token_expires_at = None
+        self.token_generation = 1
+        self._on_token_update: Any = None
+        self.next_tokens: tuple[str, str] | None = None
+        self.token_needs_refresh = False
+        self.access_token_error: Exception | None = None
+
+    def _rotate(self) -> None:
+        """Like KumoCloudAPI._store_tokens: a new generation, saved if scripted."""
+        self.token_generation += 1
+        if self.next_tokens is not None:
+            self.access_token, self.refresh_token = self.next_tokens
+            if self._on_token_update is not None:
+                self._on_token_update()
+
+    async def async_get_access_token(self) -> str:
+        self.calls.append("get_access_token")
+        if self.access_token_error is not None:
+            raise self.access_token_error
+        return self.access_token or ""
+
+    def _token_needs_refresh(self) -> bool:
+        return self.token_needs_refresh
 
     async def get_account_info(self) -> dict[str, Any]:
         self.calls.append("get_account_info")
@@ -105,7 +129,12 @@ class FakeAPI:
         return self.zones
 
     async def get_device_details(self, serial: str) -> dict[str, Any]:
+        # The record is read when the request goes out; a gate (one per
+        # request, in order) holds its answer back, like a slow response.
         value = self.details[serial]
+        self.detail_requests += 1
+        if self.detail_gates:
+            await self.detail_gates.pop(0).wait()
         if isinstance(value, Exception):
             raise value
         return dict(value)
@@ -130,11 +159,13 @@ class FakeAPI:
         self.calls.append("refresh")
         if self.refresh_error:
             raise self.refresh_error
+        self._rotate()
 
     async def login(self, username: str, password: str) -> dict[str, Any]:
         self.calls.append(f"login:{username}")
         if self.login_error:
             raise self.login_error
+        self._rotate()
         return {}
 
     async def send_command(self, serial: str, commands: dict[str, Any]) -> dict[str, Any]:

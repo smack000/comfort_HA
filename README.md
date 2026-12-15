@@ -6,14 +6,27 @@ Fork of [jjustinwilson/comfort_HA](https://github.com/jjustinwilson/comfort_HA) 
 
 ## What's different in this fork
 
-### TTL-based command cache eviction
-Justin's fork culls cached commands by comparing against the `updatedAt` timestamp returned by the server — which can lag or be absent. This fork replaces that with a simple 60-second TTL: cached commands are evicted 60 seconds after they were sent, regardless of server state. More reliable in practice and easier to reason about.
+### Cloud push, with the poll as fallback
+The integration listens to the same Socket.IO service the Comfort app uses (`socket-prod.kumocloud.com`), so changes made at the unit, on a wall controller or in the app show up within seconds. The 60-second poll keeps running on its own schedule; a push never postpones it, so if the socket drops silently the poll still keeps every entity current. Needs the `python-socketio[client]` package, which Home Assistant installs from `manifest.json`.
 
-### Serialized command dispatch with rate limiting
-A `_send_lock` ensures only one command is in flight at a time, and a 5-second minimum gap is enforced between consecutive commands to the same device. Prevents duplicate or out-of-order commands when the user rapidly changes settings in the UI.
+An older value never replaces a newer one: every read and push is compared by the cloud's `updatedAt` and by when it was observed. A record observed more than 5 minutes after the held value always wins, so a record the cloud rolls back is shown again at the first successful read more than 5 minutes after the value it replaces was seen.
+
+### Pending commands
+A command shows on the entity at once and stays shown until a successful read reports it (a push never clears it, so a lagging read cannot bring the old value back), or until 5 minutes after the cloud accepted it; then the unit is read again. Sends to one unit go one at a time, at least 5 seconds apart, and each caller gets its own result.
+
+### turn_on restores the last mode
+Turning on a unit that is off restores the last mode set through Home Assistant (`set_hvac_mode`, or `set_temperature` with `hvac_mode`), if the unit still offers it. A unit that is already running keeps its current mode. The memory survives a reload of the integration but not a Home Assistant restart; without it, `turn_on` uses the reported mode, or cool.
+
+### Rotated tokens are saved
+The cloud replaces the refresh token on every refresh. Each new pair is saved into the config entry, so a restart starts from a working token instead of logging in again.
+
+### Humidity as `current_humidity` (breaking in the next release)
+The climate entity reports room humidity as the standard `current_humidity` attribute (from the device record, else the zone adapter). The custom `humidity` attribute is gone: templates using `state_attr('climate.x', 'humidity')` must use `current_humidity`.
 
 ### Resilient entity availability
 `available()` checks whether cached zone/device data exists in memory rather than gating on `last_update_success`. This keeps entities available and showing their last-known state through transient API poll failures, instead of going unavailable and losing the current state display.
+
+The cloud can report `connected: false` for a unit that is working. Such a unit stays available while its device record's `updatedAt` is at most 5 minutes old, and goes unavailable when it is older, missing or unreadable, even if no poll succeeds in the meantime. `updatedAt` moves only when the unit's adapter reports to the cloud: a command changes the cloud record at once but leaves `updatedAt` alone until the adapter takes it (seen live 2026-12-15, about 3 s later), so a dead adapter's record ages and the unit goes unavailable.
 
 ### Dynamic temperature unit
 `temperature_unit` reads from `hass.config.units.temperature_unit` at runtime rather than being computed once at setup. Correctly reflects any change to HA's unit system without requiring a restart.
@@ -33,7 +46,7 @@ All log messages are prefixed with `[vN]` (where N is `LOG_VERSION` in `const.py
 
 1. Install [HACS](https://hacs.xyz) if you haven't already
 2. Go to HACS > Integrations > 3 dots menu > Custom repositories
-3. Add `JoeQuantum/comfort_HA` with category "Integration"
+3. Add `smack000/comfort_HA` with category "Integration"
 4. Search for "Mitsubishi Comfort" and install
 5. Restart Home Assistant
 
@@ -78,3 +91,4 @@ All log messages are prefixed with `[vN]` (where N is `LOG_VERSION` in `const.py
 - [ekiczek](https://github.com/ekiczek/comfort_HA) - Mitsubishi F/C temperature lookup tables (PR #23, hass-kumo PR #199)
 - [smack000](https://github.com/smack000/comfort_HA) - Command caching, coordinator refactor, sensors, auto heat/cool mode
 - [tw3rp](https://github.com/jjustinwilson/comfort_HA/pull/2#issuecomment-2974732965) - Dual setpoint support for auto heat/cool, improved entity availability, API rate limiting with exponential backoff
+- [JoeQuantum](https://github.com/JoeQuantum/comfort_HA), Ben Porter and Kris Anderson - Cloud push over Socket.IO, last-mode memory for `turn_on`, the recent-telemetry availability rule, saving rotated tokens, and `current_humidity` (ported from `e952cd2`, MIT)

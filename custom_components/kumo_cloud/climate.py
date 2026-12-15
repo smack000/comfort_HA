@@ -32,6 +32,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import KumoCloudDataUpdateCoordinator, KumoCloudDevice, _VersionedLogger
+from .last_hvac_mode import recall as recall_last_hvac_mode
+from .last_hvac_mode import remember as remember_last_hvac_mode
 from .const import (
     DOMAIN,
     OPERATION_MODE_OFF,
@@ -548,16 +550,16 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
     # ---- Misc properties ----------------------------------------------------
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the optional state attributes."""
-        attributes = super().extra_state_attributes or {}
+    def current_humidity(self) -> float | None:
+        """The room humidity: the device record's, else the adapter's.
 
-        # Add humidity to the attributes
-        humidity = self.device.device_data.get("humidity")
-        if humidity is not None:
-            attributes["humidity"] = humidity
-
-        return attributes
+        The standard climate attribute (current_humidity). It replaces the
+        custom `humidity` attribute this entity used to add.
+        """
+        device_data = self.device.device_data
+        if "humidity" in device_data:
+            return device_data["humidity"]
+        return self.device.zone_data.get("adapter", {}).get("humidity")
 
     @property
     def available(self) -> bool:
@@ -627,6 +629,8 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
                     commands["spHeat"] = sp_heat
 
                 await self._send_command_and_refresh(commands)
+                # Only a mode set through HA, once accepted: turn_on restores it.
+                remember_last_hvac_mode(self.hass, self.unique_id, hvac_mode)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set new target temperature.
@@ -733,6 +737,10 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
 
         if commands:
             await self._send_command_and_refresh(commands)
+        if requested_mode is not None:
+            # Asked for through HA and the call did not fail: turn_on restores
+            # it, also when it was already the unit's mode.
+            remember_last_hvac_mode(self.hass, self.unique_id, requested_mode)
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set new target fan mode (accepts UI label, sends API value)."""
@@ -747,12 +755,22 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         await self._send_command_and_refresh({"airDirection": api_value})
 
     async def async_turn_on(self) -> None:
-        """Turn the entity on."""
-        # Turn on with the last used mode, or cool mode if no previous mode
+        """Turn the entity on.
+
+        A unit that is off goes back to the last mode set through Home
+        Assistant, if it is still one of its modes. Otherwise, and always for a
+        unit that is running (its mode may have been set from the Comfort app
+        or a wall controller since), the reported mode is sent, or cool.
+        """
         device_data = self.device.device_data
         operation_mode = device_data.get("operationMode", OPERATION_MODE_COOL)
 
-        if operation_mode in (OPERATION_MODE_AUTO_COOL, OPERATION_MODE_AUTO_HEAT):
+        remembered = None
+        if device_data.get("power") == 0 or operation_mode == OPERATION_MODE_OFF:
+            remembered = recall_last_hvac_mode(self.hass, self.unique_id, self.hvac_modes)
+        if remembered is not None:
+            operation_mode = HVAC_TO_KUMO_MODE[remembered]
+        elif operation_mode in (OPERATION_MODE_AUTO_COOL, OPERATION_MODE_AUTO_HEAT):
             # autoCool / autoHeat are what the cloud REPORTS while a unit in
             # auto is cooling or heating. The mode to command is "auto".
             operation_mode = OPERATION_MODE_AUTO

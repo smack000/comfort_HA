@@ -203,3 +203,299 @@ async def test_connection_error_is_an_update_failure(api, coordinator):
     api.zones_errors = [KumoCloudConnectionError("Connection error: DNS")]
     with pytest.raises(UpdateFailed, match="Error communicating with API"):
         await coordinator._async_update_data()
+
+
+# --- availability on recent telemetry (connected: false) ----------------------
+
+import asyncio  # noqa: E402
+from datetime import timedelta  # noqa: E402
+
+from homeassistant.util import dt as dt_util  # noqa: E402
+
+from custom_components.kumo_cloud import coordinator as coordinator_module  # noqa: E402
+from custom_components.kumo_cloud.coordinator import FieldStamp  # noqa: E402
+
+
+def ago(seconds: float) -> str:
+    return (dt_util.utcnow() - timedelta(seconds=seconds)).isoformat()
+
+
+def disconnected_zone() -> dict:
+    z = zone(LIVING, "Living and Kitchen")
+    z["adapter"]["connected"] = False
+    return z
+
+
+async def device_with(api, coordinator, **overrides) -> KumoCloudDevice:
+    api.zones = [disconnected_zone()]
+    api.details = {LIVING: detail(**overrides)}
+    await poll(coordinator)
+    return KumoCloudDevice(coordinator, "zone-091F", LIVING)
+
+
+async def test_recent_telemetry_keeps_unit_available(api, coordinator):
+    device = await device_with(api, coordinator, connected=False, updatedAt=ago(60))
+    assert device.available is True
+
+
+async def test_frozen_record_goes_unavailable_after_300s(api, coordinator):
+    device = await device_with(api, coordinator, connected=False, updatedAt=ago(301))
+    assert device.available is False
+
+
+async def test_missing_updated_at_is_unavailable(api, coordinator):
+    device = await device_with(api, coordinator, connected=False)
+    assert device.available is False
+
+
+async def test_future_updated_at_is_unavailable(api, coordinator):
+    device = await device_with(api, coordinator, connected=False, updatedAt=ago(-30))
+    assert device.available is False
+
+
+@pytest.mark.parametrize("value", ["2026-12-15T10:00:00", "garbage", 12345])
+async def test_naive_or_garbage_updated_at_is_unavailable(api, coordinator, value):
+    device = await device_with(api, coordinator, connected=False, updatedAt=value)
+    assert device.available is False
+
+
+async def test_connected_true_is_available_whatever_the_age(api, coordinator):
+    device = await device_with(api, coordinator, connected=True, updatedAt=ago(86400))
+    assert device.available is True
+
+
+async def test_unavailability_published_without_a_poll(api, coordinator, monkeypatch):
+    """The 300 s limit holds while polls fail: a timer tells the entities."""
+    scheduled = []
+    monkeypatch.setattr(
+        coordinator_module, "async_call_later",
+        lambda hass, delay, action: scheduled.append((delay, action)) or (lambda: None),
+    )
+    device = await device_with(api, coordinator, connected=False, updatedAt=ago(60))
+    assert device.available is True
+    delay, action = scheduled[-1]
+    assert 239 <= delay <= 242  # 300 - 60, plus one second
+    notified = []
+    coordinator.async_add_listener(lambda: notified.append(device.available))
+    later = dt_util.utcnow() + timedelta(seconds=delay)
+    monkeypatch.setattr(coordinator_module.dt_util, "utcnow", lambda: later)
+    action(later)
+    assert notified == [False]
+
+
+async def test_no_expiry_timer_for_connected_unit(api, coordinator, monkeypatch):
+    scheduled = []
+    monkeypatch.setattr(
+        coordinator_module, "async_call_later",
+        lambda hass, delay, action: scheduled.append(delay) or (lambda: None),
+    )
+    await device_with(api, coordinator, connected=True, updatedAt=ago(60))
+    assert scheduled == []
+
+
+# --- an older read never overwrites a newer value -------------------------------
+
+
+def at(seconds: float) -> str:
+    """An updatedAt `seconds` from a fixed base time."""
+    return (BASE + timedelta(seconds=seconds)).isoformat()
+
+
+BASE = dt_util.utcnow().replace(microsecond=0) - timedelta(minutes=10)
+
+
+async def settle() -> None:
+    for _ in range(20):
+        await asyncio.sleep(0)
+
+
+async def test_slow_poll_does_not_overwrite_newer_refresh(api, coordinator):
+    api.details = {LIVING: detail(spCool=23.0, updatedAt=at(0))}
+    await poll(coordinator)
+
+    api.details = {LIVING: detail(spCool=23.5, updatedAt=at(30))}
+    gate = asyncio.Event()
+    api.detail_gates = [gate]
+    slow_poll = asyncio.ensure_future(coordinator._async_update_data())
+    await settle()  # the poll's GET has read updatedAt T+30 s and is held
+
+    api.details = {LIVING: detail(spCool=24, updatedAt=at(60))}
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator.devices[LIVING]["spCool"] == 24
+
+    gate.set()
+    await slow_poll
+    assert coordinator.devices[LIVING]["spCool"] == 24
+    assert coordinator.devices[LIVING]["updatedAt"] == at(60)
+
+
+async def test_same_updated_at_later_observation_wins(api, coordinator):
+    api.details = {LIVING: detail(spCool=23.0, updatedAt=at(0))}
+    await poll(coordinator)
+    api.details = {LIVING: detail(spCool=24.0, updatedAt=at(0))}
+    await poll(coordinator)
+    assert coordinator.devices[LIVING]["spCool"] == 24.0
+
+
+async def test_newer_updated_at_wins_whatever_the_order(api, coordinator):
+    api.details = {LIVING: detail(spCool=23.0, updatedAt=at(0))}
+    await poll(coordinator)
+
+    # The poll starts first but its record is the later one.
+    api.details = {LIVING: detail(spCool=25.0, updatedAt=at(90))}
+    gate = asyncio.Event()
+    api.detail_gates = [gate]
+    slow_poll = asyncio.ensure_future(coordinator._async_update_data())
+    await settle()
+
+    api.details = {LIVING: detail(spCool=24.0, updatedAt=at(60))}
+    await coordinator.async_refresh_device(LIVING)
+    gate.set()
+    await slow_poll
+    assert coordinator.devices[LIVING]["spCool"] == 25.0
+
+
+def test_field_stamp_bound_after_300s():
+    held = FieldStamp(BASE + timedelta(seconds=120), BASE)
+    older_record = BASE + timedelta(seconds=60)
+    assert not FieldStamp(older_record, BASE + timedelta(seconds=299)).supersedes(held)
+    assert FieldStamp(older_record, BASE + timedelta(seconds=301)).supersedes(held)
+
+
+async def test_read_with_older_updated_at_wins_after_300s(api, coordinator, monkeypatch):
+    """A record the cloud rolled back (stale adapter) is shown again after 300 s."""
+    api.details = {LIVING: detail(spCool=26.5, updatedAt=at(0))}
+    await poll(coordinator)
+    pushed_at = dt_util.utcnow()
+    assert coordinator.apply_push_update(
+        LIVING, {"spCool": 24.0, "updatedAt": at(120)}, pushed_at
+    )
+
+    real = dt_util.utcnow
+    for offset, expected in ((299, 24.0), (301, 26.5)):
+        monkeypatch.setattr(
+            coordinator_module.dt_util, "utcnow",
+            lambda o=offset: pushed_at + timedelta(seconds=o),
+        )
+        await poll(coordinator)
+        assert coordinator.devices[LIVING]["spCool"] == expected, offset
+    monkeypatch.setattr(coordinator_module.dt_util, "utcnow", real)
+
+
+async def test_placeholder_read_keeps_held_stamps(api, coordinator, caplog):
+    """A placeholder field is not an observation: an in-flight older push still wins."""
+    api.details = {LIVING: detail(operationMode="heat", updatedAt=at(0))}
+    await poll(coordinator)
+    api.details = {LIVING: detail(operationMode="unset", fanSpeed="unset",
+                                  airDirection="unset", roomTemp=0, updatedAt=at(60))}
+    await poll(coordinator)
+    assert coordinator.devices[LIVING]["operationMode"] == "heat"
+    assert coordinator.apply_push_update(
+        LIVING, {"operationMode": "cool", "updatedAt": at(30)}, BASE + timedelta(seconds=30)
+    )
+    assert coordinator.devices[LIVING]["operationMode"] == "cool"
+
+
+async def test_late_refresh_of_removed_device_is_dropped(api, coordinator):
+    """A single-unit read that finishes after the unit left the zone list."""
+    api.zones = [zone(LIVING, "Living and Kitchen"), zone(SECOND, "Second Floor")]
+    api.details = {LIVING: detail(), SECOND: detail()}
+    await poll(coordinator)
+
+    gate = asyncio.Event()
+    api.detail_gates = [gate]
+    late = asyncio.ensure_future(coordinator.async_refresh_device(SECOND))
+    await settle()
+    api.zones = [zone(LIVING, "Living and Kitchen")]
+    await poll(coordinator)
+    assert SECOND not in coordinator.devices
+    gate.set()
+    await late
+    assert SECOND not in coordinator.devices
+    assert SECOND not in coordinator._field_stamps
+
+
+
+async def test_expiry_follows_adapter_flag_from_the_same_poll(api, coordinator, monkeypatch):
+    """A record without connected takes the adapter's flag from the new zone list."""
+    live = set()
+
+    def call_later(hass, delay, action):
+        timer = object()
+        live.add(timer)
+        return lambda: live.discard(timer)
+
+    monkeypatch.setattr(coordinator_module, "async_call_later", call_later)
+    record = detail(updatedAt=ago(60))
+    del record["connected"]
+    api.zones = [zone(LIVING, "Living and Kitchen")]  # adapter connected
+    api.details = {LIVING: record}
+    await poll(coordinator)
+    assert not live
+    api.zones = [disconnected_zone()]
+    await poll(coordinator)
+    assert len(live) == 1, "no expiry timer after the adapter went disconnected"
+
+
+
+async def test_small_clock_skew_keeps_unit_available(api, coordinator):
+    """updatedAt is the cloud's clock; a few seconds ahead still counts as recent."""
+    device = await device_with(api, coordinator, connected=False, updatedAt=ago(-3))
+    assert device.available is True
+
+
+
+async def test_expiry_timers_cancelled_and_not_rearmed_after_shutdown(
+    api, coordinator, monkeypatch
+):
+    live = set()
+
+    def call_later(hass, delay, action):
+        timer = object()
+        live.add(timer)
+        return lambda: live.discard(timer)
+
+    monkeypatch.setattr(coordinator_module, "async_call_later", call_later)
+    record = detail(updatedAt=ago(60))
+    del record["connected"]
+    api.zones = [disconnected_zone()]
+    api.details = {LIVING: record}
+    await poll(coordinator)
+    assert len(live) == 1
+    await coordinator.async_shutdown()
+    assert not live
+    coordinator._schedule_availability_expiry(LIVING)
+    assert not live
+
+
+
+async def test_expiry_passed_before_its_timer_is_published_at_once(
+    api, coordinator, monkeypatch
+):
+    """A poll that finds the window already over publishes it, not at its end."""
+    monkeypatch.setattr(
+        coordinator_module, "async_call_later", lambda hass, delay, action: (lambda: None)
+    )
+    record = detail(updatedAt=ago(60))
+    del record["connected"]
+    api.zones = [disconnected_zone()]
+    api.details = {LIVING: record}
+    await poll(coordinator)
+    assert LIVING in coordinator._expiry_timers
+    notified = []
+    coordinator.async_add_listener(lambda: notified.append(True))
+    coordinator.devices[LIVING] = {**record, "updatedAt": ago(400)}
+    coordinator._schedule_availability_expiry(LIVING)
+    assert notified == [True]
+
+
+
+async def test_stale_read_is_not_remembered_for_placeholder_fills(api, coordinator):
+    """A read that lost a field to a newer one does not become the value a
+    later placeholder read is judged on."""
+    await poll(coordinator)
+    coordinator._last_read[LIVING] = {"fanSpeed": "auto"}
+    shown = {**coordinator.devices[LIVING], "fanSpeed": "quiet"}
+    kept = {**shown, "fanSpeed": "auto"}  # a newer held value won
+    coordinator._remember_read(LIVING, shown, kept)
+    assert coordinator._last_read[LIVING]["fanSpeed"] == "auto"

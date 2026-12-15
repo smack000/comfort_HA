@@ -7,10 +7,12 @@ calls go through Home Assistant's own state machine and service registry.
 
 from __future__ import annotations
 
+import functools
 import logging
 from unittest.mock import patch
 
 import pytest
+import socketio
 
 pytest.importorskip("pytest_homeassistant_custom_component")
 
@@ -21,14 +23,52 @@ from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM  # noqa: E402
 
 from custom_components.kumo_cloud.api import KumoCloudAuthError  # noqa: E402
 from custom_components.kumo_cloud.const import DOMAIN  # noqa: E402
+from custom_components.kumo_cloud.push import KumoCloudPush  # noqa: E402
 
 from .conftest import LIVING, PRIMARY, SECOND, detail, zone  # noqa: E402
+from .test_push import Harness, settle  # noqa: E402
 
 ENTITIES = {
     "climate.living_and_kitchen": LIVING,
     "climate.second_floor": SECOND,
     "climate.primary_bedroom": PRIMARY,
 }
+
+
+@pytest.fixture(autouse=True)
+def fake_cloud(api):
+    """The fake cloud for the whole test: setup, reload, unload and teardown.
+
+    Every KumoCloudAPI built by the integration is this same FakeAPI, and it
+    keeps the on_token_update callback it was given.
+    """
+
+    def build(hass, on_token_update=None):
+        api._on_token_update = on_token_update
+        return api
+
+    real_sockets = []
+
+    def no_real_socket(self, *args, **kwargs):
+        real_sockets.append(kwargs)
+        raise AssertionError("a real Socket.IO client was built in a test")
+
+    harness = Harness()
+    api.push_harness = harness
+    with (
+        patch("custom_components.kumo_cloud.KumoCloudAPI", side_effect=build),
+        patch(
+            "custom_components.kumo_cloud.KumoCloudPush",
+            functools.partial(
+                KumoCloudPush, client_factory=harness.factory, sleep=harness.sleep
+            ),
+        ),
+        # On the class itself: KumoCloudPush captured it as a default argument.
+        patch.object(socketio.AsyncClient, "__init__", no_real_socket),
+    ):
+        yield api
+    # The push loop swallows connect errors, so check here as well.
+    assert real_sockets == [], "a real Socket.IO client was built in a test"
 
 
 @pytest.fixture
@@ -50,23 +90,15 @@ def austin(api):
     return api
 
 
-async def setup(hass, api) -> MockConfigEntry:
+async def setup(hass, api, tokens: bool = True) -> MockConfigEntry:
     hass.config.units = US_CUSTOMARY_SYSTEM
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="Kumo Cloud - Example House",
-        data={
-            "username": "user@example.com",
-            "password": "pw",
-            "site_id": "site-1",
-            "access_token": "stored-access",
-            "refresh_token": "stored-refresh",
-        },
-    )
+    data = {"username": "user@example.com", "password": "pw", "site_id": "site-1"}
+    if tokens:
+        data |= {"access_token": "stored-access", "refresh_token": "stored-refresh"}
+    entry = MockConfigEntry(domain=DOMAIN, title="Kumo Cloud - Example House", data=data)
     entry.add_to_hass(hass)
-    with patch("custom_components.kumo_cloud.KumoCloudAPI", return_value=api):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
     return entry
 
 
@@ -164,3 +196,147 @@ async def test_rejected_credentials_while_running_start_reauth(
     await hass.async_block_till_done()
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert [flow["context"]["source"] for flow in flows] == ["reauth"]
+
+
+# --- saving rotated tokens ----------------------------------------------------
+
+
+async def test_rotated_tokens_saved_to_config_entry(hass, enable_custom_integrations, austin):
+    entry = await setup(hass, austin)
+    austin.next_tokens = ("a-new", "r-new")
+    await austin.refresh_access_token()
+    await hass.async_block_till_done()
+    assert entry.data["access_token"] == "a-new"
+    assert entry.data["refresh_token"] == "r-new"
+    assert (entry.data["username"], entry.data["password"], entry.data["site_id"]) == (
+        "user@example.com", "pw", "site-1",
+    )
+
+
+async def test_token_save_does_not_reload_entry(hass, enable_custom_integrations, austin):
+    from custom_components import kumo_cloud
+
+    real_setup = kumo_cloud.async_setup_entry
+    setups = []
+
+    async def counting_setup(hass, entry):
+        setups.append(entry.entry_id)
+        return await real_setup(hass, entry)
+
+    with patch.object(kumo_cloud, "async_setup_entry", counting_setup):
+        entry = await setup(hass, austin)
+        austin.next_tokens = ("a-new", "r-new")
+        await austin.refresh_access_token()
+        await hass.async_block_till_done()
+    assert setups == [entry.entry_id]
+    assert entry.state is ConfigEntryState.LOADED
+
+
+# --- turn_on memory -----------------------------------------------------------
+
+
+async def test_memory_survives_entry_reload(hass, enable_custom_integrations, austin):
+    entry = await setup(hass, austin)
+    await hass.services.async_call(
+        "climate", "set_hvac_mode",
+        {"entity_id": "climate.living_and_kitchen", "hvac_mode": "heat"},
+        blocking=True,
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    austin.details[LIVING] = detail(operationMode="off", power=0)
+    await hass.data[DOMAIN][entry.entry_id].async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get("climate.living_and_kitchen").state == "off"
+    await hass.services.async_call(
+        "climate", "turn_on", {"entity_id": "climate.living_and_kitchen"}, blocking=True
+    )
+    assert austin.sent[-1] == (LIVING, {"operationMode": "heat", "spCool": 23.5, "spHeat": 20})
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+# --- cloud push ---------------------------------------------------------------
+
+
+async def test_unload_stops_push(hass, enable_custom_integrations, austin):
+    entry = await setup(hass, austin)
+    push = hass.data[DOMAIN][entry.entry_id].push
+    await settle(lambda: push.connected and not push._sync_tasks)
+    client = austin.push_harness.client
+    assert push.subscribed == {LIVING, SECOND, PRIMARY}
+    task = push._task
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert task.done()
+    assert client.disconnected
+    assert not push.connected
+
+
+
+async def test_home_assistant_stop_closes_the_socket(hass, enable_custom_integrations, austin):
+    from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+
+    entry = await setup(hass, austin)
+    push = hass.data[DOMAIN][entry.entry_id].push
+    await settle(lambda: push.connected and not push._sync_tasks)
+    client = austin.push_harness.client
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    assert client.disconnected
+    assert push._task is None
+
+
+
+async def test_unload_clears_the_token_callback(hass, enable_custom_integrations, austin):
+    """After unload a late token rotation must not write to the removed entry."""
+    entry = await setup(hass, austin)
+    assert austin._on_token_update is not None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert austin._on_token_update is None
+
+
+
+async def test_old_api_does_not_overwrite_tokens_saved_by_reauth(
+    hass, enable_custom_integrations, austin
+):
+    entry = await setup(hass, austin)
+    old_save = austin._on_token_update  # the old API's callback
+    # Re-authentication saves its own pair, then reloads the entry.
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, "access_token": "a-reauth", "refresh_token": "r-reauth"}
+    )
+    # Before the reload: the old API, still live, refreshes and saves.
+    austin.next_tokens = ("a-late", "r-late")
+    await austin.refresh_access_token()
+    await hass.async_block_till_done()
+    assert entry.data["refresh_token"] == "r-reauth"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert austin._on_token_update is not old_save  # the new API's callback
+    # A refresh the old API finished late calls its saved callback.
+    austin.access_token, austin.refresh_token = "a-old", "r-old"
+    old_save()
+    await hass.async_block_till_done()
+    assert entry.data["refresh_token"] == "r-reauth"
+    assert entry.data["access_token"] == "a-reauth"
+    # The new API still saves its own rotations.
+    austin.next_tokens = ("a-new", "r-new")
+    await austin.refresh_access_token()
+    await hass.async_block_till_done()
+    assert entry.data["refresh_token"] == "r-new"
+
+
+
+async def test_first_setup_without_stored_tokens_saves_the_login(
+    hass, enable_custom_integrations, austin
+):
+    austin.next_tokens = ("a-login", "r-login")
+    entry = await setup(hass, austin, tokens=False)
+    assert entry.state is ConfigEntryState.LOADED
+    assert (entry.data["access_token"], entry.data["refresh_token"]) == ("a-login", "r-login")
+    austin.next_tokens = ("a-2", "r-2")
+    await austin.refresh_access_token()
+    await hass.async_block_till_done()
+    assert entry.data["refresh_token"] == "r-2"

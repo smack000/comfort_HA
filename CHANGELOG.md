@@ -1,5 +1,36 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Cloud push.** Device changes arrive over the Kumo Cloud Socket.IO service within seconds. The 60-second poll keeps running on its own schedule as the fallback; a push never postpones it. Reconnects back off from 2 to 60 s. A token the socket refuses is refreshed at most once (never a password login; the poll still does that and starts re-authentication). A push never clears a pending command: as in 1.3.3, only a successful read clears it, when its own data and the record kept both show the command (a failed read clears nothing; a placeholder field is judged on earlier reads only), so a lagging read cannot bring the old value back. The socket is closed when Home Assistant stops. New requirement: `python-socketio[client]>=5.11.0`.
+- **`turn_on` restores the last mode set through Home Assistant** (`set_hvac_mode`, or `set_temperature` with `hvac_mode`) when the unit is off and still offers that mode. A running unit keeps its mode. The memory is lost on a Home Assistant restart.
+- **Rotated tokens are saved** into the config entry on every login and refresh, without reloading the entry, and never over tokens a re-authentication saved meanwhile.
+
+### Changed
+- **Availability:** a unit the cloud reports as `connected: false` stays available while its device record's `updatedAt` is at most 300 s old (up to 5 s in the future still counts, for cloud clock skew), and goes unavailable when that window ends even if no poll succeeds.
+- **An older read never overwrites a newer value.** Reads and pushes are compared field by field by `updatedAt` and by when they were observed; one observed more than 300 s after the held value always wins.
+- **Breaking:** the climate entity's custom `humidity` attribute is replaced by the standard `current_humidity`. Templates using `state_attr(climate.x, 'humidity')` must switch (none existed at Austin as of 2026-12-15).
+- The device-detail DEBUG lines also log `connected` and `updatedAt`.
+
+### Fixed
+- A single-unit read that finished after the unit left the zone list put the unit back.
+- A token refresh or API request answered with a JSON content type but a body that is not JSON raised a raw `ValueError`; it is now a connection error.
+
+### Credits
+- Ported from [JoeQuantum/comfort_HA](https://github.com/JoeQuantum/comfort_HA) `e952cd2` (JoeQuantum, Ben Porter, Kris Anderson), MIT.
+
+## [1.3.3] - 2026-12-08
+
+Fixes from a second review of 1.3.2.
+
+### Fixed
+- **Commands are kept per caller until the cloud reports them.** Pending commands sit in a per-unit queue and are shown over the cloud's report. A report clears only leading commands the cloud already accepted, checked only against keys no later command sets again. The 5-minute window starts when the cloud accepts a command; at its end the unit is read before expired commands are dropped. A command still waiting to be sent is never expired, and a window is armed only from accepted commands (a slow send no longer caused back-to-back polls).
+- Every caller gets its own result: a failed send raises in each call it carried, and a cancelled caller no longer drops the others' commands.
+- `turn_on` from off shows the unit on at once, so a `set_temperature` right after it is sent instead of dropped.
+- A 401 on a command re-authenticates and sends once more; re-authentication holds the API's refresh lock; stored tokens are refreshed before first use.
+- **`set_temperature` refuses** a setpoint outside its mode's limits, a range outside `heat_cool`, a single temperature in `heat_cool`, dry or fan, and NaN (`ServiceValidationError`). A single temperature sent to a unit that is off now fails instead of being ignored.
+
 ## [1.3.2] - 2026-12-08
 
 Fixes from a code review against a live install's logs. Tests are in `tests/` (`pytest`; they run against the real Home Assistant package with a fake cloud).

@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
-from datetime import timedelta
-from typing import Any
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
 import asyncio
 import logging
 import math
@@ -10,9 +12,19 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.util import dt as dt_util
 
 from .api import KumoCloudAPI, KumoCloudAuthError, KumoCloudConnectionError
-from .const import DOMAIN, DEFAULT_SCAN_INTERVAL, LOG_VERSION
+from .const import (
+    DEFAULT_SCAN_INTERVAL,
+    DEVICE_TELEMETRY_CLOCK_SKEW,
+    DEVICE_TELEMETRY_MAX_AGE,
+    DOMAIN,
+    LOG_VERSION,
+)
+
+if TYPE_CHECKING:
+    from .push import KumoCloudPush
 
 
 class _VersionedLogger(logging.LoggerAdapter):
@@ -92,6 +104,76 @@ class PendingCommand:
         return True
 
 
+def _parse_updated_at(value: Any) -> datetime | None:
+    """A device record's updatedAt as an aware datetime, or None if unusable."""
+    if not isinstance(value, str):
+        return None
+    try:
+        updated = dt_util.parse_datetime(value)
+    except (ValueError, OverflowError):
+        return None
+    if updated is None or updated.tzinfo is None:
+        return None
+    return updated
+
+
+def _telemetry_age(record: dict[str, Any]) -> float | None:
+    """Seconds since the record's updatedAt, or None without a usable one."""
+    updated = _parse_updated_at(record.get("updatedAt"))
+    if updated is None:
+        return None
+    return (dt_util.utcnow() - updated).total_seconds()
+
+
+def _telemetry_recent(age: float | None) -> bool:
+    """Whether a record this old shows the unit talking to the cloud."""
+    return age is not None and -DEVICE_TELEMETRY_CLOCK_SKEW <= age <= DEVICE_TELEMETRY_MAX_AGE
+
+
+@dataclass(frozen=True)
+class FieldStamp:
+    """When a held device value was current.
+
+    state is the cloud's updatedAt, which can trail a change by minutes.
+    seen is when the value was observed: a push's send time (its arrival
+    without one), or the moment a read started.
+
+    Ported from JoeQuantum/comfort_HA e952cd2 (MIT), with the first rule added.
+    """
+
+    state: datetime | None
+    seen: datetime
+
+    def supersedes(self, held: FieldStamp) -> bool:
+        """Whether a value stamped like this may replace the held one."""
+        if (self.seen - held.seen).total_seconds() > PENDING_WINDOW:
+            # Observed long after the held value: it wins whatever its
+            # updatedAt. The cloud can roll a record back after a command a
+            # stale adapter never took; without this every later read of the
+            # rolled-back record would lose, and the entity would show the
+            # never-applied values for good.
+            return True
+        if self.state and held.state and self.state != held.state:
+            # Two versions of the device record: the later one wins,
+            # whenever each was read or pushed.
+            return self.state > held.state
+        if self.state and self.state > held.seen:
+            return True  # Written after the held value was observed.
+        if held.state and held.state > self.seen:
+            return False  # The held value was written after this one was seen.
+        # Same record, or no record time to compare: the later observation wins.
+        return self.seen >= held.seen
+
+
+def _placeholder_keys(record: dict[str, Any]) -> set[str]:
+    """The fields of a raw record that are cloud placeholders, not readings."""
+    keys = {key for key in PLACEHOLDER_KEYS if record.get(key) == PLACEHOLDER_VALUE}
+    if "operationMode" in keys:
+        # The whole record is a placeholder; its roomTemp of 0 is not a reading.
+        keys.add("roomTemp")
+    return keys
+
+
 def _own_keys(command: PendingCommand, later: list[PendingCommand]) -> set[str]:
     """The keys of a command that no later accepted command sets again.
 
@@ -148,6 +230,18 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         self._windows: dict[str, CALLBACK_TYPE] = {}
         self._shut_down = False
 
+        # When each held device value was current; an older read or push never
+        # replaces a newer value (FieldStamp).
+        self._field_stamps: dict[str, dict[str, FieldStamp]] = {}
+        # What reads alone showed, placeholders filled from earlier reads only:
+        # a pushed value never confirms a command through a placeholder.
+        self._last_read: dict[str, dict[str, Any]] = {}
+        # Per unit: publishes the end of the recent-telemetry window, so a
+        # disconnected unit goes unavailable even if no read succeeds.
+        self._expiry_timers: dict[str, CALLBACK_TYPE] = {}
+        # Cloud push, set by async_setup_entry once the platforms are up.
+        self.push: KumoCloudPush | None = None
+
     # ---- pending commands ---------------------------------------------------
 
     def device_state(self, device_serial: str) -> dict[str, Any]:
@@ -160,8 +254,19 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         return record
 
     @callback
-    def _note_report(self, device_serial: str, report: dict[str, Any]) -> None:
-        """Keep a report as soon as it is read, and clear the commands it shows.
+    def _note_report(
+        self,
+        device_serial: str,
+        report: dict[str, Any],
+        shown: dict[str, Any] | None,
+    ) -> None:
+        """Keep a report at once, and clear the commands a read shows.
+
+        `shown` is what a successful read itself returned (placeholders filled),
+        before held values that may have come from a push are kept over it.
+        Only that clears commands, as in v1.3.3: a push, a failed read or a
+        held value never does. Otherwise the next lagging read could bring the
+        old value back with nothing pending to cover it.
 
         Only the leading commands, and only ones the cloud accepted: a report from
         before set-A-then-set-B may show neither, and must not clear B. Entities
@@ -169,13 +274,51 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         report that is not there yet.
         """
         self.devices[device_serial] = report
+        self._schedule_availability_expiry(device_serial)
         queue = self.pending.get(device_serial)
-        while queue and queue[0].state == SENT and queue[0].shown_by(
-            report, _own_keys(queue[0], queue[1:])
-        ):
+        while shown is not None and queue and queue[0].state == SENT:
+            keys = _own_keys(queue[0], queue[1:])
+            # The read must show it, and so must the record kept: a newer held
+            # value the read lost to would otherwise appear with nothing
+            # pending over it (v1.3.3 kept and checked one and the same record).
+            if not (queue[0].shown_by(shown, keys) and queue[0].shown_by(report, keys)):
+                break
             queue.pop(0)
         if not queue:
             self._reschedule_window(device_serial)
+
+    @callback
+    def _schedule_availability_expiry(self, device_serial: str) -> None:
+        """Tell the entities when a disconnected unit's telemetry gets too old.
+
+        KumoCloudDevice.available keeps a unit the cloud calls disconnected
+        available while its record is recent. Nothing else runs when that
+        window ends if the polls are failing, so a timer publishes it.
+        """
+        had_timer = False
+        if cancel := self._expiry_timers.pop(device_serial, None):
+            cancel()
+            had_timer = True
+        record = self.devices.get(device_serial)
+        if self._shut_down or not record or _record_connected(self, device_serial) is True:
+            return
+        age = _telemetry_age(record)
+        if not _telemetry_recent(age):
+            if had_timer:
+                # The window ended before its timer fired: publish it now,
+                # not when a poll still reading other units finishes.
+                self.async_update_listeners()
+            return
+
+        @callback
+        def _expired(_now: Any) -> None:
+            self._expiry_timers.pop(device_serial, None)
+            self.async_update_listeners()
+
+        # A second late, so the check at that moment sees the window over.
+        self._expiry_timers[device_serial] = async_call_later(
+            self.hass, DEVICE_TELEMETRY_MAX_AGE - age + 1, _expired
+        )
 
     @callback
     def _remove_pending(self, device_serial: str, command: PendingCommand) -> None:
@@ -329,7 +472,39 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         for cancel in self._windows.values():
             cancel()
         self._windows = {}
+        for cancel in self._expiry_timers.values():
+            cancel()
+        self._expiry_timers = {}
         await super().async_shutdown()
+
+    def _read_shows(
+        self, device_serial: str, filled: dict[str, Any], placeholders: set[str]
+    ) -> dict[str, Any]:
+        """What a successful read itself shows, for clearing commands.
+
+        Placeholder fields are filled from earlier reads only, as v1.3.3 did:
+        the display fill may use a pushed value, which must not confirm a
+        command that a lagging read could then undo.
+        """
+        shown = dict(filled)
+        earlier = self._last_read.get(device_serial, {})
+        for key in placeholders:
+            shown[key] = earlier.get(key)
+        return shown
+
+    def _remember_read(
+        self, device_serial: str, shown: dict[str, Any], kept: dict[str, Any]
+    ) -> None:
+        """Keep, for later placeholder fills, each field the read won.
+
+        A field _accept_read kept a newer value for is stale: remembering it
+        could later confirm a command that the newest read contradicts.
+        """
+        last = dict(self._last_read.get(device_serial, {}))
+        for key, value in shown.items():
+            if kept.get(key) == value:
+                last[key] = value
+        self._last_read[device_serial] = last
 
     def _fill_placeholders(
         self,
@@ -393,6 +568,118 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             if not username or not password:
                 raise KumoCloudAuthError("Refresh token rejected and no stored credentials")
             await self.api.login(username, password)
+
+    async def async_refresh_token_if_current(self, generation: int) -> bool:
+        """Refresh the access token unless it changed since `generation`.
+
+        For the cloud push, whose socket was refused with that token. Only a
+        refresh: logging in again with the stored password is left to the
+        poll, which also starts Home Assistant's re-authentication.
+
+        Returns whether this call refreshed it.
+        """
+        async with self.api._refresh_lock:
+            if self.api.token_generation != generation:
+                return False
+            await self.api.refresh_access_token()
+            return True
+
+    def _accept_read(
+        self,
+        device_serial: str,
+        device_detail: dict[str, Any],
+        started: datetime,
+        placeholders: set[str],
+    ) -> dict[str, Any]:
+        """Keep each held value that is newer than the read's.
+
+        `placeholders` are fields the read did not really carry (cloud
+        placeholders, already filled with the held values): they keep their
+        held stamps.
+        """
+        if not device_detail:
+            return device_detail
+        stamp = FieldStamp(_parse_updated_at(device_detail.get("updatedAt")), started)
+        current = self.devices.get(device_serial, {})
+        held = self._field_stamps.get(device_serial, {})
+        merged = dict(device_detail)
+        stamps: dict[str, FieldStamp] = {}
+        for field in merged:
+            previous = held.get(field)
+            if field in placeholders:
+                if previous is not None:
+                    stamps[field] = previous
+            elif previous and field in current and not stamp.supersedes(previous):
+                merged[field] = current[field]
+                stamps[field] = previous
+            else:
+                stamps[field] = stamp
+        self._field_stamps[device_serial] = stamps
+        return merged
+
+    def _publish(self) -> None:
+        """Refresh self.data from the held state and tell the entities.
+
+        Never async_set_updated_data: that reschedules the poll, and a push
+        must never postpone the poll that is its fallback.
+        """
+        self.data = {
+            "zones": self.zones,
+            "devices": self.devices,
+            "device_profiles": self.device_profiles,
+            "wireless_sensors": self.wireless_sensors,
+            "device_statuses": self.device_statuses,
+            "zone_notifications": self.zone_notifications,
+        }
+        self.async_update_listeners()
+
+    @callback
+    def apply_push_update(
+        self,
+        device_serial: str,
+        changes: dict[str, Any],
+        sent_at: datetime | None = None,
+    ) -> bool:
+        """Merge pushed device values into the last read record.
+
+        Needs a successful read first. Placeholder fields are dropped (they
+        keep their values and stamps), and so is each field whose held value
+        is newer than the push. Returns whether anything was applied.
+        """
+        current = self.devices.get(device_serial)
+        if not current or not changes:
+            return False
+        placeholders = _placeholder_keys(changes)
+        changes = {k: v for k, v in changes.items() if k not in placeholders}
+        if placeholders:
+            _LOGGER.debug(
+                "Ignoring pushed placeholder %s for %s", sorted(placeholders), device_serial
+            )
+        now = dt_util.utcnow()
+        # The send time is the cloud's clock; never let it run ahead of ours.
+        seen = min(sent_at, now) if sent_at is not None else now
+        stamp = FieldStamp(_parse_updated_at(changes.get("updatedAt")), seen)
+        held = self._field_stamps.setdefault(device_serial, {})
+        stale = [f for f in changes if f in held and not stamp.supersedes(held[f])]
+        if stale:
+            _LOGGER.debug("Ignoring stale pushed %s for %s", sorted(stale), device_serial)
+            changes = {f: v for f, v in changes.items() if f not in stale}
+        if not changes:
+            return False
+        # A read already in flight compares its own stamp with these.
+        for field in changes:
+            held[field] = stamp
+        # Never clears a command: only a read does (see _note_report).
+        self._note_report(device_serial, {**current, **changes}, shown=None)
+        self._publish()
+        return True
+
+    def _zone_has(self, device_serial: str) -> bool:
+        """Whether the unit is in the last zone list."""
+        return any(
+            (zone.get("adapter") or {}).get("deviceSerial") == device_serial
+            for zone in self.zones
+        )
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from Kumo Cloud, re-authenticating once on a 401.
@@ -484,6 +771,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 device_serial = zone["adapter"]["deviceSerial"]
                 zone_id = zone["id"]
                 has_sensor = zone["adapter"].get("hasSensor", False)
+                # Before the request: a value pushed while it is out is newer.
+                started = dt_util.utcnow()
 
                 # Build task list — fetch device data, profile, status, and
                 # notification preferences in parallel; add wireless sensor
@@ -539,6 +828,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                     # correctly leaves the entity unavailable until a fetch succeeds.
                     previous = self.devices.get(device_serial, {})
                     device_detail = dict(previous)  # shallow copy; values are scalars
+                    shown = None  # nothing was read: clears no command
                     if previous:
                         _LOGGER.warning(
                             "Device details fetch failed for %s; retaining previous data",
@@ -550,12 +840,18 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                             device_serial,
                         )
                 else:
+                    placeholders = _placeholder_keys(device_detail)
                     device_detail = self._fill_placeholders(
                         device_serial, device_detail, self.devices.get(device_serial, {})
                     )
+                    shown = self._read_shows(device_serial, device_detail, placeholders)
+                    device_detail = self._accept_read(
+                        device_serial, device_detail, started, placeholders
+                    )
+                    self._remember_read(device_serial, shown, device_detail)
 
-                # Kept at once, and the commands it shows are cleared.
-                self._note_report(device_serial, device_detail)
+                # Kept at once, and the commands the read shows are cleared.
+                self._note_report(device_serial, device_detail, shown)
                 devices[device_serial] = device_detail
                 device_profiles[device_serial] = result_map.get("profile") or []
 
@@ -570,7 +866,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
                 _LOGGER.debug(
                     "Device details fetched for %s: roomTemp=%s, spHeat=%s, spCool=%s, "
-                    "operationMode=%s, power=%s, fanSpeed=%s, airDirection=%s, humidity=%s",
+                    "operationMode=%s, power=%s, fanSpeed=%s, airDirection=%s, humidity=%s, "
+                    "connected=%s, updatedAt=%s",
                     device_serial,
                     device_detail.get("roomTemp"),
                     device_detail.get("spHeat"),
@@ -580,6 +877,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                     device_detail.get("fanSpeed"),
                     device_detail.get("airDirection"),
                     device_detail.get("humidity"),
+                    device_detail.get("connected"),
+                    device_detail.get("updatedAt"),
                 )
 
         # Store the data for access by entities
@@ -588,10 +887,18 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             del self.devices[gone]
             self.pending.pop(gone, None)
             self._reschedule_window(gone)
+            self._field_stamps.pop(gone, None)
+            self._last_read.pop(gone, None)
+            if cancel := self._expiry_timers.pop(gone, None):
+                cancel()
         self.device_profiles = device_profiles
         self.wireless_sensors = wireless_sensors
         self.device_statuses = device_statuses
         self.zone_notifications = zone_notifications
+        # Again with the new zone list: a unit whose record has no connected
+        # flag takes the adapter's, which may have just changed.
+        for serial in devices:
+            self._schedule_availability_expiry(serial)
 
         return {
             "zones": zones,
@@ -606,12 +913,20 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
     async def async_refresh_device(self, device_serial: str) -> None:
         """Refresh a specific device's data immediately."""
         try:
+            # Before the request: a value pushed while it is out is newer.
+            started = dt_util.utcnow()
             # Get fresh device details
             device_detail = await self.api.get_device_details(device_serial)
+            if not self._zone_has(device_serial):
+                # The unit left the zone list while the request was out; keeping
+                # the answer would bring it back.
+                _LOGGER.debug("Dropping read of removed device %s", device_serial)
+                return
 
             _LOGGER.debug(
                 "Raw cloud data for %s (before pending commands): roomTemp=%s, spHeat=%s, spCool=%s, "
-                "operationMode=%s, power=%s, fanSpeed=%s, airDirection=%s, humidity=%s",
+                "operationMode=%s, power=%s, fanSpeed=%s, airDirection=%s, humidity=%s, "
+                "connected=%s, updatedAt=%s",
                 device_serial,
                 device_detail.get("roomTemp"),
                 device_detail.get("spHeat"),
@@ -621,27 +936,25 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 device_detail.get("fanSpeed"),
                 device_detail.get("airDirection"),
                 device_detail.get("humidity"),
+                device_detail.get("connected"),
+                device_detail.get("updatedAt"),
             )
 
+            placeholders = _placeholder_keys(device_detail)
             device_detail = self._fill_placeholders(
                 device_serial, device_detail, self.devices.get(device_serial, {})
             )
+            shown = self._read_shows(device_serial, device_detail, placeholders)
+            device_detail = self._accept_read(
+                device_serial, device_detail, started, placeholders
+            )
+            self._remember_read(device_serial, shown, device_detail)
 
-            # Keep the report and clear the commands it shows.
-            self._note_report(device_serial, device_detail)
+            # Keep the report and clear the commands the read shows.
+            self._note_report(device_serial, device_detail, shown)
 
-            # Update the coordinator's data dict
-            self.data = {
-                "zones": self.zones,
-                "devices": self.devices,
-                "device_profiles": self.device_profiles,
-                "wireless_sensors": self.wireless_sensors,
-                "device_statuses": self.device_statuses,
-                "zone_notifications": self.zone_notifications,
-            }
-
-            # Notify all listeners that data has been updated
-            self.async_update_listeners()
+            # Update the coordinator's data dict and notify all listeners
+            self._publish()
 
             _LOGGER.debug("Refreshed device %s data", device_serial)
 
@@ -709,15 +1022,20 @@ class KumoCloudDevice:
 
     @property
     def available(self) -> bool:
-        """Return True if device is available."""
-        adapter = self.zone_data.get("adapter", {})
-        device_data = self.device_data
+        """Whether the unit is online.
 
-        # Check both adapter and device data for connection status
-        adapter_connected = adapter.get("connected", False)
-        device_connected = device_data.get("connected", adapter_connected)
+        The cloud's connected flag (device record, else adapter), or, when it
+        says disconnected, a device record that changed within
+        DEVICE_TELEMETRY_MAX_AGE: the cloud can report connected=False for a
+        working unit. Not gated on the last poll succeeding (see climate).
 
-        return device_connected
+        updatedAt moves only when the adapter reports: a command changes the
+        cloud record at once without touching it (seen live 2026-12-15), so a
+        dead adapter's record ages past the limit.
+        """
+        if _record_connected(self.coordinator, self.device_serial, self.zone_data) is True:
+            return True
+        return _telemetry_recent(_telemetry_age(self.device_data))
 
     @property
     def name(self) -> str:
@@ -732,3 +1050,22 @@ class KumoCloudDevice:
     async def send_command(self, commands: dict[str, Any]) -> None:
         """Send a command to the unit; see KumoCloudDataUpdateCoordinator.async_send."""
         await self.coordinator.async_send(self.device_serial, commands)
+
+
+def _record_connected(
+    coordinator: KumoCloudDataUpdateCoordinator,
+    device_serial: str,
+    zone: dict[str, Any] | None = None,
+) -> Any:
+    """The cloud's connected flag: the device record's, else the adapter's."""
+    if zone is None:
+        zone = next(
+            (
+                z
+                for z in coordinator.zones
+                if (z.get("adapter") or {}).get("deviceSerial") == device_serial
+            ),
+            {},
+        )
+    adapter_connected = (zone.get("adapter") or {}).get("connected", False)
+    return coordinator.devices.get(device_serial, {}).get("connected", adapter_connected)
