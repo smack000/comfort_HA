@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- A command for a unit that left the account during the 5 s wait between sends was sent with an empty payload, and the call reported success. The call now fails with "was dropped from the account while the command waited".
+- A send, or a failed send, while the read at the end of a pending window was out started a second full poll right after it (Fable reproduced three polls where there should be one).
+
+### Changed
+- Internal cleanup of the pending-command code, no change in behavior: the command class and its matching rules are in `pending.py`; the poll and the single-unit read share one read step; one helper takes commands off a unit's queue; `created` is now `accepted_at`, set when the cloud accepts the command (or when its sender is cancelled mid-send, as before); the repeated setpoint-carrying code in `climate.py` is one helper; stale comments, unused fields and a redundant branch are gone. One DEBUG line now reads `send for <serial>` instead of `send_command_and_refresh for <serial>`.
+
 ## [1.4.0] - 2026-12-15
 
 ### Added
