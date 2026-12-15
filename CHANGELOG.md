@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.1] - 2026-12-15
 
 ### Fixed
 - A command for a unit that left the account during the 5 s wait between sends was sent with an empty payload, and the call reported success. The call now fails with "was dropped from the account while the command waited".
