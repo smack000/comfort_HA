@@ -11,7 +11,11 @@ from homeassistant.components.climate import HVACMode
 from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.kumo_cloud import coordinator as coordinator_module
-from custom_components.kumo_cloud.api import KumoCloudAuthError, KumoCloudConnectionError
+from custom_components.kumo_cloud.api import (
+    KumoCloudAuthError,
+    KumoCloudConnectionError,
+    KumoCloudError,
+)
 from custom_components.kumo_cloud.climate import KumoCloudClimate
 from custom_components.kumo_cloud.coordinator import KumoCloudDevice
 
@@ -273,7 +277,7 @@ async def test_window_does_not_drop_a_command_not_yet_sent(
     assert device.device_data["spCool"] == 23.5
 
 
-async def test_401_on_a_command_logs_in_again_and_sends_once_more(
+async def test_401_on_a_command_refreshes_the_token_and_sends_once_more(
     api, coordinator, fast_sleep
 ):
     device = await start(coordinator)
@@ -563,3 +567,90 @@ async def test_no_window_armed_after_shutdown(api, coordinator, fast_sleep):
     async with asyncio.timeout(5):
         await task
     assert coordinator._windows == {}
+
+
+async def test_unit_gone_during_the_rate_wait_fails_the_call(
+    api, coordinator, monkeypatch
+):
+    """A poll that drops the unit during the wait must not let an empty send succeed."""
+    device = await start(coordinator)
+    monkeypatch.setattr(coordinator_module, "MIN_SEND_GAP", 1.0)
+    coordinator._last_send[LIVING] = coordinator.hass.loop.time()
+    task = asyncio.create_task(device.send_command(dict(MANUAL)))
+    await _REAL_SLEEP(0.05)  # waiting out the gap
+    api.zones = []
+    await coordinator._async_update_data()
+    with pytest.raises(KumoCloudError, match="dropped from the account"):
+        async with asyncio.timeout(5):
+            await task
+    assert api.sent == []
+    assert not coordinator.pending
+
+
+async def test_failed_send_during_the_window_end_read_reads_once(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """The window's read is out when a send fails: that must not start a second read."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.05)
+    device = await start(coordinator)
+    await device.send_command(dict(MANUAL))
+    polls = api.calls.count("get_zones")
+    gate = asyncio.Event()
+    api.detail_gates = [gate]
+    await _REAL_SLEEP(0.15)  # the window ended; its read waits on the gate
+    assert api.calls.count("get_zones") == polls + 1
+    api.send_results = [KumoCloudConnectionError("500")]
+    with pytest.raises(KumoCloudConnectionError):
+        await device.send_command({"spHeat": 17.0})
+    await _REAL_SLEEP(0.05)
+    gate.set()
+    await _REAL_SLEEP(0.2)
+    await settle()
+    assert api.calls.count("get_zones") == polls + 1
+    assert not coordinator.pending
+
+
+async def test_send_during_the_window_end_read_reads_once(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """A command accepted while the window's read is out: no second read, own window."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.05)
+    device = await start(coordinator)
+    await device.send_command(dict(MANUAL))
+    polls = api.calls.count("get_zones")
+    gate = asyncio.Event()
+    api.detail_gates = [gate]
+    await _REAL_SLEEP(0.15)  # the window ended; its read waits on the gate
+    assert api.calls.count("get_zones") == polls + 1
+    api.send_gate = asyncio.Event()  # a real send takes a while
+    task = asyncio.create_task(device.send_command({"spHeat": 17.0}))
+    await _REAL_SLEEP(0.05)
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.3)
+    api.send_gate.set()  # accepted while the read is still out
+    async with asyncio.timeout(5):
+        await task
+    gate.set()
+    await _REAL_SLEEP(0.05)
+    await settle()
+    assert api.calls.count("get_zones") == polls + 1
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spHeat": 17.0}]
+    assert LIVING in coordinator._windows  # its own window is armed
+    assert device.device_data["spHeat"] == 17.0
+
+
+async def test_window_end_drops_its_commands_even_if_the_read_raises(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """Marked window_over, they would otherwise stay shown with no window left to end."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.05)
+    device = await start(coordinator)
+    await device.send_command(dict(MANUAL))
+
+    async def raising_refresh() -> None:
+        raise RuntimeError("a listener raised")
+
+    monkeypatch.setattr(coordinator, "async_refresh", raising_refresh)
+    await _REAL_SLEEP(0.15)
+    await settle()
+    assert not coordinator.pending
+    assert device.device_data["spCool"] == 23.5

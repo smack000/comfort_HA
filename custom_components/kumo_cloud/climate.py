@@ -56,6 +56,15 @@ from .const import (
 _LOGGER = _VersionedLogger(logging.getLogger(__name__))
 
 
+def _held_setpoints(device_data: dict[str, Any]) -> dict[str, Any]:
+    """The unit's current setpoints, to send along so the cloud keeps them."""
+    return {
+        key: device_data[key]
+        for key in ("spCool", "spHeat")
+        if device_data.get(key) is not None
+    }
+
+
 def _round_temp_for_kumo(temp: float) -> float:
     """Round a temperature to the nearest 0.5°C boundary.
 
@@ -576,10 +585,10 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         )
         return bool(has_data) and self.device.available
 
-    async def _send_command_and_refresh(self, commands: dict[str, Any]) -> None:
+    async def _send(self, commands: dict[str, Any]) -> None:
         """Send a command. The coordinator shows it at once, on every entity."""
         _LOGGER.debug(
-            "send_command_and_refresh for %s: commands=%s",
+            "send for %s: commands=%s",
             self.device.device_serial, commands,
         )
         await self.device.send_command(commands)
@@ -612,23 +621,16 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set new target HVAC mode."""
         if hvac_mode == HVACMode.OFF:
-            await self._send_command_and_refresh({"operationMode": OPERATION_MODE_OFF})
+            await self._send({"operationMode": OPERATION_MODE_OFF})
         else:
             kumo_mode = HVAC_TO_KUMO_MODE.get(hvac_mode)
             if kumo_mode:
                 commands = {"operationMode": kumo_mode}
 
                 # Include current setpoints to maintain them
-                device_data = self.device.device_data
-                sp_cool = device_data.get("spCool")
-                sp_heat = device_data.get("spHeat")
+                commands.update(_held_setpoints(self.device.device_data))
 
-                if sp_cool is not None:
-                    commands["spCool"] = sp_cool
-                if sp_heat is not None:
-                    commands["spHeat"] = sp_heat
-
-                await self._send_command_and_refresh(commands)
+                await self._send(commands)
                 # Only a mode set through HA, once accepted: turn_on restores it.
                 remember_last_hvac_mode(self.hass, self.unique_id, hvac_mode)
 
@@ -646,17 +648,12 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
 
         # If a mode was requested, queue the operationMode change and treat that
         # mode as the effective mode for interpreting the setpoint kwargs below.
-        # cache_command() (invoked via _send_command_and_refresh) writes the
-        # value into live device_data, so we build one batch instead of making a
-        # second, rate-limited send.
+        # One batch with the setpoints, instead of a second, rate-limited send.
         requested_mode = kwargs.get(ATTR_HVAC_MODE)
         if requested_mode is not None and requested_mode != self.hvac_mode:
-            if requested_mode == HVACMode.OFF:
-                commands["operationMode"] = OPERATION_MODE_OFF
-            else:
-                kumo_mode = HVAC_TO_KUMO_MODE.get(requested_mode)
-                if kumo_mode:
-                    commands["operationMode"] = kumo_mode
+            kumo_mode = HVAC_TO_KUMO_MODE.get(requested_mode)
+            if kumo_mode:
+                commands["operationMode"] = kumo_mode
         hvac_mode = requested_mode if requested_mode is not None else self.hvac_mode
 
         _LOGGER.debug(
@@ -728,15 +725,10 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
                 # Bare mode switch (no temperature supplied): carry existing
                 # setpoints along so the cloud doesn't reset them, mirroring
                 # async_set_hvac_mode.
-                sp_cool = device_data.get("spCool")
-                sp_heat = device_data.get("spHeat")
-                if sp_cool is not None:
-                    commands["spCool"] = sp_cool
-                if sp_heat is not None:
-                    commands["spHeat"] = sp_heat
+                commands.update(_held_setpoints(device_data))
 
         if commands:
-            await self._send_command_and_refresh(commands)
+            await self._send(commands)
         if requested_mode is not None:
             # Asked for through HA and the call did not fail: turn_on restores
             # it, also when it was already the unit's mode.
@@ -746,13 +738,13 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         """Set new target fan mode (accepts UI label, sends API value)."""
         api_value = UI_TO_API_FAN.get(fan_mode.lower(), fan_mode)
         _LOGGER.debug("Setting fan mode: UI '%s' -> API '%s'", fan_mode, api_value)
-        await self._send_command_and_refresh({"fanSpeed": api_value})
+        await self._send({"fanSpeed": api_value})
 
     async def async_set_swing_mode(self, swing_mode: str) -> None:
         """Set vane position (accepts UI label, sends API value)."""
         api_value = UI_TO_API_VANE.get(swing_mode.lower(), swing_mode)
         _LOGGER.debug("Setting swing mode: UI '%s' -> API '%s'", swing_mode, api_value)
-        await self._send_command_and_refresh({"airDirection": api_value})
+        await self._send({"airDirection": api_value})
 
     async def async_turn_on(self) -> None:
         """Turn the entity on.
@@ -782,19 +774,13 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
         commands = {"operationMode": operation_mode}
 
         # Include setpoints
-        sp_cool = device_data.get("spCool")
-        sp_heat = device_data.get("spHeat")
+        commands.update(_held_setpoints(device_data))
 
-        if sp_cool is not None:
-            commands["spCool"] = sp_cool
-        if sp_heat is not None:
-            commands["spHeat"] = sp_heat
-
-        await self._send_command_and_refresh(commands)
+        await self._send(commands)
 
     async def async_turn_off(self) -> None:
         """Turn the entity off."""
-        await self._send_command_and_refresh({"operationMode": OPERATION_MODE_OFF})
+        await self._send({"operationMode": OPERATION_MODE_OFF})
 
     # Home Assistant before 2026.11 reads the old member names.
     if not hasattr(ClimateEntity, "native_temperature_unit"):
