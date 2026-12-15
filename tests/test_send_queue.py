@@ -394,7 +394,7 @@ async def test_stored_tokens_are_refreshed_before_use():
         pass
 
     class API:
-        def __init__(self, hass):
+        def __init__(self, hass, on_token_update=None):
             self.access_token = None
             self.token_expires_at = None
 

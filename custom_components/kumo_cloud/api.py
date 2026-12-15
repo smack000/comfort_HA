@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -41,8 +42,14 @@ class KumoCloudConnectionError(KumoCloudError):
 class KumoCloudAPI:
     """Kumo Cloud API client."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
-        """Initialize the API client."""
+    def __init__(
+        self, hass: HomeAssistant, on_token_update: Callable[[], None] | None = None
+    ) -> None:
+        """Initialize the API client.
+
+        on_token_update is called after every new token pair is stored, so the
+        caller can save it (the refresh token is replaced on every refresh).
+        """
         self.hass = hass
         self.session = async_get_clientsession(hass)
         self.base_url = API_BASE_URL
@@ -55,6 +62,39 @@ class KumoCloudAPI:
         # is replaced on every refresh, so two refreshes with the same one
         # must never run side by side.
         self._refresh_lock = asyncio.Lock()
+        self._on_token_update = on_token_update
+        self._token_generation = 0
+
+    @property
+    def token_generation(self) -> int:
+        """How many token pairs have been stored; names the token in use."""
+        return self._token_generation
+
+    def _store_tokens(self, tokens: Any) -> None:
+        """Keep a new token pair, or raise and keep the old one.
+
+        A partial answer must not replace one token of a working pair.
+        """
+        access = tokens.get("access") if isinstance(tokens, dict) else None
+        refresh = tokens.get("refresh") if isinstance(tokens, dict) else None
+        if not (isinstance(access, str) and access and isinstance(refresh, str) and refresh):
+            raise KumoCloudConnectionError("Cloud returned an invalid token pair")
+        self.access_token = access
+        self.refresh_token = refresh
+        self.token_expires_at = datetime.now() + timedelta(seconds=TOKEN_REFRESH_INTERVAL)
+        self._token_generation += 1
+        if self._on_token_update is not None:
+            try:
+                self._on_token_update()
+            except Exception:  # noqa: BLE001 - saving must not fail a good login
+                _LOGGER.warning("Could not save the new Kumo Cloud tokens", exc_info=True)
+
+    async def async_get_access_token(self) -> str:
+        """A current access token, refreshed first when it is near expiry."""
+        await self._ensure_token_valid()
+        if not self.access_token:
+            raise KumoCloudAuthError("No access token available")
+        return self.access_token
 
     async def login(self, username: str, password: str) -> dict[str, Any]:
         """Login to Kumo Cloud and return user data."""
@@ -80,10 +120,8 @@ class KumoCloudAPI:
                     result = await response.json()
 
                     self.username = username
-                    self.access_token = result["token"]["access"]
-                    self.refresh_token = result["token"]["refresh"]
-                    self.token_expires_at = datetime.now() + timedelta(
-                        seconds=TOKEN_REFRESH_INTERVAL
+                    self._store_tokens(
+                        result.get("token") if isinstance(result, dict) else None
                     )
 
                     return result
@@ -125,11 +163,7 @@ class KumoCloudAPI:
                     response.raise_for_status()
                     result = await response.json()
 
-                    self.access_token = result["access"]
-                    self.refresh_token = result["refresh"]
-                    self.token_expires_at = datetime.now() + timedelta(
-                        seconds=TOKEN_REFRESH_INTERVAL
-                    )
+                    self._store_tokens(result)
 
         except asyncio.TimeoutError as err:
             raise KumoCloudConnectionError("Connection timeout during refresh") from err
@@ -144,6 +178,9 @@ class KumoCloudAPI:
             raise KumoCloudConnectionError(
                 f"Connection error during refresh: {err}"
             ) from err
+        except ValueError as err:
+            # A JSON content type with a body that is not JSON.
+            raise KumoCloudConnectionError("Invalid response during refresh") from err
 
     async def _ensure_token_valid(self) -> None:
         """Ensure access token is valid, refresh if needed."""
@@ -229,6 +266,9 @@ class KumoCloudAPI:
                 # DNS failure, refused connection, dropped socket... Not
                 # retried here; the coordinator polls again in a minute.
                 raise KumoCloudConnectionError(f"Connection error: {err}") from err
+            except ValueError as err:
+                # A JSON content type with a body that is not JSON.
+                raise KumoCloudConnectionError("Invalid response") from err
 
         raise KumoCloudConnectionError(f"Unsupported HTTP method: {method}")
 

@@ -150,5 +150,147 @@ async def test_unavailable_when_cloud_says_disconnected(lite_hass, api, coordina
 
 def test_every_module_imports():
     """All platform modules import on the installed Home Assistant."""
-    for name in ("", ".api", ".config_flow", ".const", ".coordinator", ".climate", ".sensor"):
+    for name in (
+        "", ".api", ".config_flow", ".const", ".coordinator", ".climate", ".sensor",
+        ".push", ".last_hvac_mode",
+    ):
         importlib.import_module(f"custom_components.kumo_cloud{name}")
+
+
+# --- turn_on restores the last mode set through Home Assistant ------------------
+
+NO_HEAT_PROFILE = [
+    {
+        "numberOfFanSpeeds": 5,
+        "hasModeHeat": False,
+        "hasModeCool": True,
+        "hasModeAuto": True,
+        "minimumSetPoints": {"cool": 16, "auto": 16},
+        "maximumSetPoints": {"cool": 31, "auto": 31},
+    }
+]
+
+
+async def report(api, coordinator, **overrides) -> None:
+    """The cloud reports a new record for the unit, read by a poll."""
+    api.details = {LIVING: detail(**overrides)}
+    coordinator.data = await coordinator._async_update_data()
+
+
+async def test_turn_on_restores_mode_set_by_set_hvac_mode(lite_hass, api, coordinator, fast_sleep):
+    entity = await make(lite_hass, api, coordinator, operationMode="cool")
+    await entity.async_set_hvac_mode(HVACMode.HEAT_COOL)
+    await entity.async_turn_off()
+    await report(api, coordinator, operationMode="off", power=0)
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "auto"
+
+
+async def test_turn_on_restores_mode_from_set_temperature_kwarg(
+    lite_hass, api, coordinator, fast_sleep
+):
+    entity = await make(lite_hass, api, coordinator, operationMode="cool")
+    await entity.async_set_temperature(hvac_mode=HVACMode.HEAT, temperature=68)
+    await entity.async_turn_off()
+    await report(api, coordinator, operationMode="off", power=0)
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "heat"
+
+
+async def test_set_temperature_with_current_mode_is_remembered(
+    lite_hass, api, coordinator, fast_sleep
+):
+    """hvac_mode equal to the current mode sends no mode, but is still the user's choice."""
+    entity = await make(lite_hass, api, coordinator, operationMode="heat")
+    await entity.async_set_temperature(hvac_mode=HVACMode.HEAT, temperature=68)
+    assert "operationMode" not in api.sent[-1][1]
+    await report(api, coordinator, operationMode="off", power=0)
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "heat"
+
+
+async def test_refused_set_temperature_is_not_remembered(lite_hass, api, coordinator, fast_sleep):
+    from homeassistant.exceptions import ServiceValidationError
+
+    entity = await make(lite_hass, api, coordinator, operationMode="off", power=0)
+    with pytest.raises(ServiceValidationError):
+        await entity.async_set_temperature(hvac_mode=HVACMode.HEAT, temperature=200)
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "cool"
+
+
+async def test_reported_mode_is_not_remembered(lite_hass, api, coordinator, fast_sleep):
+    """Austin's reconnect glitch: the cloud reports cool though HA set heat_cool."""
+    entity = await make(lite_hass, api, coordinator, operationMode="heat")
+    await entity.async_set_hvac_mode(HVACMode.HEAT_COOL)
+    await report(api, coordinator, operationMode="cool")
+    await entity.async_turn_off()
+    await report(api, coordinator, operationMode="off", power=0)
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "auto"
+
+
+async def test_remembered_mode_missing_from_profile_falls_back(
+    lite_hass, api, coordinator, fast_sleep
+):
+    entity = await make(lite_hass, api, coordinator, operationMode="cool")
+    await entity.async_set_hvac_mode(HVACMode.HEAT)
+    await report(api, coordinator, operationMode="heat")  # the cloud shows it
+    api.profile = NO_HEAT_PROFILE
+    await report(api, coordinator, operationMode="off", power=0)
+    assert HVACMode.HEAT not in entity.hvac_modes
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "cool"
+
+
+async def test_turn_on_without_memory_keeps_v133_fallback(lite_hass, api, coordinator, fast_sleep):
+    entity = await make(lite_hass, api, coordinator, operationMode="off", power=0)
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "cool"
+
+
+async def test_turn_on_running_unit_ignores_memory(lite_hass, api, coordinator, fast_sleep):
+    """A mode set outside HA (Comfort app, wall controller) is not overridden."""
+    entity = await make(lite_hass, api, coordinator, operationMode="cool")
+    await entity.async_set_hvac_mode(HVACMode.HEAT)
+    await report(api, coordinator, operationMode="heat")  # the cloud shows it
+    await report(api, coordinator, operationMode="cool")  # then set at the wall
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "cool"
+
+
+# --- humidity as the standard current_humidity -----------------------------------
+
+
+async def test_current_humidity_from_device_record(lite_hass, api, coordinator):
+    entity = await make(lite_hass, api, coordinator, humidity=45)
+    assert entity.current_humidity == 45
+    assert entity.state_attributes["current_humidity"] == 45
+
+
+async def test_current_humidity_falls_back_to_adapter(lite_hass, api, coordinator):
+    api.zones[0]["adapter"]["humidity"] = 47
+    record = detail()
+    del record["humidity"]
+    api.details = {LIVING: record}
+    coordinator.data = await coordinator._async_update_data()
+    entity = KumoCloudClimate(KumoCloudDevice(coordinator, "zone-091F", LIVING))
+    entity.hass = lite_hass
+    assert entity.current_humidity == 47
+
+
+async def test_current_humidity_none_without_reading(lite_hass, api, coordinator):
+    record = detail()
+    del record["humidity"]
+    api.details = {LIVING: record}
+    coordinator.data = await coordinator._async_update_data()
+    entity = KumoCloudClimate(KumoCloudDevice(coordinator, "zone-091F", LIVING))
+    entity.hass = lite_hass
+    assert entity.current_humidity is None
+    assert "current_humidity" not in entity.state_attributes
+
+
+async def test_no_custom_humidity_attribute(lite_hass, api, coordinator):
+    entity = await make(lite_hass, api, coordinator, humidity=45)
+    assert "humidity" not in (entity.extra_state_attributes or {})
+    assert "humidity" not in entity.state_attributes
