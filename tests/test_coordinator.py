@@ -499,3 +499,45 @@ async def test_stale_read_is_not_remembered_for_placeholder_fills(api, coordinat
     kept = {**shown, "fanSpeed": "auto"}  # a newer held value won
     coordinator._remember_read(LIVING, shown, kept)
     assert coordinator._last_read[LIVING]["fanSpeed"] == "auto"
+
+
+
+async def test_failed_read_is_kept_at_once_like_a_good_one(api, coordinator, monkeypatch):
+    """A unit whose read fails keeps its record at that moment, not at the poll's end.
+
+    Its telemetry window had ended before the timer fired: that is published
+    while the poll is still reading the next unit.
+    """
+    monkeypatch.setattr(
+        coordinator_module, "async_call_later", lambda hass, delay, action: (lambda: None)
+    )
+    record = detail(updatedAt=ago(60))
+    del record["connected"]
+    api.zones = [disconnected_zone(), zone(SECOND, "Second Floor")]
+    api.details = {LIVING: record, SECOND: detail()}
+    await poll(coordinator)
+    assert LIVING in coordinator._expiry_timers
+    coordinator.devices[LIVING] = {**record, "updatedAt": ago(400)}
+    api.details[LIVING] = KumoCloudConnectionError("HTTP error: 500")
+    notified = []
+    remove = coordinator.async_add_listener(lambda: notified.append(True))
+    first, second = asyncio.Event(), asyncio.Event()
+    first.set()
+    api.detail_gates = [first, second]
+    task = asyncio.create_task(coordinator._async_update_data())
+    await settle()
+    assert not task.done()  # the second unit's read is still out
+    assert notified == [True]
+    second.set()
+    async with asyncio.timeout(5):
+        await task
+    remove()
+    assert coordinator.devices[LIVING]["spCool"] == 23.5  # the record it had
+
+
+async def test_failed_first_read_leaves_an_empty_record(api, coordinator):
+    """No earlier data to fall back to: the unit is known, with nothing to show."""
+    api.details[LIVING] = KumoCloudConnectionError("HTTP error: 500")
+    await poll(coordinator)
+    assert coordinator.devices == {LIVING: {}}
+    assert KumoCloudDevice(coordinator, "zone-091F", LIVING).device_data == {}
