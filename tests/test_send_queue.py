@@ -991,3 +991,109 @@ async def test_a_later_window_does_not_end_an_ended_command_again(
     async with asyncio.timeout(5):
         while coordinator.pending:
             await _REAL_SLEEP(0.01)
+
+
+# --- a cancelled sender whose request carried another caller's newer value -------
+
+
+async def batch_out(api, coordinator, device, first: dict, second: dict):
+    """Two calls in one request that is out and held: returns their tasks, first owns it."""
+    api.send_gate = first_gate = asyncio.Event()
+    earlier = asyncio.create_task(device.send_command({"spHeat": 18.0}))
+    await settle()
+    a = asyncio.create_task(device.send_command(first))
+    b = asyncio.create_task(device.send_command(second))
+    await settle()
+    api.send_gate = asyncio.Event()  # holds the next send, A's batch
+    first_gate.set()
+    async with asyncio.timeout(5):
+        await earlier
+        while coordinator.pending[LIVING][-1].state != "in_flight":
+            await asyncio.sleep(0)
+    assert [c.state for c in coordinator.pending[LIVING]] == ["sent", "in_flight", "in_flight"]
+    return a, b
+
+
+async def test_cancelled_sender_keeps_the_value_its_request_carried(
+    api, coordinator, fast_sleep
+):
+    """A sets 22, B sets 24, one request carries 24; A, then B, is cancelled.
+
+    The request may have arrived, so A's command stays shown, with the 24 that
+    was sent. Kept as 22, a value no request carried, no read could clear it
+    and the entity showed 22 until A's window ended.
+    """
+    device = await start(coordinator)
+    a, b = await batch_out(api, coordinator, device, {"spCool": 22.0}, {"spCool": 24.0})
+    a.cancel()
+    b.cancel()  # before its own send goes out
+    for task in (a, b):
+        with pytest.raises(asyncio.CancelledError):
+            async with asyncio.timeout(5):
+                await task
+    assert sent(api) == [{"spHeat": 18.0}]
+    assert device.device_data["spCool"] == 24.0
+    assert [c.commands for c in coordinator.pending[LIVING]] == [
+        {"spHeat": 18.0},
+        {"spCool": 24.0},
+    ]
+    api.send_gate = None
+    api.details[LIVING] = detail(spCool=24.0, spHeat=18.0)  # the request did arrive
+    await coordinator.async_refresh_device(LIVING)
+    assert not coordinator.pending
+    assert device.device_data["spCool"] == 24.0
+
+
+async def test_cancelled_sender_and_the_rider_that_sends_again(api, coordinator, fast_sleep):
+    """A sets the fan and 22, B sets 24; A is cancelled and B sends its 24 again.
+
+    A is judged on the fan only, B's 24 being the newer command for spCool, and
+    a later 22 from the cloud never clears it.
+    """
+    device = await start(coordinator)
+    a, b = await batch_out(
+        api, coordinator, device, {"fanSpeed": "quiet", "spCool": 22.0}, {"spCool": 24.0}
+    )
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await a
+    assert device.device_data["spCool"] == 24.0
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await b
+    assert sent(api) == [{"spHeat": 18.0}, {"spCool": 24.0}]
+    assert [c.commands for c in coordinator.pending[LIVING]] == [
+        {"spHeat": 18.0},
+        {"fanSpeed": "quiet", "spCool": 24.0},
+        {"spCool": 24.0},
+    ]
+    api.details[LIVING] = detail(spCool=22.0, spHeat=18.0, fanSpeed="quiet")
+    await coordinator.async_refresh_device(LIVING)  # shows the fan, and a 22 nobody holds to
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spCool": 24.0}]
+    assert device.device_data["spCool"] == 24.0
+    api.details[LIVING] = detail(spCool=24.0, spHeat=18.0, fanSpeed="quiet")
+    await coordinator.async_refresh_device(LIVING)
+    assert not coordinator.pending
+
+
+async def test_cancelled_sender_does_not_take_an_abandoned_riders_other_keys(
+    api, coordinator, fast_sleep
+):
+    """B (fan) is cancelled, then A (22): the fan is not shown, as before."""
+    device = await start(coordinator)
+    a, b = await batch_out(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
+    b.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await b
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await a
+    assert [c.commands for c in coordinator.pending[LIVING]] == [
+        {"spHeat": 18.0},
+        {"spCool": 22.0},
+    ]
+    assert device.device_data["fanSpeed"] == "auto"
+    api.send_gate = None
