@@ -12,7 +12,6 @@ AUTO_MODES = ("auto", "autoCool", "autoHeat")
 QUEUED = "queued"
 IN_FLIGHT = "in_flight"
 SENT = "sent"
-FAILED = "failed"
 
 
 @dataclass(eq=False)
@@ -27,12 +26,10 @@ class PendingCommand:
     error: BaseException | None = None
     # The caller was cancelled while another caller's send carried this command.
     abandoned: bool = False
-    # Its window ended and the read before it is dropped is out; it no longer
-    # sets when the unit's next window ends.
-    window_over: bool = False
-    # loop.time() when its window ended: only a read started after this may
-    # drop it unshown.
-    window_over_at: float = 0.0
+    # loop.time() when its window ended, None while it runs. Once set, the read
+    # before it is dropped is out: it no longer sets when the unit's next window
+    # ends, and only a read started after this may drop it unshown.
+    window_over_at: float | None = None
 
     def accept(self, now: float) -> None:
         self.state = SENT
@@ -48,25 +45,24 @@ class PendingCommand:
 
     def shown_by(self, report: dict[str, Any], keys: set[str]) -> bool:
         """Whether a report shows these commands done, judged on `keys` only."""
-        for key, value in self.commands.items():
-            if key not in keys:
-                continue
-            reported = report.get(key)
-            if key == "operationMode":
-                if value == "off":
-                    if report.get("power") != 0 and reported != "off":
-                        return False
-                elif value == "auto":
-                    if reported not in AUTO_MODES or report.get("power") == 0:
-                        return False
-                elif reported != value or report.get("power") == 0:
-                    return False
-            elif isinstance(value, (int, float)) and isinstance(reported, (int, float)):
-                if abs(float(value) - float(reported)) > SETPOINT_TOLERANCE:
-                    return False
-            elif reported != value:
-                return False
-        return True
+        return all(
+            _shows(report, key, value)
+            for key, value in self.commands.items()
+            if key in keys
+        )
+
+
+def _shows(report: dict[str, Any], key: str, value: Any) -> bool:
+    """Whether a report shows one commanded value."""
+    reported = report.get(key)
+    if key == "operationMode":
+        if value == "off":
+            return report.get("power") == 0 or reported == "off"
+        on_mode = reported in AUTO_MODES if value == "auto" else reported == value
+        return on_mode and report.get("power") != 0
+    if isinstance(value, (int, float)) and isinstance(reported, (int, float)):
+        return not abs(float(value) - float(reported)) > SETPOINT_TOLERANCE
+    return reported == value
 
 
 def _own_keys(command: PendingCommand, later: list[PendingCommand]) -> set[str]:

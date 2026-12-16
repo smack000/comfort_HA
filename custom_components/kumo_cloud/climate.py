@@ -544,12 +544,12 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         else:
             kumo_mode = HVAC_TO_KUMO_MODE.get(hvac_mode)
             if kumo_mode:
-                commands = {"operationMode": kumo_mode}
-
-                # Include current setpoints to maintain them
-                commands.update(_held_setpoints(self.device.device_data))
-
-                await self._send(commands)
+                await self._send(
+                    {
+                        "operationMode": kumo_mode,
+                        **_held_setpoints(self.device.device_data),
+                    }
+                )
                 # Only a mode set through HA, once accepted: turn_on restores it.
                 remember_last_hvac_mode(self.hass, self.unique_id, hvac_mode)
 
@@ -593,21 +593,12 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
                     "heat_cool takes target_temp_low and target_temp_high, not temperature"
                 )
 
+            # A side not given keeps its existing setpoint.
+            commands.update(_held_setpoints(device_data))
             if target_temp_high is not None:
                 commands["spCool"] = self._setpoint(target_temp_high, "cool")
-            else:
-                # Maintain existing high setpoint
-                sp_cool = device_data.get("spCool")
-                if sp_cool is not None:
-                    commands["spCool"] = sp_cool
-
             if target_temp_low is not None:
                 commands["spHeat"] = self._setpoint(target_temp_low, "heat")
-            else:
-                # Maintain existing low setpoint
-                sp_heat = device_data.get("spHeat")
-                if sp_heat is not None:
-                    commands["spHeat"] = sp_heat
         else:
             # Handle single setpoint modes
             target_temp = kwargs.get(ATTR_TEMPERATURE)
@@ -627,24 +618,16 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
                     f"A temperature can be set in heat or cool; the mode is {hvac_mode}"
                 )
 
+            if target_temp is not None or "operationMode" in commands:
+                # Carry the existing setpoints along so the cloud doesn't reset
+                # them: the other one, or both for a bare mode switch (no
+                # temperature supplied), mirroring async_set_hvac_mode.
+                commands.update(_held_setpoints(device_data))
             if target_temp is not None:
                 if hvac_mode == HVACMode.COOL:
                     commands["spCool"] = self._setpoint(target_temp, "cool")
-                    # Maintain heat setpoint
-                    sp_heat = device_data.get("spHeat")
-                    if sp_heat is not None:
-                        commands["spHeat"] = sp_heat
-                elif hvac_mode == HVACMode.HEAT:
+                else:
                     commands["spHeat"] = self._setpoint(target_temp, "heat")
-                    # Maintain cool setpoint
-                    sp_cool = device_data.get("spCool")
-                    if sp_cool is not None:
-                        commands["spCool"] = sp_cool
-            elif "operationMode" in commands:
-                # Bare mode switch (no temperature supplied): carry existing
-                # setpoints along so the cloud doesn't reset them, mirroring
-                # async_set_hvac_mode.
-                commands.update(_held_setpoints(device_data))
 
         if commands:
             await self._send(commands)
@@ -690,12 +673,9 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         ):
             operation_mode = OPERATION_MODE_COOL
 
-        commands = {"operationMode": operation_mode}
-
-        # Include setpoints
-        commands.update(_held_setpoints(device_data))
-
-        await self._send(commands)
+        await self._send(
+            {"operationMode": operation_mode, **_held_setpoints(device_data)}
+        )
 
     async def async_turn_off(self) -> None:
         """Turn the entity off."""
