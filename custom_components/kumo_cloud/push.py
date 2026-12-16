@@ -36,7 +36,7 @@ from .const import (
     PUSH_RECONNECT_MIN,
     SOCKET_URL,
 )
-from .coordinator import KumoCloudDataUpdateCoordinator, _VersionedLogger
+from .coordinator import KumoCloudDataUpdateCoordinator, _VersionedLogger, _parse_updated_at
 
 _LOGGER = _VersionedLogger(logging.getLogger(__name__))
 
@@ -64,18 +64,6 @@ def _user_id(token: str) -> str | None:
         return None
     user_id = claims.get("id") if isinstance(claims, dict) else None
     return None if user_id is None else str(user_id)
-
-
-def _parse_time(value: Any) -> datetime | None:
-    if not isinstance(value, str):
-        return None
-    try:
-        parsed = dt_util.parse_datetime(value)
-    except (ValueError, OverflowError):
-        return None
-    if parsed is None or parsed.tzinfo is None:
-        return None
-    return parsed
 
 
 class KumoCloudPush:
@@ -383,7 +371,7 @@ class KumoCloudPush:
 
         # Events carry the cloud's send time. Drop one older than the last
         # applied event of the same kind for this device.
-        sent = _parse_time(payload.get("date"))
+        sent = _parse_updated_at(payload.get("date"))
         key = (serial, event)
         last = self._last_event_time.get(key)
         if sent is not None and last is not None and sent < last:
