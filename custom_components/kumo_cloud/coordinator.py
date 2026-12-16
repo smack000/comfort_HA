@@ -29,7 +29,6 @@ from .const import (
 )
 
 from .pending import (  # noqa: F401  (re-exported: tests import the states from here)
-    FAILED,
     IN_FLIGHT,
     QUEUED,
     SENT,
@@ -244,65 +243,51 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         return record
 
     @callback
-    def _note_report(
-        self,
-        device_serial: str,
-        report: dict[str, Any],
-        shown: dict[str, Any] | None,
-        read_from: float | None = None,
-    ) -> None:
-        """Keep a report at once, and clear the commands a read shows.
-
-        `read_from` is when the read was started (loop time): it cannot show a
-        command the cloud accepted after that.
-
-        `shown` is what a successful read itself returned (placeholders filled),
-        before held values that may have come from a push are kept over it.
-        Only that clears commands, as in v1.3.3: a push, a failed read or a
-        held value never does. Otherwise the next lagging read could bring the
-        old value back with nothing pending to cover it.
-
-        Only the leading commands, and only ones the cloud accepted: a report from
-        before set-A-then-set-B may show neither, and must not clear B. Entities
-        read self.devices at once, so they never see a command cleared against a
-        report that is not there yet.
-        """
+    def _note_report(self, device_serial: str, report: dict[str, Any]) -> None:
+        """Keep a report at once. It clears no command: only _take_read does."""
         self.devices[device_serial] = report
         self._schedule_availability_expiry(device_serial)
-        self._clear_shown(device_serial, shown, report, read_from)
 
     @callback
     def _clear_shown(
         self,
         device_serial: str,
-        shown: dict[str, Any] | None,
+        shown: dict[str, Any],
         report: dict[str, Any],
-        read_from: float | None = None,
+        read_from: float,
     ) -> None:
-        """Clear the leading accepted commands a read shows (see _note_report).
+        """Clear the leading accepted commands a successful read shows.
 
-        A command whose window has ended (window_over) is dropped by the first
+        `shown` is what the read itself returned (placeholders filled), before
+        held values that may have come from a push were kept over it in
+        `report`, the record now in self.devices. Only a read clears commands,
+        as in v1.3.3: a push, a failed read or a held value never does.
+        Otherwise the next lagging read could bring the old value back with
+        nothing pending to cover it. `read_from` is when the read was started
+        (loop time): it cannot show a command the cloud accepted after that.
+
+        Only the leading commands, and only ones the cloud accepted: a report from
+        before set-A-then-set-B may show neither, and must not clear B.
+
+        A command whose window has ended (window_over_at) is dropped by the first
         successful read started after that, shown or not, in the same step as the
-        commands behind it that the read shows. Before, they waited over the
-        report for another read; and dropping it later, after a command behind
-        it was cleared, could show its value again for a moment. A read started
-        before the window ended may hold the value from before the command, and
-        dropping on it would publish that for a moment before the window's own
-        read showed the command after all. _end_window still drops it if no
-        read succeeds.
+        commands behind it that the read shows: dropped later, it could show its
+        value again for a moment. A read started before the window ended may
+        hold the value from before the command. _end_window still drops it if
+        no read succeeds.
         """
-        queue = self.pending.get(device_serial)
+        queue = self.pending.get(device_serial, [])
         cleared = False
-        while shown is not None and queue and queue[0].state == SENT:
+        # Not a command accepted after the read started: it cannot show it.
+        while queue and queue[0].state == SENT and queue[0].accepted_at <= read_from:
             command = queue[0]
-            if read_from is not None and command.accepted_at > read_from:
-                break  # accepted after the read started: it cannot show it
             keys = _own_keys(command, queue[1:])
             # The read must show it, and so must the record kept: a newer held
             # value the read lost to would otherwise appear with nothing
             # pending over it (v1.3.3 kept and checked one and the same record).
-            ended = command.window_over and (
-                read_from is None or read_from >= command.window_over_at
+            ended = (
+                command.window_over_at is not None
+                and read_from >= command.window_over_at
             )
             if not (
                 ended
@@ -311,8 +296,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 break
             queue.pop(0)
             cleared = True
-        # Re-armed when the head goes too: the timer may have been armed for it.
-        if cleared or not queue:
+        if cleared:
+            # The timer may have been armed for the head that went.
             self._reschedule_window(device_serial)
 
     @callback
@@ -327,9 +312,6 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         """Arm the timer for the unit's earliest window still running.
 
         Each command's window ends PENDING_WINDOW after the cloud accepted it.
-        Ending at the newest command's window instead kept a command no read
-        shows (a fan speed the unit ignores, say) shown for as long as other
-        commands kept coming, and every command behind it pending with it.
         """
         if cancel := self._windows.pop(device_serial, None):
             cancel()
@@ -338,11 +320,9 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             self.pending.pop(device_serial, None)
             return
         # Only accepted commands: an unsent one has no window yet (it gets one
-        # when the cloud accepts it). Counting it re-armed a window that had
-        # already ended, and the unit was read back to back while a slow send
-        # was out. Nor ones whose window already ended: their read is out, and
-        # any send or failure meanwhile re-armed it at once for a second read.
-        sent = [c for c in queue if c.state == SENT and not c.window_over]
+        # when the cloud accepts it). Nor ones whose window already ended: their
+        # read is out, and re-arming for them would start a second read.
+        sent = [c for c in queue if c.state == SENT and c.window_over_at is None]
         if self._shut_down or not sent:
             return
         oldest = min(c.accepted_at for c in sent)
@@ -354,20 +334,19 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # Only commands whose own window has ended (or ends within the
             # slack, which also covers the timer firing a little early).
             # Commands not sent yet belong to a running call, which removes them
-            # itself if they are never sent; window_over ones have a read out.
+            # itself if they are never sent; ended ones have a read out.
             end = self.hass.loop.time() + WINDOW_SLACK
             expired = [
                 c
                 for c in self.pending.get(device_serial, [])
                 if c.state == SENT
-                and not c.window_over
+                and c.window_over_at is None
                 and c.accepted_at + PENDING_WINDOW <= end
             ]
             if not expired:
                 self._reschedule_window(device_serial)
                 return
             for command in expired:
-                command.window_over = True
                 command.window_over_at = self.hass.loop.time()
             self.hass.async_create_background_task(
                 self._end_window(device_serial, expired),
@@ -382,8 +361,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         Read first: dropping first published the report from before the command
         for a moment, and an automation watching the entity saw a change that
         never happened when the new report then showed the command done.
-        Dropped even if the read raises or is cancelled: they are marked
-        window_over, so no later window would ever drop them. The read also
+        Dropped even if the read raises or is cancelled: their window is marked
+        over, so no later window would ever drop them. The read also
         clears the commands behind them that it shows (see _clear_shown).
         """
         try:
@@ -446,7 +425,6 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         except Exception as err:
             _LOGGER.error("Failed to send command to device %s: %s", device_serial, err)
             for command in batch:
-                command.state = FAILED
                 command.error = err
             self._drop_pending(device_serial, batch)
             self.async_update_listeners()
@@ -457,13 +435,9 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # back to the queue for their own callers to send, unless their
             # callers are gone too.
             for command in batch:
-                if command is owner:
-                    command.accept(loop.time())
-                elif not command.abandoned:
-                    command.state = QUEUED
-            self._drop_pending(
-                device_serial, [c for c in batch if c.abandoned and c is not owner]
-            )
+                command.state = QUEUED
+            owner.accept(loop.time())
+            self._drop_pending(device_serial, [c for c in batch if c.abandoned])
             raise
         finally:
             self._last_send[device_serial] = loop.time()
@@ -508,30 +482,45 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         await super().async_shutdown()
 
     def _take_read(
-        self, device_serial: str, raw: dict[str, Any], started: datetime
-    ) -> tuple[dict[str, Any], dict[str, Any]]:
-        """A successful read as (the record to keep, what the read itself shows)."""
+        self,
+        device_serial: str,
+        raw: dict[str, Any],
+        started: datetime,
+        read_from: float,
+    ) -> dict[str, Any]:
+        """Keep a successful read and clear what it shows; returns the record kept.
+
+        The cloud's "unset" placeholder fields are not readings: taken at face
+        value they made the climate entity report hvac mode `off` and 0 C
+        (32 F) for one poll, which looks like a real mode change to any
+        automation watching the entity. The record kept takes the held values
+        for them (None, unknown, when there are none). What the read shows,
+        for clearing commands, takes them from earlier reads only, as v1.3.3
+        did: a held value may have been pushed, and must not confirm a command
+        that a lagging read could then undo.
+        """
         placeholders = _placeholder_keys(raw)
-        filled = self._fill_placeholders(device_serial, raw, self.devices.get(device_serial, {}))
-        shown = self._read_shows(device_serial, filled, placeholders)
+        if placeholders:
+            # A whole placeholder record is worth a warning; a single field that
+            # is unset on its own may simply be a feature the unit lacks.
+            log = _LOGGER.warning if "operationMode" in placeholders else _LOGGER.debug
+            log(
+                "Cloud returned placeholder values for %s (%s unset); "
+                "keeping the previous values for this poll",
+                device_serial,
+                ", ".join(key for key in PLACEHOLDER_KEYS if key in placeholders),
+            )
+        held = self.devices.get(device_serial, {})
+        earlier = self._last_read.get(device_serial, {})
+        filled = {**raw, **{key: held.get(key) for key in placeholders}}
+        shown = {**raw, **{key: earlier.get(key) for key in placeholders}}
         kept = self._accept_read(device_serial, filled, started, placeholders)
         self._remember_read(device_serial, shown, kept)
-        return kept, shown
-
-    def _read_shows(
-        self, device_serial: str, filled: dict[str, Any], placeholders: set[str]
-    ) -> dict[str, Any]:
-        """What a successful read itself shows, for clearing commands.
-
-        Placeholder fields are filled from earlier reads only, as v1.3.3 did:
-        the display fill may use a pushed value, which must not confirm a
-        command that a lagging read could then undo.
-        """
-        shown = dict(filled)
-        earlier = self._last_read.get(device_serial, {})
-        for key in placeholders:
-            shown[key] = earlier.get(key)
-        return shown
+        # Kept first: entities read self.devices at once, so they never see a
+        # command cleared against a report that is not there yet.
+        self._note_report(device_serial, kept)
+        self._clear_shown(device_serial, shown, kept, read_from)
+        return kept
 
     def _remember_read(
         self, device_serial: str, shown: dict[str, Any], kept: dict[str, Any]
@@ -541,51 +530,11 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         A field _accept_read kept a newer value for is stale: remembering it
         could later confirm a command that the newest read contradicts.
         """
-        last = dict(self._last_read.get(device_serial, {}))
-        for key, value in shown.items():
-            if kept.get(key) == value:
-                last[key] = value
-        self._last_read[device_serial] = last
-
-    def _fill_placeholders(
-        self,
-        device_serial: str,
-        device_detail: dict[str, Any],
-        previous: dict[str, Any],
-    ) -> dict[str, Any]:
-        """Replace the cloud's "unset" placeholder values with the last real ones.
-
-        Taken at face value a placeholder record made the climate entity
-        report hvac mode `off` and 0 C (32 F) for one poll, which looks like a
-        real mode change to any automation watching the entity. Each
-        placeholder field falls back to the value from the previous poll, or
-        to None (unknown) when there is none.
-        """
-        placeholder_keys = [
-            key for key in PLACEHOLDER_KEYS if device_detail.get(key) == PLACEHOLDER_VALUE
-        ]
-        if not placeholder_keys:
-            return device_detail
-
-        filled = dict(device_detail)
-        for key in placeholder_keys:
-            previous_value = previous.get(key)
-            filled[key] = None if previous_value == PLACEHOLDER_VALUE else previous_value
-
-        if "operationMode" in placeholder_keys:
-            # The whole record is a placeholder; its roomTemp of 0 is not a reading.
-            filled["roomTemp"] = previous.get("roomTemp")
-
-        # A whole placeholder record is worth a warning; a single field that
-        # is unset on its own may simply be a feature the unit lacks.
-        log = _LOGGER.warning if "operationMode" in placeholder_keys else _LOGGER.debug
-        log(
-            "Cloud returned placeholder values for %s (%s unset); "
-            "keeping the previous values for this poll",
-            device_serial,
-            ", ".join(placeholder_keys),
-        )
-        return filled
+        won = {key: value for key, value in shown.items() if kept.get(key) == value}
+        self._last_read[device_serial] = {
+            **self._last_read.get(device_serial, {}),
+            **won,
+        }
 
     async def _reauthenticate(self) -> None:
         """Get a working access token after the API answered 401.
@@ -710,8 +659,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         # A read already in flight compares its own stamp with these.
         for field in changes:
             held[field] = stamp
-        # Never clears a command: only a read does (see _note_report).
-        self._note_report(device_serial, {**current, **changes}, shown=None)
+        # Never clears a command: only a read does (see _clear_shown).
+        self._note_report(device_serial, {**current, **changes})
         self._publish()
         return True
 
@@ -870,7 +819,6 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                     # correctly leaves the entity unavailable until a fetch succeeds.
                     previous = self.devices.get(device_serial, {})
                     device_detail = dict(previous)  # shallow copy; values are scalars
-                    shown = None  # nothing was read: clears no command
                     if previous:
                         _LOGGER.warning(
                             "Device details fetch failed for %s; retaining previous data",
@@ -881,13 +829,13 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                             "Device details fetch failed for %s; no previous data to fall back to",
                             device_serial,
                         )
+                    # Nothing was read: kept at once, but it clears no command.
+                    self._note_report(device_serial, device_detail)
                 else:
-                    device_detail, shown = self._take_read(
-                        device_serial, device_detail, started
+                    device_detail = self._take_read(
+                        device_serial, device_detail, started, read_from
                     )
 
-                # Kept at once, and the commands the read shows are cleared.
-                self._note_report(device_serial, device_detail, shown, read_from)
                 devices[device_serial] = device_detail
                 device_profiles[device_serial] = result_map.get("profile") or []
 
@@ -952,7 +900,6 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # Before the request: a value pushed while it is out is newer.
             started = dt_util.utcnow()
             read_from = self.hass.loop.time()
-            # Get fresh device details
             device_detail = await self.api.get_device_details(device_serial)
             if not self._zone_has(device_serial):
                 # The unit left the zone list while the request was out; keeping
@@ -977,12 +924,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 device_detail.get("updatedAt"),
             )
 
-            device_detail, shown = self._take_read(device_serial, device_detail, started)
+            self._take_read(device_serial, device_detail, started, read_from)
 
-            # Keep the report and clear the commands the read shows.
-            self._note_report(device_serial, device_detail, shown, read_from)
-
-            # Update the coordinator's data dict and notify all listeners
             self._publish()
 
             _LOGGER.debug("Refreshed device %s data", device_serial)
