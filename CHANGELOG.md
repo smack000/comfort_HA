@@ -2,10 +2,12 @@
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-16
+
 ### Changed
 - The climate entity no longer logs `fanSpeed`, the presented fan mode and `airDirection` at DEBUG on every state read. Those lines were 108 of the 146 lines the integration logged in Austin's log after the 1.4.2 restart. Commands are still logged as they are sent.
 - Internal simplification of the pending-command code, no change in behavior except that the order of `spCool` and `spHeat` in a `set_temperature` payload can differ from 1.4.2 (same keys and values; seen in the DEBUG line and the request body): the read path is one step (`_take_read` fills placeholders, keeps the record and clears the commands the read shows), a command's ended window is one field, the mid-send cancel handling and `shown_by` are flatter, the unused `failed` state is gone, and `set_temperature` carries the held setpoints through one helper. The three files are 81 lines shorter.
-- Five small simplifications taken from JoeQuantum's code, no change in behavior: the unused fan-speed, air-direction and ID constants are gone; the coordinator passes `config_entry` straight to Home Assistant; `min_temp` and `max_temp` use the entity's one unit conversion; a failed side fetch (profile, status, notification preferences, wireless sensor) takes last poll's value in the loop that notices the failure; and the mode match checks power first. 57 lines shorter.
+- Five small simplifications taken from JoeQuantum's code, no change in behavior: the unused fan-speed, air-direction and ID constants are gone; the coordinator passes `config_entry` straight to Home Assistant; `min_temp` and `max_temp` use the entity's one unit conversion; a failed side fetch (profile, status, notification preferences, wireless sensor) takes last poll's value in the loop that notices the failure; and the mode match checks power first. The push client also uses the coordinator's timestamp parser. 69 lines shorter.
 
 ### Fixed
 - A command whose call was cancelled while its request was out stayed shown with its own value even when that request carried a newer value for the same setting from another call (set 22, then 24, sent as one request with 24). If the second call was cancelled too, the entity showed 22, which was never sent, for up to 5 minutes, because the unit reported 24. The kept command now shows the value the request carried.
