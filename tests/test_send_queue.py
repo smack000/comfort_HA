@@ -892,6 +892,16 @@ async def test_a_setpoint_the_unit_does_not_hold_is_not_sent(
     assert sent(api) == [{"spCool": 22.5}]
 
 
+@pytest.mark.parametrize("kwargs", [{}, {"hvac_mode": HVACMode.HEAT_COOL}])
+async def test_heat_cool_with_neither_side_given_sends_both_held_setpoints(
+    lite_hass, api, coordinator, fast_sleep, kwargs
+):
+    """As 1.4.2 does: in heat_cool the held setpoints go out even with nothing new."""
+    entity = climate(lite_hass, await start(coordinator))  # autoHeat, 20 / 23.5
+    await entity.async_set_temperature(**kwargs)
+    assert sent(api) == [{"spCool": 23.5, "spHeat": 20}]
+
+
 @pytest.mark.parametrize("kwargs", [{}, {"hvac_mode": HVACMode.COOL}])
 async def test_set_temperature_with_nothing_to_change_sends_nothing(
     lite_hass, api, coordinator, fast_sleep, kwargs
@@ -938,36 +948,46 @@ async def test_ended_command_arms_no_window_while_its_read_is_out(
 async def test_a_later_window_does_not_end_an_ended_command_again(
     api, coordinator, fast_sleep, monkeypatch
 ):
-    """A's window ended at 0.3 and its read is out; B's ends at 0.5.
+    """A's window ended at 0.4 and its read is out; B's ends at 0.7.
 
     A refused send in between arms the timer again, for B. A readback started
     then may drop A (it started after A's window ended) but not B. Ending A a
-    second time with B moved A's end to 0.5, and the readback could no longer
+    second time with B moved A's end to 0.7, and the readback could no longer
     drop it.
     """
-    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.3)
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.4)
     monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
     device = await start(coordinator)
     await device.send_command({"fanSpeed": "quiet"})  # A, never reported
-    await _REAL_SLEEP(0.2)
+    await _REAL_SLEEP(0.3)
     await device.send_command({"spHeat": 17.0})  # B, never reported
     gates = [asyncio.Event() for _ in range(3)]
     api.detail_gates = list(gates)
-    await _REAL_SLEEP(0.15)  # 0.35: A's window ended; its read waits on the first gate
-    assert api.detail_requests == 4  # the first poll, two readbacks, A's window read
+    async with asyncio.timeout(5):
+        while api.detail_requests < 4:  # A's window read is out, on the first gate
+            await _REAL_SLEEP(0.01)
+    a, b = coordinator.pending[LIVING]
+    assert a.window_over_at is not None and b.window_over_at is None
     api.send_results = [KumoCloudConnectionError("500")]
     with pytest.raises(KumoCloudConnectionError):
         async with asyncio.timeout(5):
             await device.send_command({"spCool": 25.0})
-    assert LIVING in coordinator._windows  # armed for B
     readback = asyncio.create_task(coordinator.async_refresh_device(LIVING))
-    await _REAL_SLEEP(0.25)  # 0.6: B's window has ended too
+    async with asyncio.timeout(5):
+        while api.detail_requests < 5:  # the readback is out, on the second gate
+            await _REAL_SLEEP(0)
+    # Still armed for B: the readback started before B's window ended.
+    assert LIVING in coordinator._windows and b.window_over_at is None
+    async with asyncio.timeout(5):
+        while b.window_over_at is None:  # B's timer has run
+            await _REAL_SLEEP(0.01)
+    assert coordinator.pending[LIVING] == [a, b]
     gates[1].set()
     async with asyncio.timeout(5):
         await readback
-    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spHeat": 17.0}]
+    assert coordinator.pending[LIVING] == [b]
     for gate in gates:
         gate.set()
-    await _REAL_SLEEP(0.05)
-    await settle()
-    assert not coordinator.pending
+    async with asyncio.timeout(5):
+        while coordinator.pending:
+            await _REAL_SLEEP(0.01)

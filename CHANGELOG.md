@@ -4,7 +4,7 @@
 
 ### Changed
 - The climate entity no longer logs `fanSpeed`, the presented fan mode and `airDirection` at DEBUG on every state read. Those lines were 108 of the 146 lines the integration logged in Austin's log after the 1.4.2 restart. Commands are still logged as they are sent.
-- Internal simplification of the pending-command code, no change in behavior except the order of keys in a command payload: the read path is one step (`_take_read` fills placeholders, keeps the record and clears the commands the read shows), a command's ended window is one field, the mid-send cancel handling and `shown_by` are flatter, the unused `failed` state is gone, and `set_temperature` carries the held setpoints through one helper. A `set_temperature` payload can now list `spCool` before `spHeat` where it listed `spHeat` first (same keys and values; seen in the DEBUG line and the request body). The three files are 81 lines shorter.
+- Internal simplification of the pending-command code, no change in behavior except that the order of `spCool` and `spHeat` in a `set_temperature` payload can differ from 1.4.2 (same keys and values; seen in the DEBUG line and the request body): the read path is one step (`_take_read` fills placeholders, keeps the record and clears the commands the read shows), a command's ended window is one field, the mid-send cancel handling and `shown_by` are flatter, the unused `failed` state is gone, and `set_temperature` carries the held setpoints through one helper. The three files are 81 lines shorter.
 
 ### Fixed
 - Home Assistant 2026.12 warned that the integration set `DeviceInfo['model']` after creating it, which is deprecated. The device info is now built in one call, with the same values.
