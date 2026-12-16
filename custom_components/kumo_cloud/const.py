@@ -15,11 +15,6 @@ SOCKET_URL = "https://socket-prod.kumocloud.com"
 TOKEN_REFRESH_INTERVAL = 1200  # 20 minutes in seconds
 TOKEN_EXPIRY_MARGIN = 300  # 5 minutes margin in seconds
 
-# Device constants
-DEVICE_SERIAL = "deviceSerial"
-ZONE_ID = "zoneId"
-SITE_ID = "siteId"
-
 # Operation modes
 OPERATION_MODE_OFF = "off"
 OPERATION_MODE_COOL = "cool"
@@ -29,17 +24,6 @@ OPERATION_MODE_VENT = "vent"
 OPERATION_MODE_AUTO = "auto"
 OPERATION_MODE_AUTO_COOL = "autoCool"
 OPERATION_MODE_AUTO_HEAT = "autoHeat"
-
-# Fan speeds (raw API values -- see climate.py for UI label mapping)
-FAN_SPEED_AUTO = "auto"
-FAN_SPEED_LOW = "low"
-FAN_SPEED_MEDIUM = "medium"
-FAN_SPEED_HIGH = "high"
-
-# Air direction (raw API values -- see climate.py for UI label mapping)
-AIR_DIRECTION_HORIZONTAL = "horizontal"
-AIR_DIRECTION_VERTICAL = "vertical"
-AIR_DIRECTION_SWING = "swing"
 
 # Default scan interval in seconds
 DEFAULT_SCAN_INTERVAL = 60

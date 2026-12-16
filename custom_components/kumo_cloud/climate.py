@@ -44,13 +44,6 @@ from .const import (
     OPERATION_MODE_AUTO,
     OPERATION_MODE_AUTO_COOL,
     OPERATION_MODE_AUTO_HEAT,
-    FAN_SPEED_AUTO,
-    FAN_SPEED_LOW,
-    FAN_SPEED_MEDIUM,
-    FAN_SPEED_HIGH,
-    AIR_DIRECTION_HORIZONTAL,
-    AIR_DIRECTION_VERTICAL,
-    AIR_DIRECTION_SWING,
 )
 
 _LOGGER = _VersionedLogger(logging.getLogger(__name__))
@@ -148,16 +141,6 @@ HVAC_TO_KUMO_MODE = {
     HVACMode.FAN_ONLY: OPERATION_MODE_VENT,
     HVACMode.HEAT_COOL: OPERATION_MODE_AUTO,
 }
-
-# Fan speed mappings
-KUMO_FAN_SPEEDS = [FAN_SPEED_AUTO, FAN_SPEED_LOW, FAN_SPEED_MEDIUM, FAN_SPEED_HIGH]
-
-# Air direction mappings
-KUMO_AIR_DIRECTIONS = [
-    AIR_DIRECTION_HORIZONTAL,
-    AIR_DIRECTION_VERTICAL,
-    AIR_DIRECTION_SWING,
-]
 
 
 async def async_setup_entry(
@@ -298,11 +281,7 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
             min_c = min(min_setpoints.get("heat", 16), min_setpoints.get("cool", 16))
         else:
             min_c = 16.0
-			
-        if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-            return c_to_f(min_c)
-					
-        return min_c
+        return self._kumo_to_ha(min_c)
 
     @property
     def max_temp(self) -> float:
@@ -314,11 +293,7 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
             max_c = max(max_setpoints.get("heat", 30), max_setpoints.get("cool", 30))
         else:
             max_c = 30.0
-
-        if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-            return c_to_f(max_c)
-					
-        return max_c
+        return self._kumo_to_ha(max_c)
 
     @property
     def target_temperature_step(self) -> float:
