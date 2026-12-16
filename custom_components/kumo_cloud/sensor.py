@@ -39,12 +39,11 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import KumoCloudDataUpdateCoordinator, KumoCloudDevice, _VersionedLogger
 from .const import DOMAIN
+from .entity import KumoCloudEntity
 
 _LOGGER = _VersionedLogger(logging.getLogger(__name__))
 
@@ -66,50 +65,40 @@ async def async_setup_entry(
             device = KumoCloudDevice(coordinator, zone_id, device_serial)
 
             # Indoor unit sensors (always available)
-            entities.append(KumoCloudTemperatureSensor(coordinator, device))
-            entities.append(KumoCloudHumiditySensor(coordinator, device))
+            entities.append(KumoCloudTemperatureSensor(device))
+            entities.append(KumoCloudHumiditySensor(device))
 
             # Diagnostic sensors from /status endpoint (always available)
-            entities.append(KumoCloudFirmwareSensor(coordinator, device))
-            entities.append(KumoCloudWiFiSignalSensor(coordinator, device))
-            entities.append(KumoCloudFilterReminderSensor(coordinator, device))
+            entities.append(KumoCloudFirmwareSensor(device))
+            entities.append(KumoCloudWiFiSignalSensor(device))
+            entities.append(KumoCloudFilterReminderSensor(device))
 
             # Wireless sensor entities (only if hasSensor is true)
             if has_sensor:
-                entities.append(KumoCloudWirelessBatterySensor(coordinator, device))
-                entities.append(KumoCloudWirelessSignalSensor(coordinator, device))
-                entities.append(KumoCloudWirelessTemperatureSensor(coordinator, device))
-                entities.append(KumoCloudWirelessHumiditySensor(coordinator, device))
+                entities.append(KumoCloudWirelessBatterySensor(device))
+                entities.append(KumoCloudWirelessSignalSensor(device))
+                entities.append(KumoCloudWirelessTemperatureSensor(device))
+                entities.append(KumoCloudWirelessHumiditySensor(device))
 
     async_add_entities(entities)
-
-
-def _device_info(device: KumoCloudDevice) -> DeviceInfo:
-    """Return standard device info for all sensors."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, device.device_serial)},
-        name=device.zone_data.get("name", "Kumo Cloud Device"),
-        manufacturer="Mitsubishi Electric",
-    )
 
 
 # =============================================================================
 # Indoor unit sensors
 # =============================================================================
 
-class KumoCloudTemperatureSensor(CoordinatorEntity, SensorEntity):
+class KumoCloudTemperatureSensor(KumoCloudEntity, SensorEntity):
     """Temperature from the indoor unit's built-in thermistor."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
+    def __init__(self, device: KumoCloudDevice) -> None:
         """Initialize the temperature sensor."""
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Temperature"
+        super().__init__(device)
+        self._attr_name = "Temperature"
         self._attr_unique_id = f"{device.device_serial}_temperature"
         # NOTE: native_unit_of_measurement = CELSIUS means HA uses standard math
         # (temp * 9/5 + 32) when displaying in Fahrenheit. This diverges from
         # Mitsubishi's proprietary F<->C lookup tables used by the climate entity
-        # (see _c_to_f / _C_TO_F in climate.py). At certain values the two
+        # (see temperature.py). At certain values the two
         # entities will show different readings for the same underlying roomTemp:
         #   19.0 °C → sensor 66 °F (std) vs climate 67 °F (table)
         #   21.0 °C → sensor 70 °F (std) vs climate 69 °F (table)
@@ -127,20 +116,15 @@ class KumoCloudTemperatureSensor(CoordinatorEntity, SensorEntity):
         """Return the current temperature."""
         return self.device.device_data.get("roomTemp")
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device information."""
-        return _device_info(self.device)
 
 
-class KumoCloudHumiditySensor(CoordinatorEntity, SensorEntity):
+class KumoCloudHumiditySensor(KumoCloudEntity, SensorEntity):
     """Humidity from the indoor unit."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
+    def __init__(self, device: KumoCloudDevice) -> None:
         """Initialize the humidity sensor."""
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Humidity"
+        super().__init__(device)
+        self._attr_name = "Humidity"
         self._attr_unique_id = f"{device.device_serial}_humidity"
         self._attr_native_unit_of_measurement = PERCENTAGE
         self._attr_device_class = SensorDeviceClass.HUMIDITY
@@ -151,23 +135,18 @@ class KumoCloudHumiditySensor(CoordinatorEntity, SensorEntity):
         """Return the current humidity."""
         return self.device.device_data.get("humidity")
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device information."""
-        return _device_info(self.device)
 
 
 # =============================================================================
 # Diagnostic sensors from /devices/{serial}/status
 # =============================================================================
 
-class KumoCloudFirmwareSensor(CoordinatorEntity, SensorEntity):
+class KumoCloudFirmwareSensor(KumoCloudEntity, SensorEntity):
     """WiFi adapter firmware version."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Firmware"
+    def __init__(self, device: KumoCloudDevice) -> None:
+        super().__init__(device)
+        self._attr_name = "Firmware"
         self._attr_unique_id = f"{device.device_serial}_firmware"
         self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_icon = "mdi:chip"
@@ -179,18 +158,14 @@ class KumoCloudFirmwareSensor(CoordinatorEntity, SensorEntity):
             return None
         return status.get("firmwareVersion")
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self.device)
 
 
-class KumoCloudWiFiSignalSensor(CoordinatorEntity, SensorEntity):
+class KumoCloudWiFiSignalSensor(KumoCloudEntity, SensorEntity):
     """WiFi adapter signal strength to the router."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} WiFi Signal"
+    def __init__(self, device: KumoCloudDevice) -> None:
+        super().__init__(device)
+        self._attr_name = "WiFi Signal"
         self._attr_unique_id = f"{device.device_serial}_wifi_rssi"
         self._attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS_MILLIWATT
         self._attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
@@ -212,18 +187,14 @@ class KumoCloudWiFiSignalSensor(CoordinatorEntity, SensorEntity):
             return {"router_ssid": status["routerSsid"]}
         return {}
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self.device)
 
 
-class KumoCloudFilterReminderSensor(CoordinatorEntity, SensorEntity):
+class KumoCloudFilterReminderSensor(KumoCloudEntity, SensorEntity):
     """Last filter dirty reminder date."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Filter Reminder"
+    def __init__(self, device: KumoCloudDevice) -> None:
+        super().__init__(device)
+        self._attr_name = "Filter Reminder"
         self._attr_unique_id = f"{device.device_serial}_filter_reminder"
         self._attr_device_class = SensorDeviceClass.TIMESTAMP
         self._attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -257,22 +228,18 @@ class KumoCloudFilterReminderSensor(CoordinatorEntity, SensorEntity):
             return attrs
         return {}
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self.device)
 
 
 # =============================================================================
 # Wireless sensor entities (PAC-USWHS003-TH-1)
 # =============================================================================
 
-class KumoCloudWirelessBatterySensor(CoordinatorEntity, SensorEntity):
+class KumoCloudWirelessBatterySensor(KumoCloudEntity, SensorEntity):
     """Battery level of the wireless temperature/humidity sensor."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Wireless Sensor Battery"
+    def __init__(self, device: KumoCloudDevice) -> None:
+        super().__init__(device)
+        self._attr_name = "Wireless Sensor Battery"
         self._attr_unique_id = f"{device.device_serial}_wireless_battery"
         self._attr_native_unit_of_measurement = PERCENTAGE
         self._attr_device_class = SensorDeviceClass.BATTERY
@@ -286,18 +253,14 @@ class KumoCloudWirelessBatterySensor(CoordinatorEntity, SensorEntity):
             return None
         return sensor_data.get("battery")
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self.device)
 
 
-class KumoCloudWirelessSignalSensor(CoordinatorEntity, SensorEntity):
+class KumoCloudWirelessSignalSensor(KumoCloudEntity, SensorEntity):
     """Signal strength (RSSI) of the wireless sensor to the WiFi adapter."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Wireless Sensor Signal"
+    def __init__(self, device: KumoCloudDevice) -> None:
+        super().__init__(device)
+        self._attr_name = "Wireless Sensor Signal"
         self._attr_unique_id = f"{device.device_serial}_wireless_rssi"
         self._attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS_MILLIWATT
         self._attr_device_class = SensorDeviceClass.SIGNAL_STRENGTH
@@ -311,18 +274,14 @@ class KumoCloudWirelessSignalSensor(CoordinatorEntity, SensorEntity):
             return None
         return sensor_data.get("rssi")
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self.device)
 
 
-class KumoCloudWirelessTemperatureSensor(CoordinatorEntity, SensorEntity):
+class KumoCloudWirelessTemperatureSensor(KumoCloudEntity, SensorEntity):
     """Temperature reading from the wireless sensor itself."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Wireless Sensor Temperature"
+    def __init__(self, device: KumoCloudDevice) -> None:
+        super().__init__(device)
+        self._attr_name = "Wireless Sensor Temperature"
         self._attr_unique_id = f"{device.device_serial}_wireless_temperature"
         self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
         self._attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -338,18 +297,14 @@ class KumoCloudWirelessTemperatureSensor(CoordinatorEntity, SensorEntity):
             return round(temp, 1)
         return None
 
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self.device)
 
 
-class KumoCloudWirelessHumiditySensor(CoordinatorEntity, SensorEntity):
+class KumoCloudWirelessHumiditySensor(KumoCloudEntity, SensorEntity):
     """Humidity reading from the wireless sensor itself."""
 
-    def __init__(self, coordinator: KumoCloudDataUpdateCoordinator, device: KumoCloudDevice) -> None:
-        super().__init__(coordinator)
-        self.device = device
-        self._attr_name = f"{device.zone_data.get('name', 'Kumo Cloud')} Wireless Sensor Humidity"
+    def __init__(self, device: KumoCloudDevice) -> None:
+        super().__init__(device)
+        self._attr_name = "Wireless Sensor Humidity"
         self._attr_unique_id = f"{device.device_serial}_wireless_humidity"
         self._attr_native_unit_of_measurement = PERCENTAGE
         self._attr_device_class = SensorDeviceClass.HUMIDITY
@@ -364,7 +319,3 @@ class KumoCloudWirelessHumiditySensor(CoordinatorEntity, SensorEntity):
         if humidity is not None:
             return round(humidity, 1)
         return None
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self.device)

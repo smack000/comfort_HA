@@ -41,5 +41,12 @@
           "description": "Configure options for your Mitsubishi Comfort integration."
         }
       }
+    },
+    "entity": {
+      "climate": {
+        "kumo_cloud": {
+          "name": "Climate"
+        }
+      }
     }
   }

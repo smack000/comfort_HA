@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Diagnostics** for the config entry and for each unit, with credentials, tokens, serials, network details, names and IDs redacted. Includes the cloud-push connection state. From JoeQuantum's `diagnostics.py`; the push client counts events again for it. Diagnostics also download while the entry is not loaded (setup retrying), with the entry and its state only.
+
+### Changed
+- **Sensor names follow the device name.** Sensors use short names ("Temperature") after the device's name, so a unit renamed in Home Assistant renames its sensors. At Austin, 10 sensor friendly names (5 per renamed unit) lose the repeated cloud name (for example "Living and Kitchen Livingkitchen Temperature" becomes "Living and Kitchen Temperature"). Entity IDs and unique IDs are unchanged.
+- Climate and sensors share one base entity (`entity.py`, from JoeQuantum) and one device description; sensors now also report the unit's model, firmware profile and serial number on the device. A unit with no model reported shows none instead of "Unknown Model", and a failed first read or a missing model no longer blanks the model, profile and serial on the device or stops the unit's entities from being added.
+- The Mitsubishi Fahrenheit/Celsius tables moved to `temperature.py` (same tables as JoeQuantum's), unchanged.
+
+### Fixed
+- The translation source file was misnamed `string.json`; it is `strings.json`. It now matches `translations/en.json`.
+
 ## [1.4.1] - 2026-12-15
 
 ### Fixed

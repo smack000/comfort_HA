@@ -340,3 +340,148 @@ async def test_first_setup_without_stored_tokens_saves_the_login(
     await austin.refresh_access_token()
     await hass.async_block_till_done()
     assert entry.data["refresh_token"] == "r-2"
+
+
+
+async def test_upgrade_keeps_ids_and_names_sensors_after_the_device(
+    hass, enable_custom_integrations, austin
+):
+    """Austin's registry before this release: renamed device, legacy sensor names.
+
+    The cloud calls the unit "Livingkitchen"; Home Assistant renamed the device
+    to "Living and Kitchen". Old sensors had has_entity_name off and the cloud
+    name in their own, so they showed "Living and Kitchen Livingkitchen
+    Temperature". After the upgrade: same entity ID and unique ID, and the
+    friendly name is the device's name plus "Temperature".
+    """
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    austin.zones[0] = zone(LIVING, "Livingkitchen")
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    data = {"username": "user@example.com", "password": "pw", "site_id": "site-1",
+            "access_token": "stored-access", "refresh_token": "stored-refresh"}
+    entry = MockConfigEntry(domain=DOMAIN, title="Kumo Cloud - Example House", data=data)
+    entry.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    device = devices.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, LIVING)}, name="Livingkitchen"
+    )
+    devices.async_update_device(device.id, name_by_user="Living and Kitchen")
+    entities = er.async_get(hass)
+    for suffix, name in (("temperature", "Temperature"), ("firmware", "Firmware")):
+        entities.async_get_or_create(
+            "sensor",
+            DOMAIN,
+            f"{LIVING}_{suffix}",
+            suggested_object_id=f"livingkitchen_{suffix}",
+            config_entry=entry,
+            device_id=device.id,
+            original_name=f"Livingkitchen {name}",
+            has_entity_name=False,
+        )
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    for suffix, name in (("temperature", "Temperature"), ("firmware", "Firmware")):
+        entity_id = f"sensor.livingkitchen_{suffix}"
+        state = hass.states.get(entity_id)
+        assert state is not None, entity_id
+        assert state.attributes["friendly_name"] == f"Living and Kitchen {name}"
+        assert entities.async_get(entity_id).unique_id == f"{LIVING}_{suffix}"
+    assert hass.states.get("climate.living_and_kitchen") is not None
+    # Climate and sensors share the one device.
+    assert {e.domain for e in er.async_entries_for_device(entities, device.id)} == {
+        "climate",
+        "sensor",
+    }
+    assert devices.async_get(device.id).manufacturer == "Mitsubishi Electric"
+
+    # A later rename in Home Assistant renames the sensors too.
+    devices.async_update_device(device.id, name_by_user="Kitchen")
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.livingkitchen_temperature").attributes[
+        "friendly_name"
+    ] == "Kitchen Temperature"
+
+
+async def test_diagnostics_redact_credentials_and_identifiers(
+    hass, enable_custom_integrations, austin
+):
+    import json
+
+    from homeassistant.helpers import device_registry as dr
+
+    from custom_components.kumo_cloud.diagnostics import (
+        async_get_config_entry_diagnostics,
+        async_get_device_diagnostics,
+    )
+
+    austin.details[LIVING].update(
+        serialNumber="serial-secret",
+        model={"materialDescription": "PVA-A18", "serialProfile": "prof"},
+        macAddress="mac-secret",
+        id="record-id-secret",
+    )
+    austin.status = {
+        "firmwareVersion": "02.08.08",
+        "routerRssi": -40,
+        "routerSsid": "ssid-secret",
+    }
+    entry = await setup(hass, austin)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    encoded = json.dumps(result, default=str)
+    assert '"pw"' not in encoded  # the password; "pw" alone is in other words
+    for secret in (
+        "user@example.com",
+        "stored-access",
+        "stored-refresh",
+        "site-1",
+        "Example House",
+        LIVING,
+        SECOND,
+        PRIMARY,
+        "Living and Kitchen",
+        "serial-secret",
+        "mac-secret",
+        "record-id-secret",
+        "ssid-secret",
+    ):
+        assert secret not in encoded, secret
+    assert len(result["devices"]) == 3
+    assert result["devices"]["device_1"]["operationMode"] in ("autoHeat", "autoCool")
+    assert any(
+        record.get("model", {}).get("materialDescription") == "PVA-A18"
+        for record in result["devices"].values()
+    )
+    assert result["push"]["connects"] == 1
+
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, LIVING), entry.entry_id
+    )
+    one = await async_get_device_diagnostics(hass, entry, device)
+    encoded = json.dumps(one, default=str)
+    for secret in (LIVING, "Living and Kitchen", "serial-secret", "ssid-secret"):
+        assert secret not in encoded, secret
+    assert one["device_data"]["roomTemp"] == 21.5
+
+
+async def test_diagnostics_of_an_entry_that_is_not_loaded(
+    hass, enable_custom_integrations
+):
+    """Setup retrying is when diagnostics are wanted most: no error, no secrets."""
+    import json
+
+    from custom_components.kumo_cloud.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    data = {"username": "user@example.com", "password": "pw-secret", "site_id": "site-1"}
+    entry = MockConfigEntry(domain=DOMAIN, title="Kumo Cloud - Example House", data=data)
+    entry.add_to_hass(hass)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["error"] == "entry not loaded"
+    encoded = json.dumps(result, default=str)
+    for secret in ("user@example.com", "pw-secret", "site-1", "Example House"):
+        assert secret not in encoded, secret

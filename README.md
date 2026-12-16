@@ -28,6 +28,12 @@ The climate entity reports room humidity as the standard `current_humidity` attr
 
 The cloud can report `connected: false` for a unit that is working. Such a unit stays available while its device record's `updatedAt` is at most 5 minutes old, and goes unavailable when it is older, missing or unreadable, even if no poll succeeds in the meantime. `updatedAt` moves only when the unit's adapter reports to the cloud: a command changes the cloud record at once but leaves `updatedAt` alone until the adapter takes it (seen live 2026-12-15, about 3 s later), so a dead adapter's record ages and the unit goes unavailable.
 
+### Sensor names follow the device
+Every entity of a unit (climate and sensors) shares one device and one base class (`entity.py`). Sensors carry short names ("Temperature", "Humidity", "Firmware", ...) that Home Assistant puts after the device name, so a unit renamed in Home Assistant renames its sensors too: "Living and Kitchen Temperature", not "Living and Kitchen Livingkitchen Temperature". Entity IDs and unique IDs do not change. A sensor whose own name was set in Home Assistant keeps that name; clear it on the entity to follow the device again.
+
+### Diagnostics
+Download diagnostics for the config entry or for one unit from its device page. Credentials, tokens, serial numbers, network details, names and site/zone IDs are redacted; units and zones are labelled `device_1`, `zone_1`, and so on. The cloud-push state (connected, subscribed units, connects, events, seconds since the last event) is included. Diagnostics download also while the entry is not loaded (setup retrying, re-authentication), with the entry and its state only. Look over a download before sharing it: redaction covers the fields this integration knows of, not every field the cloud may add.
+
 ### Dynamic temperature unit
 `temperature_unit` reads from `hass.config.units.temperature_unit` at runtime rather than being computed once at setup. Correctly reflects any change to HA's unit system without requiring a restart.
 
