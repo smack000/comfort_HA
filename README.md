@@ -12,7 +12,7 @@ The integration listens to the same Socket.IO service the Comfort app uses (`soc
 An older value never replaces a newer one: every read and push is compared by the cloud's `updatedAt` and by when it was observed. A record observed more than 5 minutes after the held value always wins, so a record the cloud rolls back is shown again at the first successful read more than 5 minutes after the value it replaces was seen.
 
 ### Pending commands
-A command shows on the entity at once and stays shown until a successful read reports it (a push never clears it, so a lagging read cannot bring the old value back), or until 5 minutes after the cloud accepted it; then the unit is read again. Sends to one unit go one at a time, at least 5 seconds apart, and each caller gets its own result.
+A command shows on the entity at once and stays shown until a successful read reports it (a push never clears it, so a lagging read cannot bring the old value back), or until 5 minutes after the cloud accepted it; then the unit is read again. Each command has its own 5 minutes: later commands to the unit do not extend it. Windows ending within 10 s of the one being ended can share its read, so a command's window can end up to 10 s early. Sends to one unit go one at a time, at least 5 seconds apart, and each caller gets its own result.
 
 ### turn_on restores the last mode
 Turning on a unit that is off restores the last mode set through Home Assistant (`set_hvac_mode`, or `set_temperature` with `hvac_mode`), if the unit still offers it. A unit that is already running keeps its current mode. The memory survives a reload of the integration but not a Home Assistant restart; without it, `turn_on` uses the reported mode, or cool.

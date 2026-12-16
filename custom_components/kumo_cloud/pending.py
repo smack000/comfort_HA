@@ -30,6 +30,9 @@ class PendingCommand:
     # Its window ended and the read before it is dropped is out; it no longer
     # sets when the unit's next window ends.
     window_over: bool = False
+    # loop.time() when its window ended: only a read started after this may
+    # drop it unshown.
+    window_over_at: float = 0.0
 
     def accept(self, now: float) -> None:
         self.state = SENT

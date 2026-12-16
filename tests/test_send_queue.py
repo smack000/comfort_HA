@@ -654,3 +654,190 @@ async def test_window_end_drops_its_commands_even_if_the_read_raises(
     await settle()
     assert not coordinator.pending
     assert device.device_data["spCool"] == 23.5
+
+
+async def test_each_command_has_its_own_window(api, coordinator, fast_sleep, monkeypatch):
+    """A command no read shows ends with its own window, while others keep coming.
+
+    The window used to run from the unit's newest command: a fan speed the unit
+    ignored stayed shown, with every command behind it, as long as an automation
+    kept setting the temperature (Fable reproduced 5 windows and a queue of 9).
+    """
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.4)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
+    device = await start(coordinator)
+    await device.send_command({"fanSpeed": "quiet"})  # reads go on saying "auto"
+    for setpoint in (22.0, 22.5, 23.0):
+        await _REAL_SLEEP(0.15)
+        api.details[LIVING]["spCool"] = setpoint  # the cloud takes these
+        await device.send_command({"spCool": setpoint})
+    await _REAL_SLEEP(0.15)  # 0.6 s: past the fan's window, not the last command's
+    await settle()
+    assert device.device_data["fanSpeed"] == "auto"
+    assert device.device_data["spCool"] == 23.0
+    await _REAL_SLEEP(0.6)
+    await settle()
+    assert not coordinator.pending
+
+
+async def test_windows_ending_together_end_with_one_read(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """A mode change and the setpoints a gap later: one read at the window's end."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.1)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.1)
+    device = await start(coordinator)
+    await device.send_command({"operationMode": "cool"})
+    await _REAL_SLEEP(0.04)  # the send gap, scaled down
+    await device.send_command({"spCool": 22.0})
+    polls = api.calls.count("get_zones")
+    await _REAL_SLEEP(0.4)
+    await settle()
+    assert not coordinator.pending
+    assert api.calls.count("get_zones") == polls + 1
+
+
+async def test_a_later_command_keeps_its_own_window(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """When the oldest window ends, a command accepted later stays shown."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.4)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
+    device = await start(coordinator)
+    await device.send_command({"fanSpeed": "quiet"})  # never reported
+    await _REAL_SLEEP(0.2)
+    await device.send_command({"spHeat": 17.0})  # never reported either
+    await _REAL_SLEEP(0.26)  # 0.46: the fan's window is over, not this one
+    await settle()
+    assert device.device_data["fanSpeed"] == "auto"
+    assert device.device_data["spHeat"] == 17.0
+    await _REAL_SLEEP(0.3)  # 0.76: both over
+    await settle()
+    assert not coordinator.pending
+    assert device.device_data["spHeat"] == 20
+
+
+async def test_window_end_read_clears_the_commands_behind(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """The read that ends a window also clears the later commands it shows."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.4)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
+    device = await start(coordinator)
+    await device.send_command({"fanSpeed": "quiet"})  # never reported
+    await _REAL_SLEEP(0.3)
+    api.details[LIVING]["spCool"] = 22.0  # the cloud takes this one
+    await device.send_command({"spCool": 22.0})
+    polls = api.calls.count("get_zones")
+    await _REAL_SLEEP(0.15)  # 0.45: the fan's window has ended
+    await settle()
+    assert not coordinator.pending
+    assert api.calls.count("get_zones") == polls + 1
+    await _REAL_SLEEP(0.4)  # past the spCool command's own window
+    await settle()
+    assert api.calls.count("get_zones") == polls + 1  # no second read
+
+
+async def test_clearing_the_oldest_command_re_times_the_window(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """A, B, C accepted 8 s apart (scaled); a read shows A: B and C end with one read.
+
+    The timer stayed armed for A: it then ended B's window 8 s early and left C
+    for a second read.
+    """
+    # Windows end at 0.8, 1.0 and 1.2. Armed for B (1.0), the slack takes C
+    # too; still armed for A (0.8), it takes B but not C. 0.1 each side.
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.8)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.3)
+    device = await start(coordinator)
+    await device.send_command({"spCool": 22.0})
+    await _REAL_SLEEP(0.2)
+    await device.send_command({"fanSpeed": "quiet"})  # never reported
+    await _REAL_SLEEP(0.2)
+    await device.send_command({"spHeat": 17.0})  # never reported
+    await _REAL_SLEEP(0.1)
+    api.details[LIVING]["spCool"] = 22.0
+    await coordinator.async_refresh_device(LIVING)  # shows A, at 0.5
+    assert [c.commands for c in coordinator.pending[LIVING]] == [
+        {"fanSpeed": "quiet"},
+        {"spHeat": 17.0},
+    ]
+    polls = api.calls.count("get_zones")
+    await _REAL_SLEEP(1.1)
+    await settle()
+    assert not coordinator.pending
+    assert api.calls.count("get_zones") == polls + 1
+
+
+async def test_ended_command_goes_with_the_read_that_clears_the_one_behind(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """A sets the fan and 22, B sets 25: the entity never goes back to 22.
+
+    A's window read shows B. Clearing B while A stayed until the window's end
+    showed A's 22 again for a moment.
+    """
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.4)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
+    device = await start(coordinator)
+    await device.send_command({"fanSpeed": "quiet", "spCool": 22.0})  # fan never reported
+    await _REAL_SLEEP(0.2)
+    api.details[LIVING]["spCool"] = 25.0
+    await device.send_command({"spCool": 25.0})
+    seen: list[float] = []
+    coordinator.async_add_listener(lambda: seen.append(device.device_data["spCool"]))
+    await _REAL_SLEEP(0.3)  # past A's window, before B's
+    await settle()
+    assert not coordinator.pending
+    assert seen and 22.0 not in seen, seen
+
+
+async def test_a_read_started_before_a_command_cannot_clear_it(
+    api, coordinator, fast_sleep
+):
+    """A slow read that left before B was accepted may happen to show B's value."""
+    api.details[LIVING] = detail(spCool=22.0)
+    device = await start(coordinator)
+    gate = asyncio.Event()
+    api.detail_gates = [gate]
+    slow = asyncio.create_task(coordinator.async_refresh_device(LIVING))
+    await _REAL_SLEEP(0.02)  # out, holding 22
+    api.details[LIVING] = KumoCloudConnectionError("HTTP error: 500")  # readbacks fail
+    await device.send_command({"spCool": 22.0})
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spCool": 22.0}]
+    gate.set()
+    async with asyncio.timeout(5):
+        await slow
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spCool": 22.0}]
+    api.details[LIVING] = detail(spCool=22.0)
+    await coordinator.async_refresh_device(LIVING)
+    assert not coordinator.pending
+
+
+async def test_a_read_out_when_the_window_ends_cannot_drop_the_command(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """A readback holding the old 23.5 returns during the window's own read, which shows 22."""
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.3)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
+    device = await start(coordinator)
+    await device.send_command({"spCool": 22.0})  # the cloud still reports 23.5
+    await _REAL_SLEEP(0.2)
+    old, window = asyncio.Event(), asyncio.Event()
+    api.detail_gates = [old, window]
+    readback = asyncio.create_task(coordinator.async_refresh_device(LIVING))
+    await _REAL_SLEEP(0.02)  # out, holding 23.5
+    api.details[LIVING] = detail(spCool=22.0)  # the cloud takes it
+    seen: list[float] = []
+    coordinator.async_add_listener(lambda: seen.append(device.device_data["spCool"]))
+    await _REAL_SLEEP(0.2)  # the window ended; its read is out, holding 22
+    old.set()
+    async with asyncio.timeout(5):
+        await readback
+    assert device.device_data["spCool"] == 22.0
+    window.set()
+    await _REAL_SLEEP(0.05)
+    await settle()
+    assert not coordinator.pending
+    assert 23.5 not in seen, seen
