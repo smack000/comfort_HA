@@ -431,11 +431,14 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             return
         except BaseException:
             # Cancelled while the request was out: it may have arrived. The
-            # owner's command is kept as sent, with a fresh window; the others go
-            # back to the queue for their own callers to send, unless their
-            # callers are gone too.
+            # owner's command is kept as sent, with a fresh window and with the
+            # values the request carried for its keys: another caller's newer
+            # value for one of them is what went out, and what a read can show.
+            # The others go back to the queue for their own callers to send,
+            # unless their callers are gone too.
             for command in batch:
                 command.state = QUEUED
+            owner.commands = {key: to_send[key] for key in owner.commands}
             owner.accept(loop.time())
             self._drop_pending(device_serial, [c for c in batch if c.abandoned])
             raise
