@@ -501,12 +501,15 @@ async def test_stale_read_is_not_remembered_for_placeholder_fills(api, coordinat
     assert coordinator._last_read[LIVING]["fanSpeed"] == "auto"
 
 
-
-async def test_failed_read_is_kept_at_once_like_a_good_one(api, coordinator, monkeypatch):
+async def test_failed_read_is_kept_at_once_like_a_good_one(
+    api, coordinator, fast_sleep, monkeypatch
+):
     """A unit whose read fails keeps its record at that moment, not at the poll's end.
 
-    Its telemetry window had ended before the timer fired: that is published
-    while the poll is still reading the next unit.
+    Its telemetry window had ended before the timer fired: the entities are
+    told while the poll is still reading the next unit, and see the unit
+    unavailable with the record it had. A pending command the held record
+    happens to show is not cleared: nothing was read.
     """
     monkeypatch.setattr(
         coordinator_module, "async_call_later", lambda hass, delay, action: (lambda: None)
@@ -516,23 +519,37 @@ async def test_failed_read_is_kept_at_once_like_a_good_one(api, coordinator, mon
     api.zones = [disconnected_zone(), zone(SECOND, "Second Floor")]
     api.details = {LIVING: record, SECOND: detail()}
     await poll(coordinator)
-    assert LIVING in coordinator._expiry_timers
-    coordinator.devices[LIVING] = {**record, "updatedAt": ago(400)}
+    device = KumoCloudDevice(coordinator, "zone-091F", LIVING)
+    async with asyncio.timeout(5):
+        await device.send_command({"spCool": 24})  # the readback still says 23.5
+    assert coordinator.apply_push_update(LIVING, {"spCool": 24}) is True
+    assert coordinator.devices[LIVING]["spCool"] == 24  # the held record shows it
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spCool": 24}]
+    assert LIVING in coordinator._expiry_timers and device.available is True
+    held = {**coordinator.devices[LIVING], "updatedAt": ago(400)}
+    stored = coordinator.devices[LIVING] = dict(held)
     api.details[LIVING] = KumoCloudConnectionError("HTTP error: 500")
-    notified = []
-    remove = coordinator.async_add_listener(lambda: notified.append(True))
+    seen = []
+    remove = coordinator.async_add_listener(
+        lambda: seen.append((device.available, dict(coordinator.devices[LIVING])))
+    )
     first, second = asyncio.Event(), asyncio.Event()
     first.set()
     api.detail_gates = [first, second]
     task = asyncio.create_task(coordinator._async_update_data())
-    await settle()
+    async with asyncio.timeout(5):
+        while not seen and not task.done():
+            await asyncio.sleep(0)
     assert not task.done()  # the second unit's read is still out
-    assert notified == [True]
+    assert seen == [(False, held)]
     second.set()
     async with asyncio.timeout(5):
         await task
     remove()
-    assert coordinator.devices[LIVING]["spCool"] == 23.5  # the record it had
+    assert coordinator.devices[LIVING] == held
+    assert coordinator.devices[LIVING] is not stored  # the fallback is a stored copy
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spCool": 24}]
+    assert device.device_data["spCool"] == 24
 
 
 async def test_failed_first_read_leaves_an_empty_record(api, coordinator):

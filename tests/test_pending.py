@@ -62,6 +62,8 @@ def test_auto_is_shown_by_its_sub_states_only():
         (22.0, True),
         (22.25, True),
         (21.75, True),
+        (22.255, True),
+        (22.265, False),
         (22.5, False),
         (21.5, False),
         (22.3, False),
@@ -74,6 +76,11 @@ def test_setpoint_is_shown_within_a_quarter_degree(reported, expected):
 
 def test_setpoint_int_and_float_compare_as_numbers():
     assert shown({"spHeat": 20}, {"spHeat": 20.0}) is True
+    # Within the tolerance, not only when equal, whichever side is the int.
+    assert shown({"spHeat": 20}, {"spHeat": 20.255}) is True
+    assert shown({"spHeat": 20.255}, {"spHeat": 20}) is True
+    assert shown({"spHeat": 20}, {"spHeat": 20.265}) is False
+    assert shown({"spHeat": 20.265}, {"spHeat": 20}) is False
     assert shown({"spHeat": 20.0}, {"spHeat": None}) is False
 
 
