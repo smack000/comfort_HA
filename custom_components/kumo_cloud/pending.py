@@ -56,10 +56,9 @@ def _shows(report: dict[str, Any], key: str, value: Any) -> bool:
     """Whether a report shows one commanded value."""
     reported = report.get(key)
     if key == "operationMode":
-        if value == "off":
-            return report.get("power") == 0 or reported == "off"
-        on_mode = reported in AUTO_MODES if value == "auto" else reported == value
-        return on_mode and report.get("power") != 0
+        if report.get("power") == 0:
+            return value == "off"
+        return reported in AUTO_MODES if value == "auto" else reported == value
     if isinstance(value, (int, float)) and isinstance(reported, (int, float)):
         return not abs(float(value) - float(reported)) > SETPOINT_TOLERANCE
     return reported == value

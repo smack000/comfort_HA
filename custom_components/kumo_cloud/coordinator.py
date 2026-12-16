@@ -55,8 +55,6 @@ _LOGGER = _VersionedLogger(logging.getLogger(__name__))
 PLACEHOLDER_VALUE = "unset"
 PLACEHOLDER_KEYS = ("operationMode", "fanSpeed", "airDirection")
 
-_NOT_GIVEN: Any = object()
-
 # A command the cloud accepted is shown until a report shows it, or until this
 # long after the cloud accepted that command; then the unit is read again. Each
 # command has its own window: a later command does not extend an earlier one's.
@@ -150,22 +148,15 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         hass: HomeAssistant,
         api: KumoCloudAPI,
         site_id: str,
-        config_entry: Any = _NOT_GIVEN,
+        config_entry: Any = None,
     ) -> None:
-        """Initialize the coordinator.
-
-        Pass the config entry explicitly; Home Assistant otherwise finds it
-        through a context variable, which only works during entry setup.
-        """
-        kwargs: dict[str, Any] = {}
-        if config_entry is not _NOT_GIVEN:
-            kwargs["config_entry"] = config_entry
+        """Initialize the coordinator."""
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
             update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
-            **kwargs,
+            config_entry=config_entry,
         )
         self.api = api
         self.site_id = site_id
@@ -785,30 +776,24 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
                 results = await asyncio.gather(*tasks, return_exceptions=True)
 
-                result_map: dict[str, Any] = {}
-                failed: set[str] = set()
-                for key, result in zip(task_keys, results):
-                    if isinstance(result, Exception):
-                        _LOGGER.debug("Failed to fetch %s for %s: %s", key, device_serial, result)
-                        result_map[key] = None
-                        failed.add(key)
-                    else:
-                        result_map[key] = result
-
                 # A failed side fetch keeps last poll's value, the same as
                 # the device detail below. Otherwise one failed /profile
                 # request removed heat_cool from hvac_modes and reset the
                 # min/max setpoints for a minute, and the diagnostic sensors
                 # dropped to unknown. A fetch that succeeded with "nothing
                 # there" (404 -> None) is still taken as is.
-                if "profile" in failed:
-                    result_map["profile"] = self.device_profiles.get(device_serial)
-                if "status" in failed:
-                    result_map["status"] = self.device_statuses.get(device_serial)
-                if "notifications" in failed:
-                    result_map["notifications"] = self.zone_notifications.get(zone_id)
-                if "sensor" in failed:
-                    result_map["sensor"] = self.wireless_sensors.get(device_serial)
+                previous = {
+                    "profile": self.device_profiles.get(device_serial),
+                    "status": self.device_statuses.get(device_serial),
+                    "notifications": self.zone_notifications.get(zone_id),
+                    "sensor": self.wireless_sensors.get(device_serial),
+                }
+                result_map: dict[str, Any] = {}
+                for key, result in zip(task_keys, results):
+                    if isinstance(result, Exception):
+                        _LOGGER.debug("Failed to fetch %s for %s: %s", key, device_serial, result)
+                        result = previous.get(key)
+                    result_map[key] = result
 
                 device_detail = result_map.get("detail")
                 if device_detail is None:
