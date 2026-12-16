@@ -33,18 +33,21 @@ class KumoCloudEntity(CoordinatorEntity[KumoCloudDataUpdateCoordinator]):
         if not isinstance(model_info, dict):
             model_info = {}
 
-        info = DeviceInfo(
+        # Only values the cloud reported: a failed first read must not blank
+        # the model, profile and serial the device registry already holds.
+        # Built before DeviceInfo: setting its keys afterwards is deprecated.
+        reported = {
+            key: value
+            for key, value in (
+                ("model", model_info.get("materialDescription")),
+                ("sw_version", model_info.get("serialProfile")),
+                ("serial_number", device_data.get("serialNumber")),
+            )
+            if value is not None
+        }
+        return DeviceInfo(
             identifiers={(DOMAIN, self.device.device_serial)},
             name=zone_data.get("name", "Kumo Cloud Device"),
             manufacturer="Mitsubishi Electric",
+            **reported,
         )
-        # Only values the cloud reported: a failed first read must not blank
-        # the model, profile and serial the device registry already holds.
-        for key, value in (
-            ("model", model_info.get("materialDescription")),
-            ("sw_version", model_info.get("serialProfile")),
-            ("serial_number", device_data.get("serialNumber")),
-        ):
-            if value is not None:
-                info[key] = value
-        return info

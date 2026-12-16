@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The climate entity no longer logs `fanSpeed`, the presented fan mode and `airDirection` at DEBUG on every state read. Those lines were 108 of the 146 lines the integration logged in Austin's log after the 1.4.2 restart. Commands are still logged as they are sent.
+
+### Fixed
+- Home Assistant 2026.12 warned that the integration set `DeviceInfo['model']` after creating it, which is deprecated. The device info is now built in one call, with the same values.
+
 ## [1.4.2] - 2026-12-15
 
 ### Added
