@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.2] - 2026-12-15
 
 ### Added
 - **Diagnostics** for the config entry and for each unit, with credentials, tokens, serials, network details, names and IDs redacted. Includes the cloud-push connection state. From JoeQuantum's `diagnostics.py`; the push client counts events again for it. Diagnostics also download while the entry is not loaded (setup retrying), with the entry and its state only.
