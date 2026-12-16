@@ -831,3 +831,22 @@ async def test_cancelled_stop_caller_does_not_cancel_the_stop(push, harness):
     assert client.disconnects == 1
     assert client.disconnected
     assert push._client is None and not push._closing
+
+
+async def test_diagnostics_count_connects_and_events(push, harness):
+    assert push.diagnostics == {
+        "connected": False,
+        "subscribed_devices": 0,
+        "connects": 0,
+        "events": 0,
+        "seconds_since_last_event": None,
+    }
+    await start(push, harness)
+    await update(harness, roomTemp=22.0)
+    diagnostics = push.diagnostics
+    assert diagnostics["connected"] is True
+    assert diagnostics["subscribed_devices"] == 1
+    assert diagnostics["connects"] == 1
+    assert diagnostics["events"] == 1
+    assert diagnostics["seconds_since_last_event"] in (0, 1)
+    assert LIVING not in str(diagnostics)

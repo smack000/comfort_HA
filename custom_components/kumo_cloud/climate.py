@@ -27,11 +27,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import KumoCloudDataUpdateCoordinator, KumoCloudDevice, _VersionedLogger
+from .entity import KumoCloudEntity
+from .temperature import c_to_f, f_to_c
 from .last_hvac_mode import recall as recall_last_hvac_mode
 from .last_hvac_mode import remember as remember_last_hvac_mode
 from .const import (
@@ -74,60 +74,6 @@ def _round_temp_for_kumo(temp: float) -> float:
     matches what the cloud will actually store.
     """
     return round(temp * 2) / 2
-
-
-# =============================================================================
-# Mitsubishi proprietary F<->C temperature conversion
-# =============================================================================
-# Mitsubishi systems use 0.5 C steps internally, but their F-to-C mapping
-# diverges from standard math at several points (64-66 F and 69-72 F).
-# This lookup table matches the Comfort app and physical thermostat exactly,
-# eliminating the ~1 F drift that standard rounding causes for Fahrenheit users.
-# Source: ekiczek/comfort_HA PR #23, dlarrick/hass-kumo PR #199
-
-_F_TO_C: dict[int, float] = {
-    61: 16.0, 62: 16.5, 63: 17.0, 64: 17.5, 65: 18.0, 66: 18.5,
-    67: 19.5, 68: 20.0, 69: 21.0, 70: 21.5, 71: 22.0, 72: 22.5,
-    73: 23.0, 74: 23.5, 75: 24.0, 76: 24.5, 77: 25.0, 78: 25.5,
-    79: 26.0, 80: 26.5,
-}
-
-# Celsius-to-Fahrenheit lookup for display. This is NOT a simple inverse of
-# _F_TO_C because Mitsubishi's C->F mapping for room temperature display
-# differs from the setpoint mapping at certain values (e.g. 19.0 C = 67 F
-# for display, but 67 F = 19.5 C for setpoints).
-_C_TO_F: dict[float, int] = {
-    16.0: 61, 16.5: 62, 17.0: 63, 17.5: 64, 18.0: 65, 18.5: 66,
-    19.0: 67, 19.5: 67, 20.0: 68, 20.5: 69,
-    21.0: 69, 21.5: 70, 22.0: 71, 22.5: 72,
-    23.0: 73, 23.5: 74, 24.0: 75, 24.5: 76, 25.0: 77, 25.5: 78,
-    26.0: 79, 26.5: 80,
-}
-
-
-def _c_to_f(celsius: float | None) -> float | None:
-    """Convert Celsius to Fahrenheit using Mitsubishi's lookup table.
-
-    Falls back to standard rounding for values outside the table
-    (e.g. current room temperature readings that may not be exact setpoints).
-    """
-    if celsius is None:
-        return None
-    if celsius in _C_TO_F:
-        return _C_TO_F[celsius]
-    return round(celsius * 9.0 / 5.0 + 32.0)
-
-
-def _f_to_c(fahrenheit: float) -> float:
-    """Convert Fahrenheit to Celsius using Mitsubishi's lookup table.
-
-    Falls back to standard rounding for values outside the table.
-    """
-    f_int = int(round(fahrenheit))
-    if f_int in _F_TO_C:
-        return _F_TO_C[f_int]
-    celsius = (fahrenheit - 32.0) * 5.0 / 9.0
-    return round(celsius * 2.0) / 2.0
 
 
 # =============================================================================
@@ -234,16 +180,14 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
+class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
     """Representation of a Kumo Cloud climate device."""
 
-    _attr_has_entity_name = True
     _attr_name = None
 
     def __init__(self, device: KumoCloudDevice) -> None:
         """Initialize the climate device."""
-        super().__init__(device.coordinator)
-        self.device = device
+        super().__init__(device)
         self._attr_unique_id = device.unique_id
 
     @property
@@ -281,25 +225,6 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
 
         return features
 
-    # ---- Device info --------------------------------------------------------
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device information."""
-        zone_data = self.device.zone_data
-        device_data = self.device.device_data
-
-        model = device_data.get("model", {}).get("materialDescription", "Unknown Model")
-
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.device.device_serial)},
-            name=zone_data.get("name", "Kumo Cloud Device"),
-            manufacturer="Mitsubishi Electric",
-            model=model,
-            sw_version=device_data.get("model", {}).get("serialProfile"),
-            serial_number=device_data.get("serialNumber"),
-        )
-
     # ---- Temperature properties ---------------------------------------------
 
     # Home Assistant 2026.11 renamed the climate temperature members to
@@ -321,13 +246,13 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
     def _kumo_to_ha(self, celsius: float | None) -> float | None:
         """Convert a Kumo Cloud Celsius value to the HA display unit."""
         if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-            return _c_to_f(celsius)
+            return c_to_f(celsius)
         return celsius
 
     def _ha_to_kumo(self, temp: float) -> float:
         """Convert an HA temperature value to Kumo Cloud Celsius."""
         if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-            return _f_to_c(temp)
+            return f_to_c(temp)
         return _round_temp_for_kumo(temp)
 
     @property
@@ -375,7 +300,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
             min_c = 16.0
 			
         if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-            return _c_to_f(min_c)
+            return c_to_f(min_c)
 					
         return min_c
 
@@ -391,7 +316,7 @@ class KumoCloudClimate(CoordinatorEntity, ClimateEntity):
             max_c = 30.0
 
         if self.native_temperature_unit == UnitOfTemperature.FAHRENHEIT:
-            return _c_to_f(max_c)
+            return c_to_f(max_c)
 					
         return max_c
 

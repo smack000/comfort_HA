@@ -11,7 +11,8 @@ from homeassistant.components.climate import ClimateEntity, HVACAction, HVACMode
 from homeassistant.util.unit_system import METRIC_SYSTEM
 
 from custom_components.kumo_cloud import climate as climate_module
-from custom_components.kumo_cloud.climate import KumoCloudClimate, _c_to_f, _f_to_c
+from custom_components.kumo_cloud.climate import KumoCloudClimate
+from custom_components.kumo_cloud.temperature import c_to_f as _c_to_f, f_to_c as _f_to_c
 from custom_components.kumo_cloud.coordinator import KumoCloudDevice
 
 from .conftest import LIVING, detail
@@ -294,3 +295,26 @@ async def test_no_custom_humidity_attribute(lite_hass, api, coordinator):
     entity = await make(lite_hass, api, coordinator, humidity=45)
     assert "humidity" not in (entity.extra_state_attributes or {})
     assert "humidity" not in entity.state_attributes
+
+
+async def test_device_info_without_model_or_a_first_read(lite_hass, api, coordinator):
+    """A missing or null model, or no record yet, gives no model, not an error."""
+    coordinator.data = await coordinator._async_update_data()
+    entity = KumoCloudClimate(KumoCloudDevice(coordinator, "zone-091F", LIVING))
+    coordinator.devices[LIVING]["model"] = None
+    info = entity.device_info
+    assert info["name"] == "Living and Kitchen"
+    assert "model" not in info and "sw_version" not in info
+    coordinator.devices[LIVING] = {}
+    info = entity.device_info
+    assert "model" not in info and "serial_number" not in info
+    coordinator.devices[LIVING] = {
+        "model": {"materialDescription": "PVA-A18", "serialProfile": "prof"},
+        "serialNumber": "SN1",
+    }
+    info = entity.device_info
+    assert (info["model"], info["sw_version"], info["serial_number"]) == (
+        "PVA-A18",
+        "prof",
+        "SN1",
+    )

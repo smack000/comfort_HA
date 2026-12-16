@@ -120,6 +120,8 @@ class KumoCloudPush:
         self._sync_lock = asyncio.Lock()
         self._sync_tasks: set[asyncio.Task[None]] = set()
         self.connects = 0
+        self.events = 0
+        self.last_event: float | None = None
         self._stopped = False
 
     @property
@@ -131,6 +133,21 @@ class KumoCloudPush:
     def subscribed(self) -> frozenset[str]:
         """Device serials subscribed on the live connection."""
         return frozenset(self._subscribed)
+
+    @property
+    def diagnostics(self) -> dict[str, Any]:
+        """Connection state without identifiers."""
+        return {
+            "connected": self._connected,
+            "subscribed_devices": len(self._subscribed),
+            "connects": self.connects,
+            "events": self.events,
+            "seconds_since_last_event": (
+                None
+                if self.last_event is None
+                else round(monotonic() - self.last_event)
+            ),
+        }
 
     @callback
     def start(self) -> None:
@@ -383,6 +400,8 @@ class KumoCloudPush:
                 for key in PUSH_DEVICE_FIELDS
                 if payload.get(key) is not None
             }
+        self.events += 1
+        self.last_event = monotonic()
         if self.coordinator.apply_push_update(serial, changes, sent):
             _LOGGER.debug("Applied %s %s for %s", event, sorted(changes), serial)
             # Only an applied event orders later ones: an ignored status or an
