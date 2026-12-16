@@ -446,12 +446,8 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
     @property
     def fan_mode(self) -> str | None:
         """Return current fan mode (canonical lowercase UI label)."""
-        device_data = self.device.device_data
-        fan_speed = device_data.get("fanSpeed")
-        _LOGGER.debug("API returned fanSpeed for %s: %s", self.device.device_serial, fan_speed)
-        ui_label = API_TO_UI_FAN.get(fan_speed, fan_speed)
-        _LOGGER.debug("HA presenting fan mode for %s as: %s", self.device.device_serial, ui_label)
-        return ui_label
+        fan_speed = self.device.device_data.get("fanSpeed")
+        return API_TO_UI_FAN.get(fan_speed, fan_speed)
 
     @property
     def fan_modes(self) -> list[str]:
@@ -463,9 +459,7 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
     @property
     def swing_mode(self) -> str | None:
         """Return current vane position (canonical lowercase UI label)."""
-        device_data = self.device.device_data
-        swing = device_data.get("airDirection")
-        _LOGGER.debug("API returned airDirection for %s: %s", self.device.device_serial, swing)
+        swing = self.device.device_data.get("airDirection")
         return API_TO_UI_VANE.get(swing, swing)
 
     @property
