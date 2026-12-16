@@ -124,6 +124,18 @@ async def test_failed_profile_fetch_keeps_previous_profile(lite_hass, api, coord
     assert coordinator.device_statuses[LIVING]["firmwareVersion"] == "02.08.08"
 
 
+@pytest.mark.parametrize("answer", [None, []])
+async def test_empty_profile_answer_replaces_the_previous_profile(api, coordinator, answer):
+    """Only a failed fetch keeps last poll's profile; an answer of nothing is taken as is."""
+    await poll(coordinator)
+    assert coordinator.device_profiles[LIVING]
+
+    api.profile = answer
+    await poll(coordinator)
+
+    assert coordinator.device_profiles[LIVING] == []
+
+
 async def test_profile_failing_on_first_poll_recovers_without_restart(lite_hass, api, coordinator):
     from homeassistant.components.climate import ClimateEntityFeature
 

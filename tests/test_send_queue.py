@@ -993,6 +993,45 @@ async def test_a_later_window_does_not_end_an_ended_command_again(
             await _REAL_SLEEP(0.01)
 
 
+async def test_a_command_queued_during_a_window_end_read_arms_the_next_window(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """A's window ended and its read is out; B's window still runs.
+
+    Ending A's window leaves no timer armed while its read is out. A command
+    queued meanwhile arms it for B, before that command is sent: B's window
+    then ends on time even while the send and A's read both hang.
+    """
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.4)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
+    device = await start(coordinator)
+    await device.send_command({"fanSpeed": "quiet"})  # A, never reported
+    await _REAL_SLEEP(0.3)
+    await device.send_command({"spHeat": 17.0})  # B, never reported
+    gate = asyncio.Event()
+    api.detail_gates = [gate]
+    async with asyncio.timeout(5):
+        while api.detail_requests < 4:  # A's window read is out, on the gate
+            await _REAL_SLEEP(0.01)
+    a, b = coordinator.pending[LIVING]
+    assert a.window_over_at is not None and b.window_over_at is None
+    assert LIVING not in coordinator._windows
+    api.send_gate = asyncio.Event()  # the send hangs too
+    task = asyncio.create_task(device.send_command({"spCool": 25.0}))
+    await settle()
+    assert api.sent[-1][1] == {"spHeat": 17.0}  # not sent yet
+    assert LIVING in coordinator._windows
+    async with asyncio.timeout(5):
+        while b.window_over_at is None:  # B's timer has run
+            await _REAL_SLEEP(0.01)
+    gate.set()
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await task
+        while coordinator.pending:
+            await _REAL_SLEEP(0.01)
+
+
 # --- a cancelled sender whose request carried another caller's newer value -------
 
 

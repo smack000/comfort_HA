@@ -46,6 +46,14 @@ def test_a_mode_is_not_shown_while_the_unit_is_off(mode, reported):
     )
 
 
+@pytest.mark.parametrize("stage", ["autoCool", "autoHeat"])
+def test_a_commanded_auto_stage_is_shown_by_that_stage(stage):
+    """Only "auto" stands for its stages; a stage that is commanded is matched as it is."""
+    assert shown({"operationMode": stage}, {"operationMode": stage, "power": 1}) is True
+    assert shown({"operationMode": stage}, {"operationMode": "auto", "power": 1}) is False
+    assert shown({"operationMode": stage}, {"operationMode": stage, "power": 0}) is False
+
+
 def test_auto_is_shown_by_its_sub_states_only():
     assert (
         shown({"operationMode": "auto"}, {"operationMode": "cool", "power": 1}) is False
