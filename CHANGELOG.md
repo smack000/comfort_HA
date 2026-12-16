@@ -11,6 +11,8 @@
 - The Mitsubishi Fahrenheit/Celsius tables moved to `temperature.py` (same tables as JoeQuantum's), unchanged.
 
 ### Fixed
+- **Each command has its own 5-minute window.** The window ran from the unit's newest accepted command, so a command no read shows (a fan speed the unit ignores, say) stayed shown for as long as other commands to that unit kept coming, with every command behind it held too, and a change made at the remote meanwhile was hidden. Fable reproduced it holding for 5 windows with a queue of 9. Now each command not shown by then gets one more read attempt about 5 minutes after the cloud accepted it, and is dropped by the first successful read started after that (or when the attempt fails); a read already out when the window ended can still clear it only by showing it. That read also clears, in the same step, the run of later commands it shows, up to the first one it does not (they used to wait for another read). A read that clears the oldest command re-times the window for the next one. Windows ending within 10 s of the one being ended can share its read, so a mode change and the setpoints sent 5 s after it still cost one read; a window shared this way ends up to 10 s early.
+- A read that started before the cloud accepted a command could clear it, if the value it carried happened to match: a slow read holding 22, then a change elsewhere, then a command for 22, cleared the command against the old reading. A read now clears only commands accepted before it started.
 - The translation source file was misnamed `string.json`; it is `strings.json`. It now matches `translations/en.json`.
 
 ## [1.4.1] - 2026-12-15

@@ -59,10 +59,15 @@ PLACEHOLDER_KEYS = ("operationMode", "fanSpeed", "airDirection")
 _NOT_GIVEN: Any = object()
 
 # A command the cloud accepted is shown until a report shows it, or until this
-# long after the unit's newest command was accepted; then the unit is read
-# again. A command not sent yet is never dropped by the window. The cloud
-# reports a command a poll or more after accepting it.
+# long after the cloud accepted that command; then the unit is read again. Each
+# command has its own window: a later command does not extend an earlier one's.
+# A command not sent yet is never dropped by the window. The cloud reports a
+# command a poll or more after accepting it.
 PENDING_WINDOW = 300
+# Windows ending this close together end with one read. Sends to a unit are
+# MIN_SEND_GAP apart, so a mode change and the setpoints sent after it end with
+# one read, not two; a command's window ends at most this much early.
+WINDOW_SLACK = 10.0
 # Sends to one unit are at least this far apart: rapid commands may be dropped or
 # applied out of order by the cloud.
 MIN_SEND_GAP = 5.0
@@ -244,8 +249,12 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         device_serial: str,
         report: dict[str, Any],
         shown: dict[str, Any] | None,
+        read_from: float | None = None,
     ) -> None:
         """Keep a report at once, and clear the commands a read shows.
+
+        `read_from` is when the read was started (loop time): it cannot show a
+        command the cloud accepted after that.
 
         `shown` is what a successful read itself returned (placeholders filled),
         before held values that may have come from a push are kept over it.
@@ -260,16 +269,50 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         """
         self.devices[device_serial] = report
         self._schedule_availability_expiry(device_serial)
+        self._clear_shown(device_serial, shown, report, read_from)
+
+    @callback
+    def _clear_shown(
+        self,
+        device_serial: str,
+        shown: dict[str, Any] | None,
+        report: dict[str, Any],
+        read_from: float | None = None,
+    ) -> None:
+        """Clear the leading accepted commands a read shows (see _note_report).
+
+        A command whose window has ended (window_over) is dropped by the first
+        successful read started after that, shown or not, in the same step as the
+        commands behind it that the read shows. Before, they waited over the
+        report for another read; and dropping it later, after a command behind
+        it was cleared, could show its value again for a moment. A read started
+        before the window ended may hold the value from before the command, and
+        dropping on it would publish that for a moment before the window's own
+        read showed the command after all. _end_window still drops it if no
+        read succeeds.
+        """
         queue = self.pending.get(device_serial)
+        cleared = False
         while shown is not None and queue and queue[0].state == SENT:
-            keys = _own_keys(queue[0], queue[1:])
+            command = queue[0]
+            if read_from is not None and command.accepted_at > read_from:
+                break  # accepted after the read started: it cannot show it
+            keys = _own_keys(command, queue[1:])
             # The read must show it, and so must the record kept: a newer held
             # value the read lost to would otherwise appear with nothing
             # pending over it (v1.3.3 kept and checked one and the same record).
-            if not (queue[0].shown_by(shown, keys) and queue[0].shown_by(report, keys)):
+            ended = command.window_over and (
+                read_from is None or read_from >= command.window_over_at
+            )
+            if not (
+                ended
+                or (command.shown_by(shown, keys) and command.shown_by(report, keys))
+            ):
                 break
             queue.pop(0)
-        if not queue:
+            cleared = True
+        # Re-armed when the head goes too: the timer may have been armed for it.
+        if cleared or not queue:
             self._reschedule_window(device_serial)
 
     @callback
@@ -281,7 +324,13 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
     @callback
     def _reschedule_window(self, device_serial: str) -> None:
-        """The window ends PENDING_WINDOW after the newest accepted command."""
+        """Arm the timer for the unit's earliest window still running.
+
+        Each command's window ends PENDING_WINDOW after the cloud accepted it.
+        Ending at the newest command's window instead kept a command no read
+        shows (a fan speed the unit ignores, say) shown for as long as other
+        commands kept coming, and every command behind it pending with it.
+        """
         if cancel := self._windows.pop(device_serial, None):
             cancel()
         queue = self.pending.get(device_serial)
@@ -296,17 +345,30 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         sent = [c for c in queue if c.state == SENT and not c.window_over]
         if self._shut_down or not sent:
             return
-        newest = max(c.accepted_at for c in sent)
-        delay = max(newest + PENDING_WINDOW - self.hass.loop.time(), 0)
+        oldest = min(c.accepted_at for c in sent)
+        delay = max(oldest + PENDING_WINDOW - self.hass.loop.time(), 0)
 
         @callback
         def _expire(_now: Any) -> None:
             self._windows.pop(device_serial, None)
+            # Only commands whose own window has ended (or ends within the
+            # slack, which also covers the timer firing a little early).
             # Commands not sent yet belong to a running call, which removes them
-            # itself if they are never sent.
-            expired = [c for c in self.pending.get(device_serial, []) if c.state == SENT]
+            # itself if they are never sent; window_over ones have a read out.
+            end = self.hass.loop.time() + WINDOW_SLACK
+            expired = [
+                c
+                for c in self.pending.get(device_serial, [])
+                if c.state == SENT
+                and not c.window_over
+                and c.accepted_at + PENDING_WINDOW <= end
+            ]
+            if not expired:
+                self._reschedule_window(device_serial)
+                return
             for command in expired:
                 command.window_over = True
+                command.window_over_at = self.hass.loop.time()
             self.hass.async_create_background_task(
                 self._end_window(device_serial, expired),
                 f"kumo_cloud window refresh {device_serial}",
@@ -321,7 +383,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         for a moment, and an automation watching the entity saw a change that
         never happened when the new report then showed the command done.
         Dropped even if the read raises or is cancelled: they are marked
-        window_over, so no later window would ever drop them.
+        window_over, so no later window would ever drop them. The read also
+        clears the commands behind them that it shows (see _clear_shown).
         """
         try:
             await self.async_refresh()
@@ -751,6 +814,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 has_sensor = zone["adapter"].get("hasSensor", False)
                 # Before the request: a value pushed while it is out is newer.
                 started = dt_util.utcnow()
+                read_from = self.hass.loop.time()
 
                 # Build task list — fetch device data, profile, status, and
                 # notification preferences in parallel; add wireless sensor
@@ -823,7 +887,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                     )
 
                 # Kept at once, and the commands the read shows are cleared.
-                self._note_report(device_serial, device_detail, shown)
+                self._note_report(device_serial, device_detail, shown, read_from)
                 devices[device_serial] = device_detail
                 device_profiles[device_serial] = result_map.get("profile") or []
 
@@ -887,6 +951,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         try:
             # Before the request: a value pushed while it is out is newer.
             started = dt_util.utcnow()
+            read_from = self.hass.loop.time()
             # Get fresh device details
             device_detail = await self.api.get_device_details(device_serial)
             if not self._zone_has(device_serial):
@@ -915,7 +980,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             device_detail, shown = self._take_read(device_serial, device_detail, started)
 
             # Keep the report and clear the commands the read shows.
-            self._note_report(device_serial, device_detail, shown)
+            self._note_report(device_serial, device_detail, shown, read_from)
 
             # Update the coordinator's data dict and notify all listeners
             self._publish()
