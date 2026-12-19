@@ -1,38 +1,59 @@
 name: Release
 
+# Builds the release for a version tag and attaches kumo_cloud.zip.
+# Works either way a release is made: pushing a tag (the release is created
+# here, with the CHANGELOG section as its notes) or `gh release create` first
+# (the release is kept as it is and only the zip is attached). Run it by hand
+# (Actions > Release > Run workflow) to rebuild an existing tag's zip.
+
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag, e.g. v1.5.0"
+        required: true
+
+permissions:
+  contents: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: Checkout code
+      - name: Checkout the tag
         uses: actions/checkout@v4
-
-      - name: Create Release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ github.ref }}
-          release_name: ${{ github.ref }}
-          draft: false
-          prerelease: false
+          ref: ${{ env.TAG }}
 
-      - name: Create ZIP file
+      - name: Check the manifest version matches the tag
         run: |
-          cd custom_components
-          zip -r ../kumo_cloud.zip kumo_cloud/
+          version=$(python3 -c "import json; print(json.load(open('custom_components/kumo_cloud/manifest.json'))['version'])")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::manifest.json says $version but the tag is $TAG"
+            exit 1
+          fi
 
-      - name: Upload Release Asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./kumo_cloud.zip
-          asset_name: kumo_cloud.zip
-          asset_content_type: application/zip 
+      - name: Create the release if it does not exist
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; keeping its notes."
+          else
+            notes=$(awk -v v="${TAG#v}" '
+              index($0, "## [" v "]") == 1 { found = 1; next }
+              /^## \[/ { if (found) exit }
+              found
+            ' CHANGELOG.md)
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes "${notes:-Release $TAG}"
+          fi
+
+      - name: Attach kumo_cloud.zip
+        run: |
+          (cd custom_components && zip -r ../kumo_cloud.zip kumo_cloud -x '*/__pycache__/*')
+          gh release upload "$TAG" kumo_cloud.zip --clobber
