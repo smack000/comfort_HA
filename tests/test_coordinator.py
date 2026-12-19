@@ -47,15 +47,18 @@ PLACEHOLDER = detail(
 AFTER = detail(roomTemp=22.5, spHeat=22, spCool=25, operationMode="heat", humidity=43)
 
 
-async def test_placeholder_record_does_not_report_off(lite_hass, api, coordinator, caplog):
+async def test_placeholder_record_does_not_report_off(
+    lite_hass, api, coordinator, caplog, fast_sleep
+):
     api.zones = [zone(SECOND, "Second Floor")]
-    api.details = {SECOND: BEFORE}
+    # Real reads carry updatedAt; the reconnect guard orders records by it.
+    api.details = {SECOND: {**BEFORE, "updatedAt": "2026-11-29T00:00:00Z"}}
     await poll(coordinator)
     entity = climate_for(lite_hass, coordinator, SECOND)
     assert entity.hvac_mode == HVACMode.HEAT_COOL
     assert entity.state_attributes["current_temperature"] == 72  # 22.5 C
 
-    api.details = {SECOND: PLACEHOLDER}
+    api.details = {SECOND: {**PLACEHOLDER, "updatedAt": "2026-11-29T00:03:07Z"}}
     await poll(coordinator)
     # Before the fix: HVACMode.OFF and 32 (0 C), fan mode "unset".
     assert entity.hvac_mode == HVACMode.HEAT_COOL
@@ -65,9 +68,13 @@ async def test_placeholder_record_does_not_report_off(lite_hass, api, coordinato
     assert entity.swing_mode == "lowest"
     assert "placeholder" in caplog.text
 
-    api.details = {SECOND: AFTER}
+    # The reconnect left the unit in heat: the mode from before is sent back
+    # with its setpoints (reconnect.py), and shows at once.
+    api.details = {SECOND: {**AFTER, "updatedAt": "2026-11-29T00:04:08Z"}}
     await poll(coordinator)
-    assert entity.hvac_mode == HVACMode.HEAT
+    await lite_hass.async_block_till_done(wait_background_tasks=True)
+    assert api.sent == [(SECOND, {"operationMode": "auto", "spHeat": 22, "spCool": 25})]
+    assert entity.hvac_mode == HVACMode.HEAT_COOL
 
 
 async def test_placeholder_on_first_poll_is_unknown_not_off(lite_hass, api, coordinator):
@@ -446,7 +453,17 @@ async def test_expiry_follows_adapter_flag_from_the_same_poll(api, coordinator, 
     assert not live
     api.zones = [disconnected_zone()]
     await poll(coordinator)
-    assert len(live) == 1, "no expiry timer after the adapter went disconnected"
+    # 1.5.0: the record is from before the drop, so the unit is unavailable at
+    # once (no timer); a record written after the drop gets one.
+    assert not live
+    device = KumoCloudDevice(coordinator, "zone-091F", LIVING)
+    assert device.available is False
+    newer = detail(updatedAt=ago(10))
+    del newer["connected"]
+    api.details = {LIVING: newer}
+    await poll(coordinator)
+    assert device.available is True
+    assert len(live) == 1, "no expiry timer for a disconnected unit reporting"
 
 
 

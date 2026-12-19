@@ -28,8 +28,9 @@ OPERATION_MODE_AUTO_HEAT = "autoHeat"
 # Default scan interval in seconds
 DEFAULT_SCAN_INTERVAL = 60
 
-# The cloud can report connected=False for a unit that is working. A unit
-# whose device record changed within this many seconds stays available.
+# The cloud can report connected=False for a unit that is working. Such a unit
+# stays available while its device record changed within this many seconds,
+# and after the disconnect (coordinator._reporting_age).
 DEVICE_TELEMETRY_MAX_AGE = 5 * DEFAULT_SCAN_INTERVAL
 # updatedAt is the cloud's clock: a record this far in the future still counts
 # as current, so a small clock difference does not flip a unit unavailable.
@@ -58,4 +59,4 @@ PUSH_DEVICE_FIELDS = (
 
 # Monotonically increasing log version — bump this when deploying a new build
 # so log output identifies which code version is running
-LOG_VERSION = 9
+LOG_VERSION = 10

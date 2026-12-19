@@ -309,7 +309,12 @@ async def test_status_disconnected_sets_connected_false(push, harness, api, coor
     )
     assert coordinator.devices[LIVING]["connected"] is False
     device = KumoCloudDevice(coordinator, "zone-091F", LIVING)
-    assert device.available is True  # telemetry 60 s old (Task 3 rule)
+    # The record is from before the drop: not a report (1.5.0; was available,
+    # its telemetry being 60 s old).
+    assert device.available is False
+    # A report after the drop, through the socket: available again.
+    await update(harness, roomTemp=22, updatedAt=stamp(-2))
+    assert device.available is True
 
 
 async def test_unknown_status_is_ignored(push, harness, coordinator):
