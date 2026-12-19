@@ -19,6 +19,7 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
 from homeassistant.config_entries import ConfigEntryState  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM  # noqa: E402
 
 from custom_components.kumo_cloud.api import KumoCloudAuthError  # noqa: E402
@@ -152,15 +153,25 @@ async def test_setup_states_service_call_and_placeholder(
     assert second.state == "heat_cool"
     assert second.attributes["current_temperature"] == 72
 
-    # Adapter offline: unavailable, and back again.
+    # Adapter offline: unavailable, and back again, in cool: put back in
+    # heat_cool, with the setpoints from before (reconnect.py).
     austin.details[SECOND] = detail(connected=False)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get("climate.second_floor").state == "unavailable"
-    austin.details[SECOND] = detail(operationMode="cool")
+    austin.details[SECOND] = detail(
+        operationMode="cool", updatedAt=dt_util.utcnow().isoformat()
+    )
     await coordinator.async_refresh()
+    # Only this task: the cloud push's task never ends.
+    restores = [
+        t for t in hass._background_tasks if t.get_name().startswith("kumo_cloud restore")
+    ]
+    assert len(restores) == 1
+    await restores[0]
     await hass.async_block_till_done()
-    assert hass.states.get("climate.second_floor").state == "cool"
+    assert austin.sent[-1] == (SECOND, {"operationMode": "auto", "spHeat": 21, "spCool": 24.5})
+    assert hass.states.get("climate.second_floor").state == "heat_cool"
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
