@@ -35,7 +35,42 @@ an existing tag's zip. Keep these properties when editing it:
 The Marketplace installs from the repository files, not the zip: `hacs.json` has no
 `zip_release`. A failed zip step therefore does not block an install, but fix it anyway.
 
+## How the cloud reports a unit (read before changing pending commands or the send queue)
+
+`docs/cloud-behavior.md` has the live findings, the protocol research and the working model.
+The rules that follow from them:
+
+- A read right after a command returns the command itself (the cloud writes it into the
+  record at once, `updatedAt` unchanged). It says nothing about the unit. Only an adapter
+  report, `updatedAt` newer than the send, does.
+- In heat_cool, reports can be stale for up to about 100 s after a command, and in about
+  1 in 11 live trials (7 of 79) the stale report was the last one: the unit stayed on old
+  values (2026-12-20). Sending the command again fixed it (3 of 3). The losses come from two
+  different commands close together: 2026-12-21, a single command 0 of 167, a pair 5-65 s
+  apart 11 of 36, every loss ending on the pair's first command; one more after a mode
+  change. The Comfort app sends every tap as its own command and does not guard against
+  this, so there is nothing to copy from it. A stale report moves `updatedAt` like any other, so "newest report wins" cannot catch
+  it; only reading the record 2-3 minutes after the last send can. The push connection
+  missed the stale report in every break-test loss, so the check must read the record.
+  Cool and heat showed no stale reports (heat: 24 trials, 2026-12-20).
+- The indoor unit has one target temperature; heat_cool is run by the adapter, which keeps
+  its own copy of the setpoints. `realValues` in the record holds the unit's reported value
+  for a key while a command for it is pending; it empties at the adapter's first matching
+  report (0.5-9 s after the send) and was empty at every stale report, so it shows the first
+  match, never a later revert. `force_adapter_request` does not produce a report mid-session.
+- `hold.py` keeps the pairs apart: in heat_cool, setpoints that differ from the last ones
+  sent wait until a GET shows those in a report dated 15.5 s or more after their send, else
+  110-120 s (2026-12-21: 0 of 32 lost, 3 of 12 at a fixed 20 s). It is the rule tested live;
+  change it only with a new live test. Pushes never release a hold.
+- `settle.py` is the check behind it: a heat_cool setpoint command is checked by a GET 180 s
+  after the last send and sent again (at most twice) if a setpoint is back on an older value.
+  It is the only cover for a return from cool to heat_cool, which lost 10 of 39 whatever the
+  wait. Keep both files' rules in step with the doc's section 5.
+- Update the doc when a new test or log analysis changes any of this.
+
 ## Tests
 
 `pytest` (Home Assistant 2026.11.x and `pytest-homeassistant-custom-component`). Lint with
-`ruff check custom_components tests`.
+`ruff check --select E4,E7,E9,F custom_components tests` (ruff 0.17's default rules add style
+findings the code was not written to). If pytest stops on `distutils`, add `-p no:sugar`.
+`test_hold.py` runs on a virtual clock; the queue and settle tests turn the hold off (`no_hold`).

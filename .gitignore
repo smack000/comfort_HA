@@ -113,3 +113,7 @@ dmypy.json
 
 # macOS
 .DS_Store 
+# Evidence for docs/cloud-behavior.md: keep the run logs, not what the lab selftest writes
+!docs/evidence/**/*.log
+docs/evidence/*/scripts/lab-*
+.ruff_cache/

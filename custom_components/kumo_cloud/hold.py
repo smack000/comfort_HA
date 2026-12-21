@@ -1,0 +1,185 @@
+"""When a second heat_cool setpoint command may follow the first. No Home Assistant imports.
+
+In heat_cool the adapter applies a setpoint command a second time, seconds to more
+than a minute after it was sent. A different command sent in between can be
+overwritten by that late application: the unit ends on the first command's values
+(docs/cloud-behavior.md). So the second command is held until the unit reports the
+first one's setpoints late enough to be more than the command's echo, or until a cap.
+
+The rule is the one tested live on 2026-12-21 (docs/evidence/2026-12-21, phase
+hold): 0 of 32 pairs lost behind it, 3 of 12 lost at a fixed 20 s. A release is not
+proof that the second command stays: the settle check (settle.py) still follows it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any
+
+from .reconnect import SETPOINTS, commanded_mode
+from .settle import AUTO_STAGES, _number, _same
+
+# A report on the first command's setpoints dated this long after the send ends the
+# hold. An earlier one is the command's echo: the latest echo seen was dated 11.3 s
+# after it, the earliest late report 23.0 s. Half a second for the clock estimate.
+MATCH_MIN = 15.5
+# Without such a report: the hold ends here, or at CAP_OFF if the newest report shows
+# other setpoints.
+CAP = 110.0
+CAP_OFF = 120.0
+# Reads while a command is held: from this long after the send, this far apart.
+READ_FROM = 20.0
+READ_EVERY = 5.0
+READ_TIMEOUT = 10.0
+# How long after a send a report may bring an older setpoint back.
+STALE_FOR = 180.0
+# Two clocks: a stamp this far before the send, or ahead of the read, is not usable.
+CLOCK_SLACK = 1.0
+
+DETECTOR = "detector"
+CAPPED = "cap110"
+CAPPED_OFF = "cap120"
+
+
+@dataclass(eq=False)
+class Hold:
+    """One accepted setpoint command (X), and what the reads after it showed."""
+
+    # Both setpoints the unit was told to have; one that is not known is missing,
+    # and then no report matches.
+    target: dict[str, float]
+    sent: float  # The monotonic clock when the cloud took it.
+    # The same moment by the cloud's clock (epoch seconds), so that a report's stamp
+    # is compared with it directly. None if that clock was not known: then no report
+    # matches, and the cap decides.
+    sent_cloud: float | None = None
+    # The record's updatedAt before the send; only a newer one is a report.
+    newest: datetime | None = None
+    # Setpoints from before the send that a late report may bring back, per key,
+    # each with the moment until which it may.
+    stale: dict[str, list[tuple[float, float]]] = field(default_factory=dict)
+    # Started again by a fan or vane command close behind the setpoints. Once only:
+    # a run of them must not keep what waits from going out.
+    restarted: bool = False
+    matched: bool = False
+    off_target: bool = False
+    # A read failed: no more reads, the cap decides.
+    read_failed: bool = False
+
+    def feed(
+        self,
+        record: Any,
+        updated_at: datetime | None,
+        received: float | None,
+    ) -> str:
+        """Take a GET's raw record; returns what it was, for the log.
+
+        `received` is the cloud's time when it was read, None if not known.
+        """
+        if not isinstance(record, dict) or updated_at is None:
+            return "no stamp"
+        dated = updated_at.timestamp()
+        if received is not None and dated > received + CLOCK_SLACK:
+            # Not kept as the newest: it would hide every report after it.
+            return "ahead of the read"
+        if self.newest is None:
+            # Nothing to be newer than: this one is the baseline.
+            self.newest = updated_at
+            return "baseline"
+        if updated_at <= self.newest:
+            return "no news"
+        self.newest = updated_at
+        if (
+            record.get("connected") is not True
+            or record.get("power") != 1
+            or record.get("operationMode") not in AUTO_STAGES
+        ):
+            return "unusable"
+        since = None if self.sent_cloud is None else dated - self.sent_cloud
+        if since is not None and since < -CLOCK_SLACK:
+            return "before the send"
+        if not self.shows(record):
+            self.off_target, self.matched = True, False
+            return "off target"
+        if isinstance(record.get("realValues"), dict) and record["realValues"]:
+            return "still pending"
+        if since is None or received is None:
+            return "no clock"
+        if since < MATCH_MIN:
+            return "echo"
+        self.matched, self.off_target = True, False
+        return "match"
+
+    def decide(self, now: float) -> str | None:
+        """Why the next command may go now, or None: not yet."""
+        elapsed = now - self.sent
+        if self.matched:
+            return DETECTOR
+        if elapsed >= CAP_OFF:
+            return CAPPED_OFF
+        if elapsed >= CAP and not self.off_target:
+            return CAPPED
+        return None
+
+    def deadline(self) -> float:
+        """When the hold ends if no report ends it."""
+        return self.sent + (CAP_OFF if self.off_target else CAP)
+
+    def shows(self, values: dict[str, Any]) -> bool:
+        """Whether both setpoints in `values` are the ones sent."""
+        return all(
+            key in self.target
+            and _number(values.get(key))
+            and _same(values[key], self.target[key])
+            for key in SETPOINTS
+        )
+
+    def add_stale(self, values: dict[str, Any] | None, until: float | None = None) -> None:
+        until = self.sent + STALE_FOR if until is None else until
+        for key in SETPOINTS:
+            value = (values or {}).get(key)
+            if not _number(value) or key not in self.target or until <= self.sent:
+                continue
+            known = self.stale.setdefault(key, [])
+            if not any(_same(value, v) for v in (self.target[key], *(v for v, _ in known))):
+                known.append((float(value), until))
+
+    def follow(self, before: Hold) -> None:
+        """Take over what may still come back from the command before this one."""
+        self.add_stale(before.target, before.sent + STALE_FOR)
+        for key, values in before.stale.items():
+            for value, until in values:
+                self.add_stale({key: value}, until)
+
+    def overlay(self, record: dict[str, Any], busy: set[str], now: float) -> None:
+        """Show the setpoint sent over one a late report brought back.
+
+        A key to keep takes its value from the record when a request is built: it
+        must not be an older command's. Any other value is someone else's change
+        and stays. Not for keys a pending command sets (`busy`).
+        """
+        if commanded_mode(record) != "auto":
+            return
+        for key, target in self.target.items():
+            value = record.get(key)
+            if (
+                key not in busy
+                and _number(value)
+                and any(
+                    _same(value, v) for v, until in self.stale.get(key, []) if now < until
+                )
+            ):
+                record[key] = target
+
+    def describe(self, now: float) -> dict[str, Any]:
+        """For diagnostics."""
+        return {
+            "target": dict(self.target),
+            "stale": {key: [v for v, _ in values] for key, values in self.stale.items()},
+            "seconds_since_send": round(now - self.sent, 1),
+            "newest_report": self.newest.isoformat() if self.newest else None,
+            "matched": self.matched,
+            "off_target": self.off_target,
+            "read_failed": self.read_failed,
+        }

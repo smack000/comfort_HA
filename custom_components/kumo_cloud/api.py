@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import statistics
+import time
+from collections import deque
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
 from typing import Any
 
 import aiohttp
@@ -38,6 +42,30 @@ class KumoCloudConnectionError(KumoCloudError):
     """Connection error."""
 
 
+class KumoCloudUncertainError(KumoCloudConnectionError):
+    """A command request failed after it may have reached the cloud.
+
+    A timeout, a dropped connection or an unreadable answer: the cloud may have
+    taken the command. Never sent again on its own.
+    """
+
+
+# Requests never sent twice: a command that may have arrived is not replayed.
+_NO_REPLAY = frozenset({"/devices/send-command"})
+
+# A command refused with 429 is tried once more after this long, then refused:
+# the unit's queue waits behind it, and a command sent minutes late can undo
+# what was set meanwhile. Reads keep the long backoff.
+COMMAND_RATE_LIMIT_DELAY = 10
+
+# The cloud's clock against ours, from the Date header of its answers.
+CLOCK_SAMPLES = 50
+CLOCK_MIN_SAMPLES = 3
+# A sample from a quick answer is within about 1.5 s of the truth. One further off
+# than this from the others means a clock was set: they are of no use any more.
+CLOCK_JUMP = 2.0
+
+
 class KumoCloudAPI:
     """Kumo Cloud API client."""
 
@@ -51,6 +79,9 @@ class KumoCloudAPI:
         """
         self.hass = hass
         self.session = async_get_clientsession(hass)
+        # Set when the integration shuts down: no retry after that.
+        self.closed = False
+        self._clock_samples: deque[float] = deque(maxlen=CLOCK_SAMPLES)
         self.base_url = API_BASE_URL
         self.username: str | None = None
         self.access_token: str | None = None
@@ -202,40 +233,84 @@ class KumoCloudAPI:
             >= self.token_expires_at
         )
 
+    @property
+    def clock_offset(self) -> float | None:
+        """The cloud's clock minus ours in seconds, None until it is known."""
+        if len(self._clock_samples) < CLOCK_MIN_SAMPLES:
+            return None
+        return statistics.median(self._clock_samples)
+
+    def _note_clock(self, response: Any, started: float) -> None:
+        """Take a sample from an answer's Date header (whole seconds)."""
+        try:
+            cloud = parsedate_to_datetime(response.headers["Date"]).timestamp()
+        except (KeyError, TypeError, ValueError):
+            return
+        now = time.time()
+        if not 0 <= now - started <= CLOCK_JUMP:
+            return  # Too slow to say when the cloud wrote it.
+        sample = cloud + 0.5 - (started + now) / 2
+        if (
+            self._clock_samples
+            and abs(sample - statistics.median(self._clock_samples)) > CLOCK_JUMP
+        ):
+            self._clock_samples.clear()
+        self._clock_samples.append(sample)
+
     async def _request(
-        self, method: str, endpoint: str, data: dict[str, Any] | None = None
+        self,
+        method: str,
+        endpoint: str,
+        data: dict[str, Any] | None = None,
+        *,
+        once: bool = False,
+        timeout: float = 30,
     ) -> dict[str, Any]:
-        """Make an authenticated request to the API."""
+        """Make an authenticated request to the API.
+
+        `once` gives up at the first timeout or 429 instead of waiting minutes
+        to try again: for a read whose caller has its own next step.
+        """
         url = f"{self.base_url}/{API_VERSION}{endpoint}"
 
-        max_retries = 3
+        max_retries = 0 if once else 3
         base_delay = 60
 
         for attempt in range(max_retries + 1):
             # Checked on every attempt, not once: a retry can come minutes
             # after the first try, by which time the token may have expired.
             await self._ensure_token_valid()
+            if attempt and self.closed:
+                # The integration shut down during the token refresh.
+                raise KumoCloudConnectionError("Shut down")
             headers = {
                 "x-app-version": API_APP_VERSION,
                 "Authorization": f"Bearer {self.access_token}",
                 "Content-Type": "application/json",
             }
             try:
-                async with asyncio.timeout(30):
+                started = time.time()
+                async with asyncio.timeout(timeout):
                     if method.upper() == "GET":
                         async with self.session.get(url, headers=headers) as response:
+                            self._note_clock(response, started)
                             response.raise_for_status()
                             return await response.json()
                     elif method.upper() == "POST":
                         async with self.session.post(
                             url, headers=headers, json=data
                         ) as response:
+                            self._note_clock(response, started)
                             response.raise_for_status()
                             if response.content_type == "application/json":
                                 return await response.json()
                             return {}
 
             except asyncio.TimeoutError as err:
+                if endpoint in _NO_REPLAY:
+                    # The first request may have reached the cloud. Sending it
+                    # again minutes later could undo a change made meanwhile.
+                    raise KumoCloudUncertainError("Request timeout") from err
                 if attempt < max_retries:
                     delay = base_delay * (2 ** attempt)
                     _LOGGER.warning(
@@ -245,13 +320,22 @@ class KumoCloudAPI:
                         delay,
                     )
                     await asyncio.sleep(delay)
+                    if self.closed:
+                        raise KumoCloudConnectionError("Shut down") from err
                     continue
                 raise KumoCloudConnectionError("Request timeout") from err
             except ClientResponseError as err:
                 if err.status == 401:
                     raise KumoCloudAuthError("Authentication failed") from err
-                if err.status == 429 and attempt < max_retries:
-                    delay = base_delay * (2 ** attempt)
+                if err.status >= 500 and endpoint in _NO_REPLAY:
+                    # A server or gateway error can come after the cloud took
+                    # the command: it may have arrived.
+                    raise KumoCloudUncertainError(f"HTTP error: {err.status}") from err
+                command = endpoint in _NO_REPLAY
+                if err.status == 429 and attempt < (1 if command else max_retries):
+                    delay = (
+                        COMMAND_RATE_LIMIT_DELAY if command else base_delay * (2 ** attempt)
+                    )
                     _LOGGER.warning(
                         "Rate limited (429), retrying in %d seconds (attempt %d/%d)",
                         delay,
@@ -259,14 +343,27 @@ class KumoCloudAPI:
                         max_retries + 1,
                     )
                     await asyncio.sleep(delay)
+                    if self.closed:
+                        # The integration shut down during the wait: no new
+                        # request, a command least of all.
+                        raise KumoCloudConnectionError("Shut down") from err
                     continue
                 raise KumoCloudConnectionError(f"HTTP error: {err.status}") from err
+            except aiohttp.ClientConnectorError as err:
+                # DNS failure, refused connection, TLS: nothing was sent.
+                raise KumoCloudConnectionError(f"Connection error: {err}") from err
             except aiohttp.ClientError as err:
-                # DNS failure, refused connection, dropped socket... Not
-                # retried here; the coordinator polls again in a minute.
+                # A dropped socket or a broken answer... Not retried here; the
+                # coordinator polls again in a minute. A command may have
+                # reached the cloud.
+                if endpoint in _NO_REPLAY:
+                    raise KumoCloudUncertainError(f"Connection error: {err}") from err
                 raise KumoCloudConnectionError(f"Connection error: {err}") from err
             except ValueError as err:
-                # A JSON content type with a body that is not JSON.
+                # A JSON content type with a body that is not JSON. For a
+                # command the cloud answered 2xx: it took it, but say so plainly.
+                if endpoint in _NO_REPLAY:
+                    raise KumoCloudUncertainError("Invalid response") from err
                 raise KumoCloudConnectionError("Invalid response") from err
 
         raise KumoCloudConnectionError(f"Unsupported HTTP method: {method}")
@@ -283,9 +380,13 @@ class KumoCloudAPI:
         """Get list of zones for a site."""
         return await self._request("GET", f"/sites/{site_id}/zones")
 
-    async def get_device_details(self, device_serial: str) -> dict[str, Any]:
-        """Get device details."""
-        return await self._request("GET", f"/devices/{device_serial}")
+    async def get_device_details(
+        self, device_serial: str, *, once: bool = False, timeout: float = 30
+    ) -> dict[str, Any]:
+        """Get device details; `once` and `timeout` as in _request."""
+        return await self._request(
+            "GET", f"/devices/{device_serial}", once=once, timeout=timeout
+        )
 
     async def get_device_profile(self, device_serial: str) -> list[dict[str, Any]]:
         """Get device profile information."""

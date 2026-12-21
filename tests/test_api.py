@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -21,8 +22,11 @@ from custom_components.kumo_cloud.api import (
 
 
 class FakeResponse:
-    def __init__(self, status: int = 200, payload: Any = None) -> None:
+    def __init__(
+        self, status: int = 200, payload: Any = None, date: str | None = None
+    ) -> None:
         self.status = status
+        self.headers = {} if date is None else {"Date": date}
         self._payload = payload if payload is not None else {}
         self.content_type = "application/json"
 
@@ -264,3 +268,74 @@ async def test_request_with_invalid_json_is_a_connection_error(monkeypatch):
     monkeypatch.setattr(client, "_token_needs_refresh", lambda: False)
     with pytest.raises(KumoCloudConnectionError):
         await client.get_sites()
+
+
+# ---- the cloud's clock, and a read tried once (hold.py) ----------------------
+
+
+async def test_the_clock_offset_is_the_median_of_the_date_headers(monkeypatch):
+    now = 1_800_000_000.0
+    monkeypatch.setattr(api_module.time, "time", lambda: now)
+
+    def dated(offset: float) -> FakeResponse:
+        return FakeResponse(date=format_datetime(datetime.fromtimestamp(now + offset, UTC)))
+
+    session = FakeSession(
+        dated(7), dated(8), FakeResponse(), FakeResponse(date="nonsense"), dated(8)
+    )
+    client = make_api(monkeypatch, session)
+    for _ in range(4):
+        await client.get_device_details("x")
+        assert client.clock_offset is None  # two samples at most so far
+    await client.get_device_details("x")
+    assert client.clock_offset == 8.5  # 7.5, 8.5, 8.5
+
+
+async def test_a_clock_that_was_set_empties_the_samples(monkeypatch):
+    """Ours went back 10 s: with the old offset an echo would look late."""
+    clock = {"now": 1_800_000_000.0}
+    monkeypatch.setattr(api_module.time, "time", lambda: clock["now"])
+    date = format_datetime(datetime.fromtimestamp(clock["now"], UTC))
+    client = make_api(monkeypatch, FakeSession(*(FakeResponse(date=date) for _ in range(6))))
+    for _ in range(3):
+        await client.get_device_details("x")
+    assert client.clock_offset == 0.5
+    clock["now"] -= 10
+    await client.get_device_details("x")
+    assert client.clock_offset is None
+    for _ in range(2):
+        await client.get_device_details("x")
+    assert client.clock_offset == 10.5
+
+
+async def test_an_error_answer_still_carries_the_clock(monkeypatch):
+    date = format_datetime(datetime.now(UTC))
+    session = FakeSession(*(FakeResponse(429, date=date) for _ in range(3)))
+    client = make_api(monkeypatch, session)
+    for _ in range(3):
+        with pytest.raises(KumoCloudConnectionError):
+            await client.get_device_details("x", once=True)
+    assert abs(client.clock_offset) < 3
+
+
+@pytest.mark.parametrize("answer", [FakeResponse(429), asyncio.TimeoutError()])
+async def test_a_read_tried_once_does_not_back_off(monkeypatch, fast_sleep, answer):
+    session = FakeSession(answer)
+    client = make_api(monkeypatch, session)
+    with pytest.raises(KumoCloudConnectionError):
+        await client.get_device_details("x", once=True, timeout=5)
+    assert len(session.requests) == 1
+    assert fast_sleep == []
+
+
+async def test_no_retry_of_a_timed_out_read_after_shutdown(monkeypatch):
+    session = FakeSession(asyncio.TimeoutError(), FakeResponse())
+    client = make_api(monkeypatch, session)
+
+    async def shut_down(delay: float) -> None:
+        client.closed = True
+
+    monkeypatch.setattr(api_module.asyncio, "sleep", shut_down)
+    with pytest.raises(KumoCloudConnectionError, match="Shut down"):
+        await client.get_device_details("x")
+    assert len(session.requests) == 1

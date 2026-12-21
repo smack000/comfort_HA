@@ -49,13 +49,17 @@ from .const import (
 _LOGGER = _VersionedLogger(logging.getLogger(__name__))
 
 
-def _held_setpoints(device_data: dict[str, Any]) -> dict[str, Any]:
-    """The unit's current setpoints, to send along so the cloud keeps them."""
-    return {
-        key: device_data[key]
-        for key in ("spCool", "spHeat")
-        if device_data.get(key) is not None
-    }
+# Sent along with a mode or the other setpoint so the cloud keeps them. Passed
+# as keys to preserve: their values are read when the request is built, from
+# what the cloud accepted, never from a command it may still refuse.
+SETPOINT_KEYS = frozenset({"spCool", "spHeat"})
+
+
+def _hvac_mode_of(record: dict[str, Any]) -> HVACMode | None:
+    """The HVAC mode a record shows (unknown modes as None, power 0 as off)."""
+    if record.get("power", 0) == 0:
+        return HVACMode.OFF
+    return KUMO_TO_HVAC_MODE.get(record.get("operationMode", OPERATION_MODE_OFF))
 
 
 def _round_temp_for_kumo(temp: float) -> float:
@@ -317,14 +321,7 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         not as `off`: `off` is a real state that automations act on, and the
         unit is powered on.
         """
-        device_data = self.device.device_data
-        operation_mode = device_data.get("operationMode", OPERATION_MODE_OFF)
-        power = device_data.get("power", 0)
-
-        if power == 0:
-            return HVACMode.OFF
-
-        return KUMO_TO_HVAC_MODE.get(operation_mode)
+        return _hvac_mode_of(self.device.device_data)
 
     @property
     def hvac_modes(self) -> list[HVACMode]:
@@ -479,13 +476,15 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         )
         return bool(has_data) and self.device.available
 
-    async def _send(self, commands: dict[str, Any]) -> None:
+    async def _send(
+        self, commands: dict[str, Any], preserve: frozenset[str] = frozenset()
+    ) -> None:
         """Send a command. The coordinator shows it at once, on every entity."""
         _LOGGER.debug(
-            "send for %s: commands=%s",
-            self.device.device_serial, commands,
+            "send for %s: commands=%s, preserve=%s",
+            self.device.device_serial, commands, sorted(preserve),
         )
-        await self.device.send_command(commands)
+        await self.device.send_command(commands, preserve)
 
     def _setpoint(self, value: float, mode: str) -> float:
         """An HA setpoint as Kumo Celsius, refused if outside its mode's limits.
@@ -519,12 +518,7 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         else:
             kumo_mode = HVAC_TO_KUMO_MODE.get(hvac_mode)
             if kumo_mode:
-                await self._send(
-                    {
-                        "operationMode": kumo_mode,
-                        **_held_setpoints(self.device.device_data),
-                    }
-                )
+                await self._send({"operationMode": kumo_mode}, SETPOINT_KEYS)
                 # Only a mode set through HA, once accepted: turn_on restores it.
                 remember_last_hvac_mode(self.hass, self.unique_id, hvac_mode)
 
@@ -537,14 +531,22 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         ``heat_cool`` and set a 60/80 range in a single service call.
         """
         commands = {}
+        preserve: frozenset[str] = frozenset()
 
         device_data = self.device.device_data
 
         # If a mode was requested, queue the operationMode change and treat that
         # mode as the effective mode for interpreting the setpoint kwargs below.
         # One batch with the setpoints, instead of a second, rate-limited send.
+        # Left out only when the mode the cloud accepted and the mode shown are
+        # both already it and no mode command is undecided: one still out may be
+        # refused, one waiting may be dropped with its cancelled caller, and this
+        # call must then carry the mode itself.
         requested_mode = kwargs.get(ATTR_HVAC_MODE)
-        if requested_mode is not None and requested_mode != self.hvac_mode:
+        if requested_mode is not None and not (
+            requested_mode == _hvac_mode_of(self.device.accepted_data) == self.hvac_mode
+            and "operationMode" not in self.device.undecided_keys
+        ):
             kumo_mode = HVAC_TO_KUMO_MODE.get(requested_mode)
             if kumo_mode:
                 commands["operationMode"] = kumo_mode
@@ -569,7 +571,7 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
                 )
 
             # A side not given keeps its existing setpoint.
-            commands.update(_held_setpoints(device_data))
+            preserve = SETPOINT_KEYS
             if target_temp_high is not None:
                 commands["spCool"] = self._setpoint(target_temp_high, "cool")
             if target_temp_low is not None:
@@ -597,15 +599,16 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
                 # Carry the existing setpoints along so the cloud doesn't reset
                 # them: the other one, or both for a bare mode switch (no
                 # temperature supplied), mirroring async_set_hvac_mode.
-                commands.update(_held_setpoints(device_data))
+                preserve = SETPOINT_KEYS
             if target_temp is not None:
                 if hvac_mode == HVACMode.COOL:
                     commands["spCool"] = self._setpoint(target_temp, "cool")
                 else:
                     commands["spHeat"] = self._setpoint(target_temp, "heat")
 
-        if commands:
-            await self._send(commands)
+        preserve -= commands.keys()
+        if commands or preserve:
+            await self._send(commands, preserve)
         if requested_mode is not None:
             # Asked for through HA and the call did not fail: turn_on restores
             # it, also when it was already the unit's mode.
@@ -631,6 +634,10 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         unit that is running (its mode may have been set from the Comfort app
         or a wall controller since), the reported mode is sent, or cool.
         """
+        # The mode shown, a mode command not yet accepted included: sending the
+        # accepted mode would undo that command if the cloud then took it. If
+        # it is refused instead, this sends its mode once more. The setpoints
+        # are read when the request is built, from what the cloud accepted.
         device_data = self.device.device_data
         operation_mode = device_data.get("operationMode", OPERATION_MODE_COOL)
 
@@ -648,9 +655,7 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         ):
             operation_mode = OPERATION_MODE_COOL
 
-        await self._send(
-            {"operationMode": operation_mode, **_held_setpoints(device_data)}
-        )
+        await self._send({"operationMode": operation_mode}, SETPOINT_KEYS)
 
     async def async_turn_off(self) -> None:
         """Turn the entity off."""

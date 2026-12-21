@@ -17,6 +17,7 @@ updatedAt only orders records.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -195,6 +196,29 @@ class ReconnectGuard:
             return "stopped watching, nothing sent: a command after it reported back"
         watch.target.update(values)
         return None
+
+    def refused(self, keys: Collection[str], record: dict[str, Any]) -> None:
+        """Commands told to `commanded` were refused: back to what the unit holds.
+
+        `keys` are the refused commands' keys that no newer command sets;
+        `record` is what the unit holds with its accepted commands applied. A
+        value it does not have is forgotten rather than kept as refused.
+        """
+        names = {key for key in SETPOINTS if key in keys}
+        if "operationMode" in keys or "power" in keys:
+            names.add("mode")
+        values = self._values(record)
+        if self.watch is not None and "mode" in names and "mode" not in values:
+            # Nothing known to put back: a watch needs a mode to decide.
+            self.watch = None
+            self.armed = True
+        targets = [self.known] + ([self.watch.target] if self.watch is not None else [])
+        for name in names:
+            for target in targets:
+                if name in values:
+                    target[name] = values[name]
+                else:
+                    target.pop(name, None)
 
     # ---- internals ----------------------------------------------------------
 

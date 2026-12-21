@@ -21,6 +21,7 @@ from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers import frame  # noqa: E402
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM  # noqa: E402
 
+from custom_components.kumo_cloud import hold  # noqa: E402
 from custom_components.kumo_cloud.coordinator import (  # noqa: E402
     KumoCloudDataUpdateCoordinator,
 )
@@ -88,7 +89,11 @@ class FakeAPI:
         self.login_error: Exception | None = None
         self.calls: list[str] = []
         self.send_gate: asyncio.Event | None = None
+        # Held after the request is recorded (the cloud has it) and before the
+        # answer comes back.
+        self.response_gate: asyncio.Event | None = None
         self.detail_gates: list[asyncio.Event] = []
+        self.held_gates: list[asyncio.Event] = []  # detail gates a read waits on
         self.detail_requests = 0
         self.username: str | None = None
         self.access_token: str | None = None
@@ -100,6 +105,7 @@ class FakeAPI:
         self.next_tokens: tuple[str, str] | None = None
         self.token_needs_refresh = False
         self.access_token_error: Exception | None = None
+        self.clock_offset: float | None = 0.0
 
     def _rotate(self) -> None:
         """Like KumoCloudAPI._store_tokens: a new generation, saved if scripted."""
@@ -128,13 +134,17 @@ class FakeAPI:
             raise self.zones_errors.pop(0)
         return self.zones
 
-    async def get_device_details(self, serial: str) -> dict[str, Any]:
+    async def get_device_details(
+        self, serial: str, *, once: bool = False, timeout: float = 30
+    ) -> dict[str, Any]:
         # The record is read when the request goes out; a gate (one per
         # request, in order) holds its answer back, like a slow response.
         value = self.details[serial]
         self.detail_requests += 1
         if self.detail_gates:
-            await self.detail_gates.pop(0).wait()
+            gate = self.detail_gates.pop(0)
+            self.held_gates.append(gate)
+            await gate.wait()
         if isinstance(value, Exception):
             raise value
         return dict(value)
@@ -173,6 +183,8 @@ class FakeAPI:
         if self.send_gate is not None:
             await self.send_gate.wait()
         self.sent.append((serial, dict(commands)))
+        if self.response_gate is not None:
+            await self.response_gate.wait()
         if self.send_results:
             result = self.send_results.pop(0)
             if isinstance(result, Exception):
@@ -205,8 +217,20 @@ async def coordinator(lite_hass, api):
         lite_hass, api, "site-1", config_entry=None
     )
     yield coordinator
+    # Release what a failed test left held, so no request's task hangs on it.
+    for gate in (api.send_gate, api.response_gate, *api.detail_gates, *api.held_gates):
+        if gate is not None:
+            gate.set()
     # Cancel the pending-command windows so no timer outlives the test.
     await coordinator.async_shutdown()
+
+
+@pytest.fixture
+def no_hold(monkeypatch):
+    """Setpoints never wait for the ones before them (hold.py): for the tests of
+    the send queue and the settle check themselves. test_hold.py has the hold's."""
+    monkeypatch.setattr(hold, "CAP", 0.0)
+    monkeypatch.setattr(hold, "CAP_OFF", 0.0)
 
 
 @pytest.fixture

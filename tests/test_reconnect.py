@@ -1291,3 +1291,27 @@ def test_25_commanded_mode():
     assert commanded_mode({"operationMode": "somethingNew", "power": 1}) is None
     assert commanded_mode({"operationMode": "heat"}) is None  # no power
     assert commanded_mode({"power": 1}) is None
+
+
+def test_refused_mode_with_nothing_known_ends_the_watch():
+    """A refusal leaves no mode to put back: the watch ends instead of failing
+    on the next report."""
+    from custom_components.kumo_cloud.reconnect import ReconnectGuard, _Watch
+
+    guard = ReconnectGuard(known={"mode": "heat", "spHeat": 20.0})
+    guard.watch = _Watch(target={"mode": "cool", "spHeat": 20.0}, outage_from=0.0, bar=None)
+    guard.armed = False
+    guard.refused({"operationMode"}, {"spHeat": 20.0})  # no power: no mode known
+    assert guard.watch is None
+    assert guard.armed
+    assert "mode" not in guard.known
+
+
+def test_refused_setpoint_goes_back_in_the_watch_target():
+    from custom_components.kumo_cloud.reconnect import ReconnectGuard, _Watch
+
+    guard = ReconnectGuard(known={"mode": "heat", "spHeat": 24.0})
+    guard.watch = _Watch(target={"mode": "heat", "spHeat": 24.0}, outage_from=0.0, bar=None)
+    guard.refused({"spHeat"}, {"power": 1, "operationMode": "heat", "spHeat": 19.0})
+    assert guard.known["spHeat"] == 19.0
+    assert guard.watch.target == {"mode": "heat", "spHeat": 19.0}

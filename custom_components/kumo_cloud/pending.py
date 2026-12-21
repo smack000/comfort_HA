@@ -12,6 +12,7 @@ AUTO_MODES = ("auto", "autoCool", "autoHeat")
 QUEUED = "queued"
 IN_FLIGHT = "in_flight"
 SENT = "sent"
+REFUSED = "refused"  # the cloud did not take it; `error` says why
 
 
 @dataclass(eq=False)
@@ -19,17 +20,30 @@ class PendingCommand:
     """One call's commands for one unit. Compared by identity."""
 
     commands: dict[str, Any]
+    # Keys to keep at what the unit holds, not to change: their values are
+    # read from the accepted state when the request is built, and only then
+    # added to `commands` (a value copied when the call is made can belong to a
+    # command the cloud then refuses).
+    preserve: frozenset[str] = frozenset()
     state: str = QUEUED
-    # loop.time() when the cloud accepted it (or its sender was cancelled
-    # mid-send); the window runs from here. Set exactly when state becomes SENT.
+    # loop.time() when the cloud accepted it (or its request was cut off); the
+    # window runs from here. Set exactly when state becomes SENT.
     accepted_at: float = 0.0
     error: BaseException | None = None
-    # The caller was cancelled while another caller's send carried this command.
-    abandoned: bool = False
+    # Its request was cut off before an answer (the entry unloaded, Home
+    # Assistant stopped): shown until a read shows it or its window ends, but
+    # never taken as what the unit holds.
+    uncertain: bool = False
     # loop.time() when its window ended, None while it runs. Once set, the read
     # before it is dropped is out: it no longer sets when the unit's next window
     # ends, and only a read started after this may drop it unshown.
     window_over_at: float | None = None
+    # For a command the settle check sends again (settle.py): the check and its
+    # generation when the repair was decided. None for a caller's command.
+    repair: Any = None
+    # Waiting for the unit to confirm the setpoints sent before it (hold.py).
+    # Its caller was already told it succeeded: a failure is only logged.
+    held: bool = False
 
     def accept(self, now: float) -> None:
         self.state = SENT
@@ -64,15 +78,30 @@ def _shows(report: dict[str, Any], key: str, value: Any) -> bool:
     return reported == value
 
 
-def _own_keys(command: PendingCommand, later: list[PendingCommand]) -> set[str]:
+def _own_keys(
+    command: PendingCommand,
+    later: list[PendingCommand],
+    reports: tuple[dict[str, Any], ...] = (),
+) -> set[str]:
     """The keys of a command that no later accepted command sets again.
 
     Only these can show in a report: a value set again later is never shown
     and may never be reported (73 F while the card was dragged on to 74 F), so
-    it must not hold the commands behind it.
+    it must not hold the commands behind it. A later command whose request was
+    cut off (uncertain) may never have reached the unit: it takes a key over
+    only where every one of `reports` shows its value. Otherwise a lagging read
+    could clear an accepted command it does not show.
     """
     keys = set(command.commands)
     for newer in later:
-        if newer.state == SENT:
+        if newer.state != SENT:
+            continue
+        if newer.uncertain:
+            keys -= {
+                key
+                for key, value in newer.commands.items()
+                if reports and all(_shows(report, key, value) for report in reports)
+            }
+        else:
             keys -= set(newer.commands)
     return keys

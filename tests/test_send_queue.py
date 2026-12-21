@@ -21,6 +21,9 @@ from custom_components.kumo_cloud.coordinator import KumoCloudDevice
 
 from .conftest import _REAL_SLEEP, LIVING, PROFILE, detail
 
+# Pairs of setpoints sent seconds apart; the wait between them is test_hold.py's.
+pytestmark = pytest.mark.usefixtures("no_hold")
+
 MODE = {"operationMode": "auto", "spCool": 24.5, "spHeat": 21.5}
 SCHEDULE = {"spCool": 23.5, "spHeat": 20.0}
 MANUAL = {"spCool": 22.0, "spHeat": 18.0}
@@ -165,7 +168,10 @@ async def test_report_read_before_the_send_does_not_confirm_it(api, coordinator,
 
 
 async def test_cancelled_sender_does_not_drop_the_queued_command(api, coordinator, fast_sleep):
-    """Cancelling the call whose send is out must not take others' commands with it."""
+    """Cancelling the call whose send is out takes nobody's command with it.
+
+    Its request still goes out, once, and the queued command after it.
+    """
     device = await start(coordinator)
     api.send_gate = asyncio.Event()
     first = asyncio.create_task(device.send_command(dict(MODE)))
@@ -179,15 +185,19 @@ async def test_cancelled_sender_does_not_drop_the_queued_command(api, coordinato
     api.send_gate.set()
     async with asyncio.timeout(5):
         await second
-    assert sent(api) == [SCHEDULE]
-    # MODE may have reached the cloud, so it stays shown, with SCHEDULE after it.
+    assert sent(api) == [MODE, SCHEDULE]
+    # MODE reached the cloud, so it stays shown, with SCHEDULE after it.
     assert [c.commands for c in coordinator.pending[LIVING]] == [MODE, SCHEDULE]
 
 
-async def test_cancelled_sender_puts_back_the_commands_it_carried(
+async def test_cancelled_sender_request_still_carries_the_riders(
     api, coordinator, fast_sleep
 ):
-    """A's send also carries B's command; A is cancelled while it is out: B is sent."""
+    """A's send also carries B's command; A is cancelled while it is out.
+
+    The request runs to its end: B's command goes out once, in it, and B
+    gets its result.
+    """
     device = await start(coordinator)
     api.send_gate = first_gate = asyncio.Event()
     earlier = asyncio.create_task(device.send_command(dict(MODE)))
@@ -208,7 +218,7 @@ async def test_cancelled_sender_puts_back_the_commands_it_carried(
     api.send_gate.set()
     async with asyncio.timeout(5):
         await b
-    assert sent(api) == [MODE, {"spHeat": 19.0}]
+    assert sent(api) == [MODE, {"spCool": 25.0, "spHeat": 19.0}]
 
 
 async def test_cancelled_queued_caller_sends_nothing(api, coordinator, fast_sleep):
@@ -446,8 +456,8 @@ async def test_merged_commands_clear_together(api, coordinator, fast_sleep):
     assert not coordinator.pending
 
 
-async def test_both_callers_cancelled_leaves_nothing_behind(api, coordinator, fast_sleep):
-    """B rides in A's send; B is cancelled, then A: B must not go out later."""
+async def test_both_callers_cancelled_request_runs_once(api, coordinator, fast_sleep):
+    """B rides in A's send; B is cancelled, then A: the request still goes out, once."""
     device = await start(coordinator)
     api.send_gate = first_gate = asyncio.Event()
     earlier = asyncio.create_task(device.send_command(dict(MODE)))
@@ -467,29 +477,35 @@ async def test_both_callers_cancelled_leaves_nothing_behind(api, coordinator, fa
     a.cancel()
     with pytest.raises(asyncio.CancelledError):
         await a
-    assert device.device_data["spHeat"] != 15.0
+    assert device.device_data["spHeat"] == 15.0  # on its way: shown
     api.send_gate.set()
     await device.send_command({"fanSpeed": "low"})  # hours later
-    assert sent(api)[-1] == {"fanSpeed": "low"}
+    assert sent(api) == [MODE, {"spCool": 25.0, "spHeat": 15.0}, {"fanSpeed": "low"}]
 
 
-async def test_cancelled_owner_still_gets_a_window(
+async def test_cancelled_owner_shown_while_out_window_from_the_answer(
     api, coordinator, fast_sleep, monkeypatch
 ):
-    """Owner cancelled mid-send after the window ended: its command still expires."""
+    """Owner cancelled mid-send: shown while the request is out, then its window
+    runs from the answer, and it expires."""
     monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.1)
     device = await start(coordinator)
     api.send_gate = asyncio.Event()
     task = asyncio.create_task(device.send_command({"spCool": 22.0}))
-    await _REAL_SLEEP(0.25)  # the window ends while the send is out
+    await _REAL_SLEEP(0.25)  # longer than a window, with the request out
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
-    assert device.device_data["spCool"] == 22.0  # it may have arrived
+    await _REAL_SLEEP(0.3)
+    assert device.device_data["spCool"] == 22.0  # still out: no window yet
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        while coordinator._deliveries:
+            await asyncio.sleep(0)
+    assert device.device_data["spCool"] == 22.0  # the readback lags it
     await _REAL_SLEEP(0.3)
     await settle()
     assert device.device_data["spCool"] == 23.5
-    api.send_gate.set()
 
 
 async def test_window_end_publishes_no_stale_state(
@@ -522,7 +538,9 @@ async def test_setpoint_limits_in_celsius(lite_hass, api, coordinator, fast_slee
     assert sent(api)[-1]["spCool"] == 16.0
 
 
-async def test_window_runs_from_the_cancel(api, coordinator, fast_sleep, monkeypatch):
+async def test_window_runs_from_the_answer_after_a_cancel(
+    api, coordinator, fast_sleep, monkeypatch
+):
     monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.3)
     device = await start(coordinator)
     api.send_gate = asyncio.Event()
@@ -531,12 +549,17 @@ async def test_window_runs_from_the_cancel(api, coordinator, fast_sleep, monkeyp
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
-    await _REAL_SLEEP(0.15)  # 0.35 after the ask, 0.15 after the cancel
+    await _REAL_SLEEP(0.3)  # 0.5 after the ask, the request still out
+    assert device.device_data["spCool"] == 22.0
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        while coordinator._deliveries:
+            await asyncio.sleep(0)
+    await _REAL_SLEEP(0.15)  # 0.15 after the answer
     assert device.device_data["spCool"] == 22.0
     await _REAL_SLEEP(0.3)
     await settle()
     assert device.device_data["spCool"] == 23.5
-    api.send_gate.set()
 
 
 async def test_report_cannot_skip_a_command_set_again_by_a_failed_one(
@@ -1053,41 +1076,41 @@ async def batch_out(api, coordinator, device, first: dict, second: dict):
     return a, b
 
 
-async def test_cancelled_sender_keeps_the_value_its_request_carried(
+async def test_cancelled_senders_request_carries_the_newer_value(
     api, coordinator, fast_sleep
 ):
     """A sets 22, B sets 24, one request carries 24; A, then B, is cancelled.
 
-    The request may have arrived, so A's command stays shown, with the 24 that
-    was sent. Kept as 22, a value no request carried, no read could clear it
-    and the entity showed 22 until A's window ended.
+    The request goes out once with 24, both commands are accepted, and the
+    entity shows 24, the value that went out.
     """
     device = await start(coordinator)
     a, b = await batch_out(api, coordinator, device, {"spCool": 22.0}, {"spCool": 24.0})
     a.cancel()
-    b.cancel()  # before its own send goes out
+    b.cancel()
     for task in (a, b):
         with pytest.raises(asyncio.CancelledError):
             async with asyncio.timeout(5):
                 await task
-    assert sent(api) == [{"spHeat": 18.0}]
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        while coordinator._deliveries:
+            await asyncio.sleep(0)
+    assert sent(api) == [{"spHeat": 18.0}, {"spCool": 24.0}]
     assert device.device_data["spCool"] == 24.0
-    assert [c.commands for c in coordinator.pending[LIVING]] == [
-        {"spHeat": 18.0},
-        {"spCool": 24.0},
-    ]
-    api.send_gate = None
     api.details[LIVING] = detail(spCool=24.0, spHeat=18.0)  # the request did arrive
     await coordinator.async_refresh_device(LIVING)
     assert not coordinator.pending
     assert device.device_data["spCool"] == 24.0
 
 
-async def test_cancelled_sender_and_the_rider_that_sends_again(api, coordinator, fast_sleep):
-    """A sets the fan and 22, B sets 24; A is cancelled and B sends its 24 again.
+async def test_cancelled_owner_and_its_rider_share_one_request(
+    api, coordinator, fast_sleep
+):
+    """A sets the fan and 22, B sets 24; A is cancelled: one request, fan and 24.
 
     A is judged on the fan only, B's 24 being the newer command for spCool, and
-    a later 22 from the cloud never clears it.
+    a later 22 from the cloud never clears B.
     """
     device = await start(coordinator)
     a, b = await batch_out(
@@ -1101,10 +1124,10 @@ async def test_cancelled_sender_and_the_rider_that_sends_again(api, coordinator,
     api.send_gate.set()
     async with asyncio.timeout(5):
         await b
-    assert sent(api) == [{"spHeat": 18.0}, {"spCool": 24.0}]
+    assert sent(api) == [{"spHeat": 18.0}, {"fanSpeed": "quiet", "spCool": 24.0}]
     assert [c.commands for c in coordinator.pending[LIVING]] == [
         {"spHeat": 18.0},
-        {"fanSpeed": "quiet", "spCool": 24.0},
+        {"fanSpeed": "quiet", "spCool": 22.0},
         {"spCool": 24.0},
     ]
     api.details[LIVING] = detail(spCool=22.0, spHeat=18.0, fanSpeed="quiet")
@@ -1116,10 +1139,10 @@ async def test_cancelled_sender_and_the_rider_that_sends_again(api, coordinator,
     assert not coordinator.pending
 
 
-async def test_cancelled_sender_does_not_take_an_abandoned_riders_other_keys(
+async def test_cancelled_rider_still_goes_with_the_request(
     api, coordinator, fast_sleep
 ):
-    """B (fan) is cancelled, then A (22): the fan is not shown, as before."""
+    """B (fan) is cancelled, then A (22): both were on their way, both go, once."""
     device = await start(coordinator)
     a, b = await batch_out(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
     b.cancel()
@@ -1130,9 +1153,600 @@ async def test_cancelled_sender_does_not_take_an_abandoned_riders_other_keys(
     with pytest.raises(asyncio.CancelledError):
         async with asyncio.timeout(5):
             await a
-    assert [c.commands for c in coordinator.pending[LIVING]] == [
-        {"spHeat": 18.0},
-        {"spCool": 22.0},
+    assert device.device_data["fanSpeed"] == "quiet"
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        while coordinator._deliveries:
+            await asyncio.sleep(0)
+    assert sent(api) == [{"spHeat": 18.0}, {"spCool": 22.0, "fanSpeed": "quiet"}]
+
+
+# --- copied values resolved when the request is built (Joe's point 1) -----------
+
+
+async def test_rejected_setpoint_is_not_carried_by_the_mode_behind_it(
+    lite_hass, api, coordinator, fast_sleep
+):
+    """A asks 24 and is refused; B, a mode set while A was out, keeps the 19 the
+    unit holds, not A's 24 copied from the screen."""
+    api.details = {LIVING: detail(operationMode="heat", spHeat=19.0)}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(device.send_command({"spHeat": 24.0}))
+    await settle()
+    b = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.HEAT))
+    await settle()
+    api.send_results = [KumoCloudConnectionError("refused")]
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        with pytest.raises(KumoCloudConnectionError):
+            await a
+        await b
+    assert sent(api) == [
+        {"spHeat": 24.0},
+        {"operationMode": "heat", "spHeat": 19.0, "spCool": 23.5},
     ]
-    assert device.device_data["fanSpeed"] == "auto"
-    api.send_gate = None
+    # A reconnect would put back what was sent, not the refused 24.
+    known = coordinator._guards[LIVING].known
+    assert (known["spHeat"], known["spCool"], known["mode"]) == (19.0, 23.5, "heat")
+
+
+async def test_accepted_setpoint_is_carried_by_the_mode_behind_it(
+    lite_hass, api, coordinator, fast_sleep
+):
+    api.details = {LIVING: detail(operationMode="heat", spHeat=19.0)}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(device.send_command({"spHeat": 24.0}))
+    await settle()
+    b = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.HEAT))
+    await settle()
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await asyncio.gather(a, b)
+    assert sent(api)[-1] == {"operationMode": "heat", "spHeat": 24.0, "spCool": 23.5}
+
+
+@pytest.mark.parametrize("mode_first", [True, False])
+async def test_explicit_setpoint_beats_a_preserved_one_in_the_same_request(
+    lite_hass, api, coordinator, fast_sleep, mode_first
+):
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    earlier = asyncio.create_task(device.send_command({"fanSpeed": "low"}))
+    await settle()
+    calls = [
+        lambda: entity.async_set_hvac_mode(HVACMode.COOL),
+        lambda: device.send_command({"spCool": 22.0}),
+    ]
+    if not mode_first:
+        calls.reverse()
+    tasks = []
+    for call in calls:
+        tasks.append(asyncio.create_task(call()))
+        await settle()
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await asyncio.gather(earlier, *tasks)
+    assert sent(api)[-1] == {"operationMode": "cool", "spCool": 22.0, "spHeat": 20}
+
+
+async def test_refused_mode_is_carried_by_the_set_temperature_behind_it(
+    lite_hass, api, coordinator, fast_sleep
+):
+    """set_hvac_mode(heat_cool) is out and refused; set_temperature(hvac_mode=
+    heat_cool) behind it must carry the mode, not drop it as already set."""
+    api.details = {LIVING: detail(operationMode="cool")}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.HEAT_COOL))
+    await settle()
+    b = asyncio.create_task(
+        entity.async_set_temperature(
+            hvac_mode=HVACMode.HEAT_COOL, target_temp_low=66, target_temp_high=74
+        )
+    )
+    await settle()
+    api.send_results = [KumoCloudConnectionError("refused")]
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        with pytest.raises(KumoCloudConnectionError):
+            await a
+        await b
+    assert sent(api)[-1]["operationMode"] == "auto"
+
+
+async def test_values_read_for_preserved_keys_are_the_commands_own(
+    lite_hass, api, coordinator, fast_sleep
+):
+    """What goes out for a preserved key is shown and cleared as the command's
+    own value; the reconnect guard learns only the explicit mode at the call."""
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    earlier = asyncio.create_task(device.send_command({"fanSpeed": "low"}))
+    await settle()
+    task = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.COOL))
+    await settle()
+    assert coordinator.pending[LIVING][-1].commands == {"operationMode": "cool"}
+    assert coordinator._guards[LIVING].known["mode"] == "cool"
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await asyncio.gather(earlier, task)
+    assert coordinator.pending[LIVING][-1].commands == {
+        "operationMode": "cool",
+        "spCool": 23.5,
+        "spHeat": 20,
+    }
+    known = coordinator._guards[LIVING].known
+    assert (known["spHeat"], known["spCool"]) == (20, 23.5)
+
+
+async def test_nothing_to_send_makes_no_request(lite_hass, api, coordinator, fast_sleep):
+    """heat_cool with neither side given, on a unit that holds no setpoints."""
+    api.details = {LIVING: detail(spHeat=None, spCool=None)}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    await entity.async_set_temperature(hvac_mode=HVACMode.HEAT_COOL)
+    assert api.sent == []
+    assert LIVING not in coordinator._last_send
+    assert not coordinator.pending.get(LIVING)
+
+
+# --- a request runs to its end whatever happens to its caller (Joe's point 2) ----
+
+
+async def answer_held(api, coordinator, device, first: dict, second: dict):
+    """A owns a request carrying B's command too; the cloud has it, the answer is held."""
+    a, b = await batch_out(api, coordinator, device, first, second)
+    api.response_gate = asyncio.Event()
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        while len(api.sent) < 2:
+            await asyncio.sleep(0)
+    return a, b
+
+
+async def test_owner_cancelled_after_the_cloud_took_the_request(
+    api, coordinator, fast_sleep
+):
+    """The cloud takes the request, the owner is cancelled, then the answer
+    comes: one request, the rider succeeds, one readback, nothing sent again."""
+    device = await start(coordinator)
+    a, b = await answer_held(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
+    reads = api.detail_requests
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await a
+    api.response_gate.set()
+    async with asyncio.timeout(5):
+        await b
+    assert api.detail_requests == reads + 1  # the readback, once
+    assert [c.state for c in coordinator.pending[LIVING]][-2:] == ["sent", "sent"]
+    api.response_gate = None
+    await device.send_command({"spHeat": 19.0})
+    assert sent(api) == [
+        {"spHeat": 18.0},
+        {"spCool": 22.0, "fanSpeed": "quiet"},
+        {"spHeat": 19.0},
+    ]
+
+
+async def test_owner_cancelled_then_the_request_fails(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    a, b = await answer_held(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
+    api.send_results = [KumoCloudConnectionError("down")]
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await a
+    api.response_gate.set()
+    with pytest.raises(KumoCloudConnectionError):
+        async with asyncio.timeout(5):
+            await b
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spHeat": 18.0}]
+    api.response_gate = None
+    await device.send_command({"spHeat": 19.0})
+    assert len(api.sent) == 3
+
+
+async def test_every_caller_cancelled_the_request_still_ends(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    a, b = await answer_held(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
+    reads = api.detail_requests
+    for task in (a, b):
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            async with asyncio.timeout(5):
+                await task
+    api.response_gate.set()
+    async with asyncio.timeout(5):
+        while coordinator._deliveries:
+            await asyncio.sleep(0)
+    assert [c.state for c in coordinator.pending[LIVING]][-2:] == ["sent", "sent"]
+    assert api.detail_requests == reads + 1
+    assert len(api.sent) == 2
+
+
+async def test_next_request_waits_for_the_one_still_out(api, coordinator, fast_sleep):
+    """After a cancelled owner, the next request waits for the one out, and then
+    for the gap. Not for the read after it: a stalled one kept `off` waiting."""
+    device = await start(coordinator)
+    a, b = await answer_held(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await a
+    readback = asyncio.Event()
+    api.detail_gates = [readback]
+    reads = api.detail_requests
+    early = asyncio.create_task(device.send_command({"spHeat": 18.5}))
+    await settle()
+    assert len(api.sent) == 2  # the request is still out
+    early.cancel()
+    api.response_gate.set()
+    api.response_gate = None
+    async with asyncio.timeout(5):
+        while api.detail_requests == reads:  # the readback is out, and held
+            await asyncio.sleep(0)
+    fast_sleep.clear()
+    c = asyncio.create_task(device.send_command({"spHeat": 19.0}))
+    await settle()
+    assert sent(api)[-1] == {"spHeat": 19.0}  # though the read is still out
+    readback.set()
+    async with asyncio.timeout(5):
+        await asyncio.gather(b, c)
+    assert len(api.sent) == 3
+    assert any(3.0 < delay <= 5.0 for delay in fast_sleep)  # the gap after it
+
+
+async def test_rider_cancelled_while_waiting_for_its_request(
+    api, coordinator, fast_sleep
+):
+    """The owner is cancelled; the rider takes the lock and waits for the
+    request carrying its command; it is cancelled there too: it raises, does
+    not hang, and the request ends once with nothing sent again."""
+    device = await start(coordinator)
+    a, b = await answer_held(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
+    a.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await a
+    await settle()
+    assert coordinator._send_locks[LIVING].locked()  # B holds it, waiting on the delivery
+    assert not b.done()
+    b.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(5):
+            await b
+    reads = api.detail_requests
+    api.response_gate.set()
+    async with asyncio.timeout(5):
+        while coordinator._deliveries:
+            await asyncio.sleep(0)
+    assert len(api.sent) == 2
+    assert [c.state for c in coordinator.pending[LIVING]][-2:] == ["sent", "sent"]
+    assert api.detail_requests == reads + 1
+
+
+async def test_request_cut_off_is_uncertain_and_never_sent_again(
+    lite_hass, api, coordinator, fast_sleep
+):
+    """The request's own task is cancelled (unload) with the answer held."""
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    a, b = await answer_held(api, coordinator, device, {"spCool": 22.0}, {"fanSpeed": "quiet"})
+    coordinator._deliveries[LIVING].cancel()
+    for task in (a, b):
+        with pytest.raises(KumoCloudError, match="cut off"):
+            async with asyncio.timeout(5):
+                await task
+    cut = coordinator.pending[LIVING][-2:]
+    assert [(c.state, c.uncertain) for c in cut] == [("sent", True), ("sent", True)]
+    assert device.device_data["spCool"] == 22.0  # shown until a read or the window
+    api.response_gate = None
+    await entity.async_set_hvac_mode(HVACMode.COOL)
+    assert sent(api)[-1]["spCool"] == 23.5  # what the unit reported, not the 22
+    assert len(api.sent) == 3
+
+
+async def test_unexpected_error_after_the_answer_leaves_nothing_in_flight(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    device = await start(coordinator)
+
+    def boom(self, now):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(coordinator_module.PendingCommand, "accept", boom)
+    with pytest.raises(RuntimeError):
+        async with asyncio.timeout(5):
+            await device.send_command({"spCool": 22.0})
+    assert not coordinator.pending.get(LIVING)
+    assert device.device_data["spCool"] == 23.5
+
+
+async def test_no_request_after_shutdown(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    await coordinator.async_shutdown()
+    with pytest.raises(KumoCloudError, match="shutting down"):
+        await device.send_command({"spCool": 22.0})
+    assert api.sent == []
+    assert not coordinator.pending.get(LIVING)
+
+
+@pytest.mark.parametrize("refused", [False, True])
+async def test_mode_waiting_to_go_out_does_not_drop_an_explicit_mode(
+    lite_hass, api, coordinator, fast_sleep, refused
+):
+    """In cool, A (switch to heat) is out; B asks set_temperature(hvac_mode=cool).
+
+    The cloud's accepted mode is still cool, but B must still send cool: if A
+    is accepted, the unit would otherwise stay in heat while B reports success.
+    """
+    api.details = {LIVING: detail(operationMode="cool")}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.HEAT))
+    await settle()
+    b = asyncio.create_task(
+        entity.async_set_temperature(hvac_mode=HVACMode.COOL, temperature=72)
+    )
+    await settle()
+    if refused:
+        api.send_results = [KumoCloudConnectionError("refused")]
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        if refused:
+            with pytest.raises(KumoCloudConnectionError):
+                await a
+        else:
+            await a
+        await b
+    assert sent(api)[-1]["operationMode"] == "cool"
+
+
+async def test_mode_already_held_and_shown_is_not_sent_again(
+    lite_hass, api, coordinator, fast_sleep
+):
+    api.details = {LIVING: detail(operationMode="cool")}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    await entity.async_set_temperature(hvac_mode=HVACMode.COOL, temperature=72)
+    assert "operationMode" not in sent(api)[-1]
+
+
+async def test_window_that_cannot_be_armed_fails_the_batch(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    """The cloud accepted the request but its window cannot be armed: callers
+    raise and nothing is left shown without a window."""
+    device = await start(coordinator)
+    real = coordinator._reschedule_window
+    armed = []
+
+    def reschedule(serial):
+        if any(c.state == "sent" for c in coordinator.pending.get(serial, [])) and not armed:
+            armed.append(serial)
+            raise RuntimeError("timer")
+        real(serial)
+
+    monkeypatch.setattr(coordinator, "_reschedule_window", reschedule)
+    with pytest.raises(RuntimeError, match="timer"):
+        async with asyncio.timeout(5):
+            await device.send_command({"spCool": 22.0})
+    assert not coordinator.pending.get(LIVING)
+    assert device.device_data["spCool"] == 23.5
+
+
+async def test_shutdown_before_the_request_task_starts(api, coordinator, fast_sleep, monkeypatch):
+    """Shutdown begins after the request's task is created, before it runs."""
+    device = await start(coordinator)
+
+    def start_late(coro, name):
+        coordinator._shut_down = True
+        return asyncio.get_running_loop().create_task(coro, name=name)
+
+    monkeypatch.setattr(coordinator, "_start_task", start_late)
+    with pytest.raises(KumoCloudError, match="shutting down"):
+        async with asyncio.timeout(5):
+            await device.send_command({"spCool": 22.0})
+    assert api.sent == []
+    assert LIVING not in coordinator._last_send
+    assert not coordinator.pending.get(LIVING)
+
+
+async def test_request_task_that_cannot_start_fails_the_batch(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    device = await start(coordinator)
+
+    def no_start(coro, name):
+        raise RuntimeError("no task")
+
+    monkeypatch.setattr(coordinator, "_start_task", no_start)
+    with pytest.raises(RuntimeError, match="no task"):
+        await device.send_command({"spCool": 22.0})
+    assert api.sent == []
+    assert not coordinator.pending.get(LIVING)
+
+
+@pytest.mark.parametrize("power", [1, 0])
+async def test_turn_on_does_not_undo_a_mode_change_still_out(
+    lite_hass, api, coordinator, fast_sleep, power
+):
+    """set_hvac_mode(heat) is out; turn_on must not send the accepted mode over it."""
+    api.details = {LIVING: detail(operationMode="cool", power=power)}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.HEAT))
+    await settle()
+    b = asyncio.create_task(entity.async_turn_on())
+    await settle()
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await asyncio.gather(a, b)
+    assert sent(api)[-1]["operationMode"] == "heat"
+
+
+async def test_lagging_read_does_not_clear_an_accepted_command_behind_a_cut_off_one(
+    api, coordinator, fast_sleep
+):
+    """24 accepted, 26 cut off, a lagging read shows 19: 24 stays the accepted
+    value, not 19."""
+    device = await start(coordinator)
+    api.details[LIVING] = detail(spHeat=19.0)  # the readback lags: 24 stays pending
+    await device.send_command({"spHeat": 24.0})
+    assert [c.commands for c in coordinator.pending[LIVING]] == [{"spHeat": 24.0}]
+    await cut_off_after_pending(api, coordinator, device, {"spHeat": 26.0})
+    api.details[LIVING] = detail(spHeat=19.0)
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator.accepted_state(LIVING)["spHeat"] == 24.0
+    api.details[LIVING] = detail(spHeat=26.0)  # the cut-off request did arrive
+    await coordinator.async_refresh_device(LIVING)
+    assert not coordinator.pending.get(LIVING)
+
+
+async def cut_off_after_pending(api, coordinator, device, cut: dict):
+    api.response_gate = asyncio.Event()
+    task = asyncio.create_task(device.send_command(cut))
+    async with asyncio.timeout(5):
+        while coordinator._deliveries.get(LIVING) is None:
+            await asyncio.sleep(0)
+    coordinator._deliveries[LIVING].cancel()
+    with pytest.raises(KumoCloudError, match="cut off"):
+        async with asyncio.timeout(5):
+            await task
+    api.response_gate = None
+
+
+async def test_no_retry_after_a_401_once_shutdown_began(api, coordinator, fast_sleep, monkeypatch):
+    device = await start(coordinator)
+    api.send_results = [KumoCloudAuthError("expired")]
+
+    async def reauth():
+        coordinator._shut_down = True
+
+    monkeypatch.setattr(coordinator, "_reauthenticate", reauth)
+    with pytest.raises(KumoCloudError, match="shutting down"):
+        async with asyncio.timeout(5):
+            await device.send_command({"spCool": 22.0})
+    assert len(api.sent) == 1  # the refused first try only
+    assert not coordinator.pending.get(LIVING)
+
+
+async def test_set_temperature_carries_mode_when_queued_mode_is_cancelled(
+    lite_hass, api, coordinator, fast_sleep
+):
+    """A mode command still waiting may be dropped with its cancelled caller; a
+    set_temperature with that same mode queued behind it must carry the mode."""
+    api.details = {LIVING: detail(operationMode="cool")}
+    device = await start(coordinator)
+    entity = climate(lite_hass, device)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.HEAT))
+    await settle()
+    b = asyncio.create_task(entity.async_set_hvac_mode(HVACMode.COOL))
+    await settle()
+    c = asyncio.create_task(
+        entity.async_set_temperature(hvac_mode=HVACMode.COOL, temperature=72)
+    )
+    await settle()
+    b.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await b
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await asyncio.gather(a, c)
+    assert sent(api)[-1].get("operationMode") == "cool"
+
+
+async def test_cancelled_queued_command_leaves_the_guard(api, coordinator, fast_sleep):
+    """A command dropped with its caller before it went out is not what the unit
+    is meant to be in: the reconnect guard forgets it."""
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(device.send_command({"fanSpeed": "low"}))
+    await settle()
+    b = asyncio.create_task(device.send_command({"spHeat": 27.0, "operationMode": "heat"}))
+    await settle()
+    b.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await b
+    # Checked before any read: a report would also replace the values.
+    known = coordinator._guards[LIVING].known
+    assert known["spHeat"] == 20 and known["mode"] == "auto"
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await a
+
+
+async def test_refused_command_puts_the_guard_back(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    api.send_results = [KumoCloudConnectionError("refused")]
+    with pytest.raises(KumoCloudConnectionError):
+        await device.send_command({"spHeat": 27.0, "operationMode": "heat"})
+    known = coordinator._guards[LIVING].known
+    assert known["spHeat"] == 20 and known["mode"] == "auto"
+
+
+async def test_refused_command_keeps_a_newer_queued_value_in_the_guard(
+    api, coordinator, fast_sleep
+):
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(device.send_command({"spHeat": 27.0}))
+    await settle()
+    b = asyncio.create_task(device.send_command({"spHeat": 25.0}))
+    await settle()
+    api.send_results = [KumoCloudConnectionError("refused")]
+    api.send_gate.set()
+    with pytest.raises(KumoCloudConnectionError):
+        await a
+    assert coordinator._guards[LIVING].known["spHeat"] == 25.0
+    async with asyncio.timeout(5):
+        await b
+    assert coordinator._guards[LIVING].known["spHeat"] == 25.0
+
+
+async def test_both_refused_puts_the_guard_back(api, coordinator, fast_sleep):
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(device.send_command({"spHeat": 27.0}))
+    await settle()
+    b = asyncio.create_task(device.send_command({"spHeat": 25.0}))
+    await settle()
+    api.send_results = [KumoCloudConnectionError("r1"), KumoCloudConnectionError("r2")]
+    api.send_gate.set()
+    for task in (a, b):
+        with pytest.raises(KumoCloudConnectionError):
+            async with asyncio.timeout(5):
+                await task
+    assert coordinator._guards[LIVING].known["spHeat"] == 20
+
+
+async def test_cancelled_newer_command_puts_the_waiting_ones_value_back_in_the_guard(
+    api, coordinator, fast_sleep
+):
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    a = asyncio.create_task(device.send_command({"fanSpeed": "low"}))
+    await settle()
+    b = asyncio.create_task(device.send_command({"spHeat": 25.0}))
+    await settle()
+    c = asyncio.create_task(device.send_command({"spHeat": 27.0}))
+    await settle()
+    c.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await c
+    assert coordinator._guards[LIVING].known["spHeat"] == 25.0
+    api.send_gate.set()
+    async with asyncio.timeout(5):
+        await asyncio.gather(a, b)

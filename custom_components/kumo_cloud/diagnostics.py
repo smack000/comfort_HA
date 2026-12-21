@@ -110,6 +110,12 @@ async def async_get_config_entry_diagnostics(
             "wireless_sensors": coordinator.wireless_sensors,
             "zone_notifications": coordinator.zone_notifications,
             "push": coordinator.push.diagnostics if coordinator.push else None,
+            "settle_checks": {
+                serial: check.describe() for serial, check in coordinator._checks.items()
+            },
+            "holds": {
+                serial: coordinator.describe_hold(serial) for serial in coordinator._holds
+            },
         },
         _identifiers(coordinator),
     )
@@ -144,6 +150,10 @@ async def async_get_device_diagnostics(
             "device_status": coordinator.device_statuses.get(serial, {}),
             "device_profile": coordinator.device_profiles.get(serial, []),
             "wireless_sensor": coordinator.wireless_sensors.get(serial, {}),
+            "settle_check": (
+                check.describe() if (check := coordinator._checks.get(serial)) else None
+            ),
+            "hold": coordinator.describe_hold(serial),
         },
         _identifiers(coordinator),
     )
