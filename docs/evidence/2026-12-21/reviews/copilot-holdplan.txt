@@ -1,0 +1,225 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ MD Read <run folder>\copilot-standing.md  18 lines read
+
+ MD Read <run folder>\hold-results-brief.md  93 lines read
+
+ MD Read CLAUDE.md 74 lines read
+
+ MD Read <run folder>\dev-CLAUDE.md  9 lines read
+
+ MD Read <run folder>\dropbox-CLAUDE.md  144 lines read
+
+ MD Read docs\cloud-behavior.md L1:260 (265 lines read)
+
+ PY Read tests\test_settle.py too large, not read
+
+ MD Read docs\cloud-behavior.md L261:end (226 lines read)
+
+ ● Read docs\evidence\2026-12-21\hold-analysis.txt L1:220 (170 lines read)
+
+ PY Read custom_components\kumo_cloud\settle.py 238 lines read
+
+ ● Read docs\evidence\2026-12-21\night2-analysis.txt L1:160 (109 lines read)
+
+ ● Read <run folder>\holdplan-wt.diff  L1:250 (255 lines read)
+
+ / Search ""kind": "trial_(start|end)"" (docs\evidence\2026-12-21\hold-20261221T14332… 4 lines found
+
+ ● Read <run folder>\copilot-smart-hold.txt  too large, not read
+
+ MD Read <run folder>\fable-smart-hold.md  142 lines read
+
+ / Search "ret60|ret300|h44 burst-replay rev|ctl20.*->|verdict" (docs\evidence\2026-… 60 lines found
+
+ / Search "def |settle" (custom_components\kumo_cloud\coordinator.py) 111 lines found
+
+ / Search "^async def test_|^def test_" (tests\test_settle.py, tests\test_send_queu… 141 lines found
+
+ / Search ""kind": "[^"]+".*(?:"arm": "hold-ctl20"|"trial": "h44 burst-replay rev")"… 11 lines found
+
+ / Search "cap110|cap120|same_stamp_change|def .*hold|def .*return|match_pending|off… 51 lines found
+
+ ● Read docs\evidence\2026-12-21\hold-analysis.txt L202:235 (39 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L267:631 (369 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L835:1205 (375 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1650:1854 (209 lines read)
+
+ $ Shell Inspect raw trial outcome field names 26 lines…
+   rg -n -o '"trial": "[^"]+", "arm": "(?:hold-(?:smart|ctl20|flat110|fixed160)|burst-(?:smart|replay|flat110|fixed160)|ret(?:60|300))"|"outcome": "[^"]+"|"end180": \{"state": "[^"]+"|"end200": \{"state": "[^"]+"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl --glob '*.jsonl' -m 18
+
+The pair and burst verdicts differ on speed, not observed losses. I’ll cross-check the raw outcomes and trace which values the integration would actually resend.
+
+ PY Read custom_components\kumo_cloud\api.py L220:315 (101 lines read)
+
+ PY Read tests\test_settle.py L205:275 (74 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L672:770 (104 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1206:1418 (217 lines read)
+
+ $ Shell Count smart pair successes in raw data 1 line…
+   rg --count-matches -o '"kind": "trial_end"[^
+   ]*?"arm": "hold-smart"[^
+   ]*?"outcome": "ok"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ $ Shell Count smart burst successes in raw data 1 line…
+   rg --count '"kind": "trial_end".*"arm": "burst-smart".*"outcome": "ok"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ ✗ Shell Verify raw control directions and mode-return losses Failed with exit code 2  rg: regex pa…
+   rg -n -o '"kind": "trial_end".*?"trial": "(?:h[0-9]+ (?:ctl20|burst-replay)|r[0-9]+ ret(?:60|300))[^" ]*(?: (?:fwd|rev))?", "arm": "(?:hold-ctl20|burst-replay|ret60|ret300)"(?=.*"outcome": "(?:loss|ok|unknown)")|"outcome": "(?:loss|unknown)"|"after": (?:180|200), "state": "(?:wrong|unknown)", "sp": \[[^]]+\], "mode": "[^"]+"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+   rg: regex parse error:
+       (?:"kind": "trial_end".*?"trial": "(?:h[0-9]+ (?:ctl20|burst-replay)|r[0-9]+ ret(?:60|300))[^" ]*(?: (?:fwd|rev))?", "arm": "(?:hold-ctl20|burst-replay|ret60|ret300)"(?=.*"outcome": "(?:loss|ok|unknown)")|"outcome": "(?:loss|unknown)"|"after": (?:180|200), "state": "(?:wrong|unknown)", "sp": \[[^]]+\], "mode": "[^"]+")
+                                                                                                                                                                             ^^^
+   error: look-around, including look-ahead and look-behind, is not supported
+   
+   Consider enabling PCRE2 with the --pcre2 flag, which can handle backreferences
+   and look-around.
+   Failed with exit code 2
+
+ $ Shell Count raw endpoints in the ten scored arms 1 line…
+   rg --count '"kind": "trial_end".*"arm": "(?:hold-smart|hold-ctl20|hold-fixed160|hold-flat110|burst-smart|burst-fixed160|burst-flat110|burst-replay|ret60|ret300)".*"outcome": "(?:loss|ok|unknown)"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ $ Shell Locate h44 seed, revert and scored endpoint records 20 lines…
+   rg -n -o '"kind": "(?:trial_start|hold_revert|foreign_write|send|trial_end)".*?"trial": "h44 burst-replay rev(?: seed)?"|"sps?": \[15\.5, 24\.5\], "back": null|"since": 3[4-7]\.[0-9], "upd": "[^"]+", "sp": \[15\.5, 24\.5\]|"after": (?:180|200), "state": "unknown", "sp": \[15\.5, 26\.5\], "mode": "[^"]+"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ MD Read <run folder>\proposal-smart-hold.md  L1:125 (52 lines read)
+
+ / Search "t4.*20|cool-return" (docs\evidence\2026-12-21\night2-analysis.txt) 12 lines found
+
+ ● Read docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl L22013:22019 (12 lines read)
+
+ ● Read docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl L22109:22122 (17 lines read)
+
+ / Search "def commanded_mode|def judge|def sent\(|def _add_stale|def payload|def _s… 50 lines found
+
+ $ Shell Cross-check raw directions, late setpoints and outcomes 98 lines…
+   rg -n -o -P '"trial": "(?:h\d+ ctl20 (?:fwd|rev)|r\d+ ret(?:60|300)|h44 burst-replay rev)", "arm": "[^"]+"(?=.*"outcome":)|"after": (?:180|200), "state": "(?:wrong|unknown)", "sp": \[[^]]+\], "mode": "[^"]+"|"outcome": "(?:loss|unknown)"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ PY Read custom_components\kumo_cloud\climate.py L507:596 (95 lines read)
+
+ PY Read custom_components\kumo_cloud\reconnect.py L45:145 (106 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L2055:2145 (96 lines read)
+
+ / Search "NO SWITCH|bursts|at least 10|canary" (<home>\AppData\Local\Temp\… 1 line found
+
+ / Search "^diff --git" (<home>\AppData\Local\Temp\copilot-runs\lost-comm… 12 lines found
+
+ $ Shell Verify raw fixed and flat pair denominators 20 lines…
+   rg -n -o -P '"trial": "h\d+ (?:flat110|fixed160) (?:fwd|rev)", "arm": "[^"]+"(?=.*"outcome":)' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ $ Shell Verify raw burst arm denominators 32 lines…
+   rg -n -o -P '"trial": "h\d+ burst-(?:smart|flat110|fixed160|replay) (?:fwd|rev)", "arm": "[^"]+"(?=.*"outcome":)' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ $ Shell Check raw control targets and starting stages 24 lines…
+   rg -n -o '"trial": "h(?:6|9|11|12|14|21|24|28|33|41|48) ctl20 (?:fwd|rev)", "arm": "hold-ctl20".*?"stage": "auto(?:Heat|Cool)"' --max-columns 800 docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ PY Read docs\evidence\2026-12-21\scripts\analyze.py L112:198 (92 lines read)
+
+ ● Read <run folder>\holdplan-wt.diff  L1236:1355 (125 lines read)
+
+ / Search "def .*skew|self\.skew|HOLD_PACE|HOLD_CAP|HOLD_N|BURST_N|POLL_ACTIVE" (doc… 25 lines found
+
+ / Search "def (send_command|get_device_details|refused|commanded)|OPERATION_MODE_OF… 28 lines found
+
+ $ Shell Spot-check raw release logging against summary 27 lines…
+   rg -n -o -P '"trial": "(?:h\d+ (?:burst-)?smart (?:fwd|rev))", "arm": "(?:hold|burst)-smart"(?=.*"outcome":)|"release": "(?:detector|cap110|cap120)"(?=.*"shadow")' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl --glob '*.jsonl' -m 18
+
+ PY Read custom_components\kumo_cloud\api.py L324:411 (65 lines read)
+
+ PY Read custom_components\kumo_cloud\reconnect.py L174:223 (55 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1614:1694 (85 lines read)
+
+ $ Shell Verify the 24 raw detector pair releases 1 line…
+   rg --count -P '"kind": "trial_end".*"arm": "hold-smart".*"outcome": "ok".*"release": "detector"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ $ Shell Verify the nine raw detector burst releases 1 line…
+   rg --count -P '"kind": "trial_end".*"arm": "burst-smart".*"outcome": "ok".*"release": "detector"' docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl
+
+ PY Read tests\test_settle.py L460:510 (56 lines read)
+
+ PY Read custom_components\kumo_cloud\settle.py L96:193 (102 lines read)
+
+ / Search ""kind": "end"" (docs\evidence\2026-12-21\hold-20261221T143322Z-run.jsonl) 1 line found
+
+**Verdict: proceed to implementation for a monitored rollout.** Use the smart hold after two-setpoint Auto commands, a flat 110 s hold after one-key Auto commands, and the 180 s GET-and-repair check after the final send. The current code **does catch the observed Primary Bedroom mode-return loss** when it has the pre-send cool record. Fix the queue, freshness, and repair races below before rollout. This was a read-only review; no files were changed and the passing suite was not rerun.
+
+### A. Data check
+
+I cross-checked `hold-analysis.txt` against the raw JSONL trial outcomes, release reasons, and late-read fields. “Lost” here means wrong on either valid endpoint, not independently proven to be wrong at the indoor unit.
+
+| Cohort | Verified result |
+|---|---|
+| Two-setpoint pairs | Smart **0 of 32** lost: 24 of 32 detector releases and 8 of 32 `cap110` releases. Fixed160 **0 of 12**; flat110 **0 of 8**. Smart saved a median 75.4 s versus fixed160 and a mean 32.7 s versus flat110. |
+| `ctl20` pairs | **3 of 12** lost: L&K 2 of 6, SF 1 of 6; forward **3 of 6**, reverse **0 of 6**. Raw lines 10844, 12387, and 17005 all show X = 17/25 at **both** endpoints. The first six by send time lost 0 of 6. |
+| One-key bursts | Smart **0 of 16**, fixed160 **0 of 8**, flat110 **0 of 4**, replay **0 of 3** scored, with 1 of 4 unknown. The held arms sent two POSTs per trial. Smart released before 110 s in **9 of 16**, not the required 10 of 16; the other speed thresholds passed, including a mean 31.6 s saved versus flat110. **NO SWITCH was a speed-gate failure, not a loss.** |
+| PB returns to Auto | After 60 s in cool: **6 of 19**, with 1 of 20 unknown (`r6`, raw line 3361). After 300 s: **4 of 20**. All ten scored losses were `autoCool` at 17/25 at **both** endpoints. Eight bounces are recorded for `r16` and `r19`, reaching +127.2 s and +138.1 s respectively (`hold-analysis.txt:292,301`). |
+
+**L&K h44 — data:** Raw lines 22013–22018 show the verified 15.5/24.5 seed and first tap; the four taps were 25, 25.5, 26, 26.5. About 35 s after the fourth tap, the GET showed 24.5 under the old stamp, then a push showed 24.5 with a new stamp and empty `realValues`. The next GET was back at 26.5, but the scorer still emitted `foreign_write` (22110–22116). Both endpoints had 15.5/26.5 but were marked unknown (22257).
+
+**Inference:** h44 looks like a self-correcting deep revert and a scorer false positive, not evidence of another writer. Keep the published denominator rather than silently making replay 0 of 4. One wording correction: the seed is the **fifth value counting the final target**, or **four commands back** under the scorer’s zero-based convention. The headline counts otherwise check out. Neither zero-loss arm proves safety: the one-sided 95% upper bounds are about 9% for pairs and 17% for bursts.
+
+### B. Integration plan
+
+- **Hold only competing Auto temperature intent on the same unit.** Let the first command go out normally. Once a user POST X is accepted, hold a different Y that sets Auto temperatures if X either wrote Auto setpoints or entered Auto. A bare entry to Auto counts as X because it can carry both setpoints; a combined Auto mode-and-setpoints call is one indivisible command. Cool/heat → Auto goes out without an extra hold when the prior command was non-Auto; the settle check covers the return itself. No Auto hold for cool/heat temperature changes or identical effective targets. Keep the existing transport serialization and minimum send gap.
+- **Smart release after a two-setpoint X or an Auto entry.** Freeze X’s expected pair when its actual payload is built: explicit keys plus the counterpart actually carried, or the trusted pre-send counterpart if it was omitted. A mode-only Auto entry uses the carried pair, not the pre-mode stage or a later UI value. `autoHeat` and `autoCool` both match Auto. If either expected value is unknown, take the cap path. Use the same comparison tolerance as pending commands. For a one-key X, the expected pair is likewise the written key plus the frozen counterpart, but **ship the flat +110 s hold for one-key X**, including tap bursts, with no detector polling. Classify by explicit keys, not by whether HA included a preserved key in the wire payload. This honors the predeclared burst verdict without retaining the slower +160 s control or sending every tap.
+- **The 15 s rule is report time, not GET arrival time.** On the smart path, release on a connected, powered-on Auto-stage GET with both values matching X, no conflicting `realValues`, and a stamp strictly newer than the pre-X baseline and the last detector stamp. It must be demonstrably at least 15 s after the successful X POST began, allowing for cloud-clock uncertainty; capture timing for the actual attempt, not queue entry or an earlier 401/429. Use fresh HTTP Date/RTT bounds, or disable early release when time or baseline is uncertain. An off-target **fresh** report after X clears any ready match and keeps the hold open. Only a later qualifying match clears it. A duplicate stamp, an early match, or a stale push does not. Release at X+110 s if there is no unresolved off-target report, or by X+120 s if there is one. Recheck immediately before the POST. The +120 s branch is a bounded fallback, not a live-proven arm.
+- **Maintain one replaceable held batch per unit.** Merge explicit keys newest-first by intent (latest value wins per key); preserve disjoint keys and resolve carry-forward fields from accepted state at send time. Don’t restart X’s timer on a tap, count merged-away values as sent, or let a canceled owner cancel a rider’s command. Show queued intent promptly, but report delivery only after the batch is accepted; explicitly report a command discarded by a newer incompatible mode as superseded. Power off or a change to cool/heat bypasses the hold, drops incompatible queued Auto intent, and goes next after any actual in-flight POST and the normal send gap. It must not carry the unsent Auto temperatures or leave a stale repair queued. A fan/vane-only call can go next in a separate POST without flushing, restarting, or becoming X for the Auto hold. An explicitly combined Auto temperature/fan call stays atomic.
+- **GET about every 5 s only while a smart hold has a waiting caller.** Start with a prompt read to catch an off-target report, reuse a qualifying regular GET, and allow one in-flight detector GET per unit. No polling for an isolated command or a flat hold. Worst case is about 22–24 extra GETs per smart hold, roughly 66–72 for three simultaneous holds before sharing. The lab logged **0 HTTP 429s in 20,462 GETs** (`hold-analysis.txt:11–13`); that does not establish a production quota. Stagger units, use short single-attempt reads, and stop extra reads account-wide on 429 for `Retry-After` or a bounded cooldown. Fall back to the existing cap. Neither a read nor its backoff may delay a cap release or an off request. Push may inform display; it cannot release the hold.
+
+### C. Settle check and PB trace
+
+**Keep the single decisive GET at +180 s after the final accepted send**, including after a repair. A held Y is not a send; defer judging X while newer temperature intent is queued, then start Y’s full window when it goes out. For PB, +180 caught all ten scored losses, and +200 added none. The bouncing through +138.1 s argues **against** an earlier resend. No routine second GET after a valid OK; retry failures, untrustworthy reads, or a check deferred by real contention.
+
+**Yes, 17/25 is already stale on the observed PB path.** `coordinator.py:980–981` snapshots the raw pre-POST record: cool 17/25. After acceptance, `_settle_sent` extracts the explicit 15.5/26.5 and sees accepted Auto (`:382–410`). It passes **both** the pre-send pair and, separately, `_last_auto` to `UnitCheck.sent`; `settle.py:105–122` records **17 for heat and 25 for cool** as stale on the first check. `_last_auto` is supplemental, not the source of 17/25. A newer `autoCool` GET at 17/25 normalizes to Auto (`reconnect.py:45–63`), and `settle.py:156–184` marks both keys LOST. `coordinator.py:565–587` queues **setpoints 15.5/26.5**, not a mode replay. `tests\test_settle.py:248–263` already exercises the analogous heat return. Add the exact cool-return regression and harden the pre-send snapshot for when raw state lags accepted mode. The observed loss does not require adding repair of mode itself.
+
+### D. Uncommitted-code findings
+
+Paths below are relative to `custom_components\kumo_cloud` unless noted.
+
+| Severity | Location | Defect and correction |
+|---|---|---|
+| High | `coordinator.py:912–919, 950–1023, 1114–1120`; `api.py:233–297` | The caller-owned send lock waits for `_deliver`, including its post-send refresh. A GET already in progress can block even Off through the normal read backoff. Adding a hold sleep there would also hide later priority requests. Separate POST completion from refresh, and let an interruptible per-unit dispatcher wait on queue changes and deadlines outside the POST lock. |
+| High | `coordinator.py:496–558, 575–587, 342–368`; `settle.py:156–170` | The settle verdict can accept a newer stamp with a command echo or pending `realValues`; it does not require a usable Auto-stage report. Also, a queued repair is checked against HA generation and reconnect state, **not** against a newer cloud observation before dispatch. Validate the raw GET’s stamp, mode, power, connectivity, and relevant pending keys. Bind repair to that observation as well as the intent generation; discard and rejudge if either changes before POST. |
+| High | `coordinator.py:575–578`; `settle.py:73–76`; `tests\test_settle.py:496–504` | The code says it leaves a foreign key alone but inserts that key’s GET value into a later POST. A Comfort-app edit between read and send can be rolled back. Omit foreign and unknown keys from repair; include still-owned matching keys if appropriate. Change the test to assert the foreign key is **absent**, not echoed. |
+| High | `coordinator.py:903–926, 996–1005, 1152–1172`; `reconnect.py:176–218` | The guard learns from queued calls. If B supersedes held A on a key and B is canceled, `_unlearn` subtracts A’s key because A is still queued but leaves **B’s** value in the guard. Move durable guard learning to accepted dispatch results, and represent any in-flight suppression separately. At minimum, recompute affected keys from the surviving intents in order; an unsent or superseded value must never become a reconnect restore. |
+| Medium | `coordinator.py:382–426, 682–686, 980–981`; `settle.py:105–122` | The PB snapshot works with a fresh cool GET, but raw `held_before` can lag an accepted cool POST, and `_last_auto` is updated from merged records rather than validated Auto reports. Capture accepted-before mode and prior transmitted setpoints separately from raw stamp/adapter values. Seed stale history with the previous accepted payload and valid last-Auto pair where applicable. A confirmed departure from Auto—including a `power: 0` form if accepted—must invalidate the check, not re-arm it. |
+| Medium | `coordinator.py:443–476, 519–533, 1196–1204`; `api.py:233–272` | A re-arm can replace the one tracked task while an older GET is still backing off; its result is ignored but its work survives. The watchdog is also scheduled for `DEADLINE + RETRY_DELAY`, not the stated deadline, and the timeout retry lacks the shutdown check used for 429. Use one tracked, bounded read per unit, cancel or retire it on invalidation, and prohibit retries after shutdown or the check deadline. |
+
+### E. Focused tests
+
+| Test | What it asserts |
+|---|---|
+| `test_smart_hold_requires_fresh_late_auto_pair` | Same-stamp and regressed records, an early match delivered late, nonempty relevant `realValues`, and untrusted clock do not release; a valid late Auto-stage pair does. |
+| `test_hold_off_target_withdraws_release_and_extends_cap` | A newer mismatch invalidates a ready match before dispatch; later good evidence releases; otherwise clean/uncertain cases cap at 110 s and unresolved mismatch at 120 s. |
+| `test_auto_hold_classifies_explicit_and_carried_keys` | A two-key X and bare/combined Auto entry use the frozen effective pair; one-key X uses flat110 even if HA carries the other side. First commands, non-Auto pairs, and duplicate targets do not incur the hold. |
+| `test_held_taps_coalesce_and_cancellation_recomputes_intent` | Four taps produce two POSTs; latest surviving values win per key, preserve fields cannot overwrite explicit values, and canceling a rider does not leak its value into the guard or drop surviving callers. |
+| `test_off_and_non_auto_bypass_hold_without_flushing_auto_intent` | Off and cool/heat send as soon as the transport allows, even with a stalled hold GET. Obsolete Auto values and repairs never follow; fan-only does not release or reset the hold; another unit is unaffected. |
+| `test_hold_get_budget_429_and_shutdown` | One bounded GET at a time, no GET loop for isolated/flat sends, shared 429 cooldown, no late reads or writes after unload/removal, and cap timing unaffected by a stalled request. |
+| `test_pb_cool_to_auto_repair_uses_pre_send_pair` | Cool 17/25 → Auto 15.5/26.5, including a lagging cached record and distinct old-Auto values; only at +180 does the valid 17/25 Auto-stage GET cause a setpoint-only resend. A self-corrected sequence does not. |
+| `test_settle_follows_final_post_and_revalidates_repair` | Queued intent is not a send; the accepted final POST gets a full 180 s; newer HA intent or cloud observation invalidates a waiting repair; foreign keys are never sent. |
+| `test_settle_recognizes_seed_after_four_real_taps` | The seed remains recognizable within `MAX_STALE`; unsent merged tap values never enter history; a seed bounce that recovers before +180 causes no repair. |
+
+### F. Interpretation
+
+**Direction and time are confounded.** The first six controls contained **five reverse and one forward**; the final six contained **one reverse and five forward**. In forward trials X loosens the range relative to the seed, then Y loosens it further; reverse trials do the opposite. The observed ending on X is consistent with X’s delayed application overtaking Y. The run cannot distinguish range direction from timing, adapter state, or chance, and the losses span both starting Auto stages. The overnight **5 of 12** at +20 s is further reason not to treat an early daytime **0 of 6** as a safe gap. No direction-, stage-, or time-of-day exception.
+
+**Keep `MAX_STALE = 6`.** h44 supports keeping the pre-burst seed and recent distinct *sent* values, not expanding the history. The seed can be recognized by the current bounded design when seeded correctly; a transient revert is not a reason to repair early. Fix the lab scorer to include the verified seed and reconcile delayed stamps, without relabeling historical unknowns as successes automatically.
+
+### G. Rollout gate
+
+**No more live test is needed before implementing.** Monitor release reason and latency, POSTs per burst, GET/429 volume, and +180 s verdicts and repair outcomes, with mode returns tagged separately. Smart one-key release, earlier repair, and any wider rollout can wait for those observations. Update `docs\cloud-behavior.md` with the measured scope, the burst verdict, and the h44 scoring caveat.
+
+**Confirmed:** the pair acceptance gates passed; bursts missed only the pre-cap speed gate; the PB late losses were in the current stale-value model; the raw run ended rc 0 with all three units restored. **Verdict: implement the revised plan for monitored rollout, not unrestricted release.**
+
+
+
+
+Changes    +0 -0
+AI Credits 51.19 (2m 49s)
+Tokens     ↑ 1.0m (894.0k cached, 130.8k written) • ↓ 9.5k (1.3k reasoning)
+Resume     copilot --resume=<session-id>

@@ -1,0 +1,723 @@
+13:54:06.505 [- -] login status=200 t0=0.223 t1=0.534
+13:54:06.506 [- -] login_ok exp_in=1199
+13:54:06.746 [- -] discover path=/sites/ status=200 t0=0.536 t1=0.615 body=[{'id': '<site-id>', 'name': '<redacted>', 'isActive': True, 'createdAt': '2025-05-12T22:08:21.525Z', 'updatedAt': '2025-05-12T22:08:21.846Z', 'schedulesEnabled': True, 'notificationsEnabled': True, 'favorite': False, 'mak': '<redacted>', 'baseMAK': None, 'isDemo': False, 'demoEndsAt': None, 'timeZone': None, 'role': 'owner', 'areAllUnitsDisconnected': False}, {'id': '<site-id>', 'name': '<redacted>', 'isActive': True, 'createdAt': '2025-05-12T20:02:56.437Z', 'updatedAt': '2025-12-07T14:18:54.109Z', 'schedulesEnabled': True, 'notificationsEnabled': True, 'favorite': False, 'mak': '<redacted>', 'baseMAK': None, 'isDemo': False, 'demoEndsAt': None, 'timeZone': None, 'role': 'owner', 'areAllUnitsDisconnected': False}]
+13:54:06.747 [- -] discover path=/sites/<site-id>/zones status=200 t0=0.615 t1=0.691 body=[]
+13:54:06.748 [- -] discover path=/sites/<site-id>/zones status=200 t0=0.691 t1=0.775 body=[{'id': '<redacted>', 'name': '<redacted>', 'isActive': True, 'adapter': {'id': '<redacted>', 'deviceSerial': 'LIVING_KITCHEN', 'isSimulator': False, 'roomTemp': 20, 'spCool': 26.5, 'spHeat': 15.5, 'spAuto': None, 'humidity': 47, 'scheduleOwner': 'adapter', 'scheduleHoldEndTime': 0, 'power': 1, 'operationMode': 'autoHeat', 'previousOperationMode': 'autoHeat', 'connected': True, 'hasSensor': False, 'hasMhk2': True, 'mhk2DisconnectedAt': None, 'timeZone': 'America/Chicago', 'isHeadless': False, 'lastStatusChangeAt': '2026-12-20T05:06:37.496Z', 'isIoT': True, 'isRvz1': False, 'supportsPowerConsumption': False, 'createdAt': '2025-05-12T20:05:37.482Z', 'updatedAt': '2026-12-21T13:53:13.295Z'}, 'createdAt': '2025-05-12T20:05:37.490Z', 'updatedAt': '2025-05-12T20:06:05.322Z', 'holdMode': {'id': '<redacted>
+13:54:06.753 [- -] start mode=app units=['second_floor'] optional=[] seed=20261221 minutes=540 apply=True phases=['ab', 't4', 'modes']
+13:54:06.895 [- -] baseline what=ha_state entity=input_boolean.thermostat_vacation_active status=200 t0=0.791 t1=0.924 body={'entity_id': '<redacted>', 'state': 'on', 'attributes': {'editable': True, 'icon': 'mdi:shield-airplane', 'friendly_name': '<redacted>'}, 'last_changed': '2026-12-19T18:05:24.382619+00:00', 'last_reported': '2026-12-19T18:05:24.382619+00:00', 'last_updated': '2026-12-19T18:05:24.382619+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': None}}
+13:54:06.945 [- -] baseline what=ha_state entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect status=200 t0=0.925 t1=0.974 body={'entity_id': '<redacted>', 'state': 'on', 'attributes': {'id': '<redacted>', 'last_triggered': '2026-12-20T05:06:37.939663+00:00', 'mode': 'queued', 'current': 0, 'max': 10, 'friendly_name': '<redacted>'}, 'last_changed': '2026-12-21T12:34:52.810085+00:00', 'last_reported': '2026-12-21T12:34:52.810085+00:00', 'last_updated': '2026-12-21T12:34:52.810085+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': '<redacted>'}}
+13:54:06.994 [- -] baseline what=ha_state entity=automation.thermostat_vacation_setpoints_wrong_for_1h status=200 t0=0.975 t1=1.023 body={'entity_id': '<redacted>', 'state': 'on', 'attributes': {'id': '<redacted>', 'last_triggered': '2026-12-21T13:00:00.250574+00:00', 'mode': 'queued', 'current': 0, 'max': 10, 'friendly_name': '<redacted>'}, 'last_changed': '2026-12-21T12:34:53.910941+00:00', 'last_reported': '2026-12-21T13:00:00.253010+00:00', 'last_updated': '2026-12-21T13:00:00.253010+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': None}}
+13:54:07.088 [second_floor baseline] get why=baseline status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=13:53:13.332 date=
+13:54:07.179 [second_floor baseline] baseline what=status status=200 t0=1.118 t1=1.208 body={'firmwareVersion': '02.08.30', 'roomTempDisplayOffset': 0, 'routerSsid': '<redacted>', 'routerRssi': -42, 'minSetPoint': 19, 'maxSetPoint': 28, 'lastUpdated': '2026-12-18T17:49:40.825Z', 'mac': '<redacted>'}
+13:54:07.254 [second_floor baseline] baseline what=profile status=200 t0=1.209 t1=1.282 body=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': 3, 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': 30, 'heat': 28, 'auto': 28}, 'minimumSetPoints': {'cool': 19, 'heat': 10, 'auto': 19}}]
+13:54:07.300 [second_floor baseline] baseline what=ha_state status=200 t0=1.284 t1=1.329 body={'entity_id': '<redacted>', 'state': 'heat_cool', 'attributes': {'hvac_modes': ['off', 'heat', 'cool', 'dry', 'fan_only', 'heat_cool'], 'temperature_unit': '°F', 'min_temp': 50, 'max_temp': 86, 'target_temp_step': 1.0, 'fan_modes': ['auto', 'quiet', 'low', 'medium', 'high', 'powerful'], 'current_temperature': 69, 'temperature': None, 'target_temp_high': 80, 'target_temp_low': 60, 'current_humidity': 47, 'fan_mode': 'auto', 'hvac_action': 'idle', 'friendly_name': '<redacted>', 'supported_features': 395}, 'last_changed': '2026-12-21T12:26:28.420446+00:00', 'last_reported': '2026-12-21T12:34:13.894174+00:00', 'last_updated': '2026-12-21T12:26:28.420446+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': None}}
+13:54:07.424 [second_floor baseline] baseline what=ha_diagnostics status=200 t0=1.412 t1=1.453 body={'device_info': {'name': '<redacted>', 'model': 'MULTI-POSITION AIR HANDLER', 'sw_version': 'ZEA', 'manufacturer': 'Mitsubishi Electric'}, 'device_data': {'id': '<redacted>', 'deviceSerial': '<redacted>', 'rssi': -40, 'power': 1, 'operationMode': 'autoCool', 'humidity': 47, 'scheduleOwner': 'adapter', 'scheduleHoldEndTime': 0, 'fanSpeed': 'auto', 'airDirection': 'vertical', 'roomTemp': 21, 'unusualFigures': 32768, 'twoFiguresCode': 'A0', 'statusDisplay': 1, 'spCool': 26.5, 'spHeat': 15.5, 'spAuto': None, 'runTest': 0, 'activeThermistor': 'unset', 'tempSource': None, 'isSimulator': False, 'serialNumber': '<redacted>', 'modelNumber': 'PVA-A18AA7', 'ledDisabled': False, 'connected': True, 'mhk2DisconnectedAt': None, 'isHeadless': False, 'previousOperationMode': 'autoCool', 'lastStatusChangeAt
+13:54:07.425 [second_floor baseline] eligible ok=True optional=False room=21
+13:54:07.525 [second_floor listen] get why=listen start status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=13:53:13.332 date=
+13:54:08.001 [- -] socket_connected why=listener gen=1 t0=1.555 t1=2.03
+13:54:08.003 [second_floor listen] socket_subscribe why=listener gen=1
+13:54:08.067 [- -] event why=listener gen=1 event=subscribed n_args=1 args=['<str 44>']
+13:54:08.100 [second_floor listen] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=13:53:13.332 date=13:54:08.101
+13:54:08.144 [second_floor listen] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=13:53:13.332 date=13:54:08.144
+13:54:08.147 [second_floor -] event why=listener gen=1 event=profile_update n_args=1 args=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': '<int 1>', 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'minimumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'deviceSerial': '<redacted>', 'date': '2026-12-21T13:54:08.149Z'}]
+13:54:08.694 [second_floor listen] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=13:54:08.695
+14:04:08.313 [- -] login status=200 t0=602.034 t1=602.342
+14:04:08.315 [- -] login_ok exp_in=1200
+14:04:08.427 [second_floor listen] get why=listen end status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=
+14:04:08.429 [second_floor listen] listen_summary minutes=10 pushes=3 stamps=['2026-12-21T13:53:13.332Z', '2026-12-21T13:54:08.665Z'] intervals=[55.3] tick={'ok': False, 'stamps': [], 'why': 'fewer than three idle reports'} changed={}
+14:04:08.567 [- -] baseline what=ha_state entity=input_boolean.thermostat_vacation_active status=200 t0=602.466 t1=602.596 body={'entity_id': '<redacted>', 'state': 'on', 'attributes': {'editable': True, 'icon': 'mdi:shield-airplane', 'friendly_name': '<redacted>'}, 'last_changed': '2026-12-19T18:05:24.382619+00:00', 'last_reported': '2026-12-19T18:05:24.382619+00:00', 'last_updated': '2026-12-19T18:05:24.382619+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': None}}
+14:04:08.615 [- -] baseline what=ha_state entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect status=200 t0=602.597 t1=602.644 body={'entity_id': '<redacted>', 'state': 'on', 'attributes': {'id': '<redacted>', 'last_triggered': '2026-12-20T05:06:37.939663+00:00', 'mode': 'queued', 'current': 0, 'max': 10, 'friendly_name': '<redacted>'}, 'last_changed': '2026-12-21T12:34:52.810085+00:00', 'last_reported': '2026-12-21T12:34:52.810085+00:00', 'last_updated': '2026-12-21T12:34:52.810085+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': '<redacted>'}}
+14:04:08.662 [- -] baseline what=ha_state entity=automation.thermostat_vacation_setpoints_wrong_for_1h status=200 t0=602.645 t1=602.691 body={'entity_id': '<redacted>', 'state': 'on', 'attributes': {'id': '<redacted>', 'last_triggered': '2026-12-21T14:00:00.250937+00:00', 'mode': 'queued', 'current': 0, 'max': 10, 'friendly_name': '<redacted>'}, 'last_changed': '2026-12-21T12:34:53.910941+00:00', 'last_reported': '2026-12-21T14:00:00.253864+00:00', 'last_updated': '2026-12-21T14:00:00.253864+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': None}}
+14:04:08.744 [second_floor baseline] get why=baseline status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=
+14:04:08.824 [second_floor baseline] baseline what=status status=200 t0=602.775 t1=602.853 body={'firmwareVersion': '02.08.30', 'roomTempDisplayOffset': 0, 'routerSsid': '<redacted>', 'routerRssi': -42, 'minSetPoint': 19, 'maxSetPoint': 28, 'lastUpdated': '2026-12-18T17:49:40.825Z', 'mac': '<redacted>'}
+14:04:08.927 [second_floor baseline] baseline what=profile status=200 t0=602.854 t1=602.956 body=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': 3, 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': 30, 'heat': 28, 'auto': 28}, 'minimumSetPoints': {'cool': 19, 'heat': 10, 'auto': 19}}]
+14:04:08.987 [second_floor baseline] baseline what=ha_state status=200 t0=602.957 t1=603.016 body={'entity_id': '<redacted>', 'state': 'heat_cool', 'attributes': {'hvac_modes': ['off', 'heat', 'cool', 'dry', 'fan_only', 'heat_cool'], 'temperature_unit': '°F', 'min_temp': 50, 'max_temp': 86, 'target_temp_step': 1.0, 'fan_modes': ['auto', 'quiet', 'low', 'medium', 'high', 'powerful'], 'current_temperature': 69, 'temperature': None, 'target_temp_high': 80, 'target_temp_low': 60, 'current_humidity': 47, 'fan_mode': 'auto', 'hvac_action': 'idle', 'friendly_name': '<redacted>', 'supported_features': 395}, 'last_changed': '2026-12-21T12:26:28.420446+00:00', 'last_reported': '2026-12-21T12:34:13.894174+00:00', 'last_updated': '2026-12-21T12:26:28.420446+00:00', 'context': {'id': '<redacted>', 'parent_id': None, 'user_id': None}}
+14:04:09.034 [second_floor baseline] baseline what=ha_diagnostics status=200 t0=603.017 t1=603.063 body={'device_info': {'name': '<redacted>', 'model': 'MULTI-POSITION AIR HANDLER', 'sw_version': 'ZEA', 'manufacturer': 'Mitsubishi Electric'}, 'device_data': {'id': '<redacted>', 'deviceSerial': '<redacted>', 'rssi': -40, 'power': 1, 'operationMode': 'autoCool', 'humidity': 47, 'scheduleOwner': 'adapter', 'scheduleHoldEndTime': 0, 'fanSpeed': 'auto', 'airDirection': 'vertical', 'roomTemp': 21, 'unusualFigures': 32768, 'twoFiguresCode': 'A0', 'statusDisplay': 1, 'spCool': 26.5, 'spHeat': 15.5, 'spAuto': None, 'runTest': 0, 'activeThermistor': 'unset', 'tempSource': None, 'isSimulator': False, 'serialNumber': '<redacted>', 'modelNumber': 'PVA-A18AA7', 'ledDisabled': False, 'connected': True, 'mhk2DisconnectedAt': None, 'isHeadless': False, 'previousOperationMode': 'autoCool', 'lastStatusChan
+14:04:09.036 [second_floor baseline] eligible ok=True optional=False room=21
+14:04:10.132 [- -] ha_write entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect service=automation.turn_off status=200 read_back=off ok=True attempt=1
+14:04:11.221 [- -] ha_write entity=automation.thermostat_vacation_setpoints_wrong_for_1h service=automation.turn_off status=200 read_back=off ok=True attempt=1
+14:04:11.278 [- -] failsafe_plan id=<redacted> fires=2026-12-21T18:04:11-06:00 config={'id': '<redacted>', 'alias': 'Kumo lab failsafe (temporary)', 'mode': 'single', 'description': 'Created by kumo_lab.py; it deletes this at the end of its run. Fires once, at 2026-12-21T18:04:11-06:00: guards on, thermostats to heat_cool 60/80.', 'triggers': [{'trigger': 'time', 'at': '18:04:11'}], 'conditions': [{'condition': 'template', 'value_template': "{{ now().strftime('%Y-%m-%d') == '2026-12-21' }}"}], 'actions': [{'action': 'automation.turn_on', 'target': {'entity_id': ['<redacted>', '<redacted>']}}, {'action': 'climate.set_hvac_mode', 'target': {'entity_id': ['<redacted>', '<redacted>', '<redacted>']}, 'data': {'hvac_mode': 'heat_cool'}, 'continue_on_error': True}, {'delay': {'seconds': 30}}, {'action': 'climate.set_temperature', 'target': {'entity_id': ['<redacted>', '<redacted>', '<redacted>'
+14:04:12.458 [- -] ha_write service=config.automation.create entity=kumo_lab_failsafe_20261221180411 status=200 read_back=[200, True, 'automation.kumo_lab_failsafe_temporary on'] ok=True fires=2026-12-21T18:04:11-06:00
+14:04:12.551 [second_floor app baseline] get why=pre-force status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=
+14:04:12.758 [second_floor app baseline] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=
+14:04:12.910 [- -] socket_connected why=force gen=1 t0=606.582 t1=606.939
+14:04:12.911 [second_floor app baseline] socket_subscribe why=force gen=1
+14:04:12.912 [second_floor app baseline] socket_force why=force gen=1
+14:04:12.981 [second_floor app baseline] event why=force gen=1 event=subscribed n_args=1 args=['<str 44>']
+14:04:12.983 [second_floor app baseline] event why=force gen=1 event=device_status n_args=1 args=[{'deviceSerial': '<redacted>', 'connected': True, 'date': '2026-12-21T14:04:12.979Z'}]
+14:04:12.986 [second_floor app baseline] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=14:04:12.985
+14:04:12.987 [second_floor app baseline] push why=force:snapshot mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=14:04:12.985
+14:04:12.993 [second_floor app baseline] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=14:04:12.993
+14:04:12.995 [second_floor -] event why=listener gen=1 event=profile_update n_args=1 args=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': '<int 1>', 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'minimumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'deviceSerial': '<redacted>', 'date': '2026-12-21T14:04:12.994Z'}]
+14:04:12.996 [second_floor app baseline] push why=force:snapshot mode=autoCool sp=[15.5, 26.5] real={} upd=13:54:08.665 date=14:04:12.993
+14:04:12.997 [second_floor app baseline] event why=force gen=1 event=profile_update n_args=1 args=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': '<int 1>', 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'minimumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'deviceSerial': '<redacted>', 'date': '2026-12-21T14:04:12.994Z'}]
+14:04:13.514 [second_floor app baseline] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=14:04:13.513
+14:04:13.516 [second_floor app baseline] push why=force:forced mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=14:04:13.513
+14:04:17.852 [second_floor app baseline] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:18.668 [second_floor app baseline] get why=post-force status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:18.670 [second_floor app baseline] fresh why=baseline how=forced sp=[15.5, 26.5] mode=autoCool real={} candidates=[{'how': 'snapshot', 'upd': '2026-12-21T13:54:08.665Z', 'sp': [15.5, 26.5], 'mode': 'autoCool', 'real': {}, 'recv': 0.43}, {'how': 'snapshot', 'upd': '2026-12-21T13:54:08.665Z', 'sp': [15.5, 26.5], 'mode': 'autoCool', 'real': {}, 'recv': 0.44}, {'how': 'forced', 'upd': '2026-12-21T14:04:13.506Z', 'sp': [15.5, 26.5], 'mode': 'autoCool', 'real': {}, 'recv': 0.96}] secs=6.1
+14:04:18.671 [second_floor app baseline] app_baseline ok=True how=forced sp=[15.5, 26.5]
+14:04:18.773 [second_floor app wait] get why=ready status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:18.775 [second_floor app wait] trial_start arm=app target={'spCool': 25.5} expect={'operationMode': 'auto', 'spCool': 25.5} base=1797861853.506 held={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1} record={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1} prev={'spCool': 26.5} age=613 ha=False auth_age=10 socket_gen=1 socket_age=611 room=21
+14:04:18.783 [second_floor app wait] app_ready file=app_go baseline={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1}
+14:04:22.940 [second_floor app wait] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:28.028 [second_floor app wait] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:33.121 [second_floor app wait] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:33.820 [second_floor app] app_go file_time=2026-12-21T14:04:33.497Z
+14:04:38.209 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:39.295 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:40.391 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:41.475 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:42.560 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:43.653 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:44.760 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:45.847 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:47.571 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:48.648 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:49.736 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:50.812 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:51.909 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:53.004 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:54.082 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:55.167 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:56.245 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:57.330 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:58.416 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:04:59.531 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:00.685 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:01.776 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:02.885 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:03.979 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:05.062 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:06.141 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:07.221 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:08.313 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:09.408 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:10.490 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:11.578 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:12.667 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:13.753 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:14.845 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:15.930 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:17.018 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:18.097 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:19.196 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:20.227 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=14:05:20.225
+14:05:20.237 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=14:05:20.236
+14:05:20.239 [second_floor -] event why=listener gen=1 event=profile_update n_args=1 args=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': '<int 1>', 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'minimumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'deviceSerial': '<redacted>', 'date': '2026-12-21T14:05:20.236Z'}]
+14:05:20.279 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:04:13.506 date=
+14:05:20.759 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:20.749 date=14:05:20.757
+14:05:20.955 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:20.749 date=14:05:20.953
+14:05:20.963 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:20.749 date=14:05:20.962
+14:05:20.965 [second_floor -] event why=listener gen=1 event=profile_update n_args=1 args=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': '<int 1>', 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'minimumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'deviceSerial': '<redacted>', 'date': '2026-12-21T14:05:20.962Z'}]
+14:05:21.358 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:20.749 date=
+14:05:21.486 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:21.475 date=14:05:21.485
+14:05:22.446 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:21.475 date=
+14:05:23.529 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:21.475 date=
+14:05:24.618 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:05:21.475 date=
+14:05:25.697 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={'spCool': 26.5} upd=14:05:21.475 date=
+14:05:25.698 [second_floor app] unstamped_change was={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 26, 'operationMode': 'autoCool', 'power': 1}
+14:05:26.421 [second_floor app] app_change_seen now={'spHeat': 15.5, 'spCool': 26, 'operationMode': 'autoCool', 'power': 1} was={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1} before_go=False source=unknown (no write-side evidence)
+14:05:26.801 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={'spCool': 26.5} upd=14:05:21.475 date=
+14:05:27.919 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={'spCool': 26.5} upd=14:05:21.475 date=
+14:05:28.537 [second_floor app] push why=listener mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=14:05:28.536
+14:05:28.744 [second_floor app] push why=listener mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=14:05:28.743
+14:05:28.746 [second_floor app] push why=listener mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=14:05:28.745
+14:05:29.003 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=
+14:05:29.005 [second_floor app] foreign_write was={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 26, 'operationMode': 'autoCool', 'power': 1} expected=True
+14:05:30.082 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=
+14:05:31.171 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=
+14:05:32.256 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=
+14:05:33.355 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={'spCool': 26} upd=14:05:28.527 date=
+14:05:33.571 [second_floor app] push why=listener mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=14:05:33.569
+14:05:33.749 [second_floor app] push why=listener mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=14:05:33.747
+14:05:33.751 [second_floor app] push why=listener mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=14:05:33.751
+14:05:34.503 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:35.608 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:36.694 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:37.776 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:38.875 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:39.957 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:41.038 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:42.124 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:43.205 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25.5] real={} upd=14:05:33.560 date=
+14:05:43.534 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26] real={} upd=14:05:43.526 date=14:05:43.532
+14:05:43.739 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26] real={} upd=14:05:43.526 date=14:05:43.737
+14:05:43.742 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26] real={} upd=14:05:43.526 date=14:05:43.741
+14:05:44.285 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:05:43.526 date=
+14:05:45.374 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:05:43.526 date=
+14:05:46.473 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:05:43.526 date=
+14:05:47.553 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:05:43.526 date=
+14:05:48.568 [second_floor app] push why=listener mode=autoCool sp=[15.5, 25] real={'spCool': 26} upd=14:05:48.554 date=14:05:48.567
+14:05:48.646 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 25] real={'spCool': 26} upd=14:05:48.554 date=
+14:05:49.738 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={'spCool': 26} upd=14:05:48.554 date=
+14:05:49.740 [second_floor app] unstamped_change was={'spHeat': 15.5, 'spCool': 25, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 24.5, 'operationMode': 'autoCool', 'power': 1}
+14:05:50.822 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={'spCool': 26} upd=14:05:48.554 date=
+14:05:51.912 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={'spCool': 26} upd=14:05:48.554 date=
+14:05:53.007 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={'spCool': 26} upd=14:05:48.554 date=
+14:05:53.008 [second_floor app] foreign_write was={'spHeat': 15.5, 'spCool': 25, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 24.5, 'operationMode': 'autoCool', 'power': 1} expected=True
+14:05:53.677 [second_floor app] push why=listener mode=autoCool sp=[15.5, 24.5] real={'spCool': 26} upd=14:05:48.554 date=14:05:53.676
+14:05:53.682 [second_floor app] push why=listener mode=autoCool sp=[15.5, 24.5] real={'spCool': 26} upd=14:05:48.554 date=14:05:53.681
+14:05:53.693 [second_floor app] push why=listener mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=14:05:53.692
+14:05:54.097 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:05:55.178 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:05:56.275 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:05:57.358 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:05:58.444 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:05:59.536 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:00.627 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:01.720 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:02.814 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:03.893 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:04.972 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:06.066 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:07.157 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:08.243 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:09.337 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:10.431 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:11.535 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:12.630 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:13.761 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:14.856 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:15.945 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:17.041 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:18.129 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:19.216 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:20.302 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:21.387 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:22.476 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:23.646 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:24.727 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:25.814 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:26.896 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:27.995 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:29.076 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:30.190 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:31.291 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:32.376 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:33.450 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:34.542 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:35.637 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:36.726 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:37.814 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:38.912 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:40.008 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:41.118 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:42.208 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:43.306 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:44.479 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:45.569 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:46.659 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:47.758 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:48.861 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:49.946 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:51.025 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:52.141 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:53.220 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:54.308 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:55.390 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:56.468 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:57.551 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:05:53.676 date=
+14:06:58.639 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:05:53.676 date=
+14:06:58.641 [second_floor app] unstamped_change was={'spHeat': 15.5, 'spCool': 24.5, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 26, 'operationMode': 'autoCool', 'power': 1}
+14:06:58.759 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26] real={} upd=14:06:58.631 date=14:06:58.757
+14:06:59.728 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:06:58.631 date=
+14:06:59.730 [second_floor app] half_written was={'spHeat': 15.5, 'spCool': 24.5, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 26, 'operationMode': 'autoCool', 'power': 1} stamp=2026-12-21T14:06:58.631Z after_s=1.09
+14:07:00.817 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:06:58.631 date=
+14:07:01.895 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:06:58.631 date=
+14:07:02.981 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 26] real={} upd=14:06:58.631 date=
+14:07:03.730 [second_floor app] push why=listener mode=autoCool sp=[15.5, 26] real={} upd=14:06:58.631 date=14:07:03.728
+14:07:04.073 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:06:58.631 date=
+14:07:04.075 [second_floor app] unstamped_change was={'spHeat': 15.5, 'spCool': 26, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 24.5, 'operationMode': 'autoCool', 'power': 1}
+14:07:05.162 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:05.164 [second_floor app] half_written was={'spHeat': 15.5, 'spCool': 26, 'operationMode': 'autoCool', 'power': 1} now={'spHeat': 15.5, 'spCool': 24.5, 'operationMode': 'autoCool', 'power': 1} stamp=2026-12-21T14:07:04.065Z after_s=1.093
+14:07:06.249 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:07.340 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:08.421 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:09.536 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:10.627 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:11.767 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:12.860 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:13.946 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:15.032 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:16.122 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:17.207 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:18.318 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:19.434 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:20.519 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:21.630 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:22.719 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:23.800 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:24.881 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:25.970 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:27.060 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:28.176 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:29.268 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:30.364 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:31.464 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:32.564 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:33.664 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:34.756 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:35.852 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:36.935 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:38.032 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:39.119 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:40.207 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:41.337 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:42.422 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:43.506 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:44.590 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:45.668 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:46.763 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:47.855 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:48.941 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:50.019 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:51.112 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:52.250 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:53.331 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:54.418 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:55.501 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:56.584 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:57.672 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:58.772 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:07:59.850 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:00.934 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:02.036 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:03.130 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:04.220 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:05.304 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:06.389 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:07.482 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:08.576 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:09.658 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:10.743 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:11.865 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:12.949 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:14.030 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:15.125 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:16.220 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:17.317 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:18.410 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:19.497 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:20.611 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:21.710 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:22.875 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:23.964 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:25.053 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:26.179 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:27.275 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:28.363 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:29.449 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:30.541 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:31.631 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:32.717 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:33.804 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:34.891 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:35.982 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:37.085 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:38.185 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:39.273 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:40.353 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:41.461 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:42.550 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:43.633 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:44.730 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:46.383 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:47.470 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:48.581 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:49.682 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:50.767 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:51.867 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:52.952 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:54.046 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:55.129 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:56.212 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:57.318 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:58.427 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:08:59.517 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:00.600 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:01.695 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:02.782 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:03.866 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:04.958 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:06.067 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:07.165 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:08.409 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:09.487 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:10.583 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:11.680 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:12.778 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:13.870 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:14.962 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:16.050 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:17.144 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:18.228 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:19.329 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:20.434 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:21.568 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:22.661 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:23.753 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:24.888 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:25.994 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:27.093 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:28.187 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:29.267 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:30.349 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:31.439 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:32.522 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:33.599 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:34.687 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:35.772 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:36.856 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:37.945 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:39.022 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:40.126 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:41.235 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:42.387 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:43.511 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:44.607 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:45.703 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:46.791 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:47.933 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:49.013 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:50.123 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:51.597 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:52.682 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:53.777 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:54.875 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:55.969 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:57.052 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:58.160 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:09:59.247 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:00.377 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:01.469 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:02.553 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:03.641 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:04.740 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:05.820 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:06.915 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:08.057 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:09.148 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:10.237 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:11.326 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:12.479 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:13.579 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:14.681 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:16.347 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:17.498 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:18.581 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:19.674 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:20.779 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:21.863 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:23.007 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:24.180 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:25.256 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:26.342 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:27.436 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:28.525 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:29.614 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:30.699 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:31.777 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:32.983 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:34.071 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:35.155 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:36.236 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:37.320 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:38.412 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:39.493 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:40.582 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:41.681 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:42.762 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:43.841 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:44.930 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:46.022 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:47.109 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:48.639 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:49.718 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:50.807 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:51.886 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:52.968 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:54.055 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:55.151 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:56.249 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:57.343 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:58.422 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:10:59.527 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:00.620 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:01.716 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:02.809 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:03.896 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:04.978 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:06.073 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:07.181 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:08.327 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:09.419 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:10.519 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:11.616 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:12.717 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:13.931 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:15.022 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:16.116 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:17.204 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:18.290 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:19.383 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:20.476 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:21.577 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:22.671 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:23.764 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:24.856 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:25.945 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:27.041 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:28.137 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:29.234 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:30.323 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:31.417 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:32.511 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:33.592 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:34.693 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:35.776 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:36.861 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:37.956 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:39.049 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:40.183 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:41.281 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:42.420 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:43.556 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:44.659 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:45.757 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:46.839 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:47.938 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:49.042 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:50.129 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:51.229 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:52.323 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:53.482 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:54.602 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:55.837 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:57.543 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:58.639 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:11:59.730 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:00.830 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:01.972 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:03.068 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:04.159 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:05.248 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:06.343 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:07.451 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:08.547 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:09.699 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:10.787 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:11.895 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:12.995 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:14.089 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:15.193 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:16.296 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:17.423 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:18.508 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:19.591 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:20.686 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:21.781 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:22.863 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:23.959 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:25.067 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:26.151 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:27.237 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:28.322 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:29.410 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:30.535 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:31.621 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:32.725 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:33.815 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:34.902 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:36.007 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:37.087 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:38.179 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:39.260 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:40.344 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:41.430 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:42.518 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:43.610 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:44.700 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:45.780 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:46.871 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:47.953 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:49.040 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:50.448 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:51.604 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:52.777 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:53.935 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:55.087 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:56.221 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:57.375 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:58.531 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:12:59.688 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:00.838 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:02.045 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:03.209 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:04.375 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:05.510 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:06.621 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:07.703 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:08.799 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:09.883 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:10.985 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:12.064 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:13.153 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:14.236 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:15.324 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:16.407 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:17.491 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:18.586 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:19.668 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:20.756 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:21.839 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:22.945 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:24.036 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:25.121 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:26.208 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:27.300 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:28.385 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:29.476 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:30.585 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:31.680 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:32.767 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:33.860 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:34.939 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:36.032 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:37.449 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:38.528 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:39.617 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:40.710 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:42.074 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:43.158 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:44.242 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:45.329 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:46.424 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:47.517 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:48.622 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:49.706 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:50.785 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:51.877 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:52.962 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:54.042 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:55.129 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:56.210 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:57.290 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:58.378 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:13:59.494 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:00.581 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:01.690 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:02.782 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:03.861 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:04.947 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:06.032 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:07.123 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:08.214 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:09.311 [- -] login status=200 t0=1203.246 t1=1203.34
+14:14:09.312 [- -] login_ok exp_in=1200
+14:14:09.397 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:10.482 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:11.578 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:12.662 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:13.746 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:14.824 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:15.905 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:16.992 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:18.087 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:19.171 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:20.270 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:21.349 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:22.433 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:23.532 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:24.618 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:25.702 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:26.794 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:27.879 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:28.981 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:30.096 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:31.190 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:32.277 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:33.365 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:34.458 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:35.555 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:36.651 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:37.760 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:38.849 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:39.946 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:41.031 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:42.128 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:43.213 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:44.325 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:45.411 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:46.498 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:47.623 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:48.707 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:49.814 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:50.917 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:52.005 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:53.163 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:54.281 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:55.370 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:56.462 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:57.568 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:58.667 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:14:59.773 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:00.872 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:02.075 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:03.170 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:04.289 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:05.383 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:06.473 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:07.577 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:08.675 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:09.767 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:10.867 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:11.958 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:13.062 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:14.143 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:15.232 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:16.333 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:17.413 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:18.514 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:19.597 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:20.681 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:21.777 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:22.878 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:23.967 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:25.066 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:26.016 [second_floor app] get why=end of watch status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:26.103 [second_floor app] get why=pre-force status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:26.158 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=
+14:15:26.493 [- -] socket_connected why=force gen=1 t0=1280.134 t1=1280.522
+14:15:26.494 [second_floor app] socket_subscribe why=force gen=1
+14:15:26.495 [second_floor app] socket_force why=force gen=1
+14:15:26.559 [second_floor app] event why=force gen=1 event=subscribed n_args=1 args=['<str 44>']
+14:15:26.561 [second_floor app] event why=force gen=1 event=device_status n_args=1 args=[{'deviceSerial': '<redacted>', 'connected': True, 'date': '2026-12-21T14:15:26.555Z'}]
+14:15:26.567 [second_floor app] push why=force:snapshot mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=14:15:26.561
+14:15:26.568 [second_floor app] push why=listener mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=14:15:26.561
+14:15:26.575 [second_floor app] push why=force:snapshot mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=14:15:26.570
+14:15:26.576 [second_floor app] push why=listener mode=autoCool sp=[15.5, 24.5] real={} upd=14:07:04.065 date=14:15:26.570
+14:15:26.577 [second_floor -] event why=listener gen=1 event=profile_update n_args=1 args=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': '<int 1>', 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'minimumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'deviceSerial': '<redacted>', 'date': '2026-12-21T14:15:26.571Z'}]
+14:15:26.578 [second_floor app] event why=force gen=1 event=profile_update n_args=1 args=[{'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds': '<int 1>', 'extendedTemps': True, 'usesSetPointInDryMode': True, 'hasHotAdjust': True, 'hasDefrost': True, 'hasStandby': True, 'maximumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'minimumSetPoints': {'cool': '<int 2>', 'heat': '<int 2>', 'auto': '<int 2>'}, 'deviceSerial': '<redacted>', 'date': '2026-12-21T14:15:26.571Z'}]
+14:15:27.097 [second_floor app] push why=listener mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=14:15:27.091
+14:15:27.099 [second_floor app] push why=force:forced mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=14:15:27.091
+14:15:27.248 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=
+14:15:28.336 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=
+14:15:29.420 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=
+14:15:30.509 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=
+14:15:31.926 [second_floor app] get why=poll status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=
+14:15:32.246 [second_floor app] get why=post-force status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=
+14:15:32.247 [second_floor app] fresh why=end of watch how=forced sp=[15.5, 24.5] mode=autoCool real={} candidates=[{'how': 'snapshot', 'upd': '2026-12-21T14:07:04.065Z', 'sp': [15.5, 24.5], 'mode': 'autoCool', 'real': {}, 'recv': 0.46}, {'how': 'snapshot', 'upd': '2026-12-21T14:07:04.065Z', 'sp': [15.5, 24.5], 'mode': 'autoCool', 'real': {}, 'recv': 0.47}, {'how': 'forced', 'upd': '2026-12-21T14:15:27.083Z', 'sp': [15.5, 24.5], 'mode': 'autoCool', 'real': {}, 'recv': 0.99}] secs=6.1
+14:15:32.248 [second_floor app] trial_end arm=app target={'spCool': 25.5} expect={'operationMode': 'auto', 'spCool': 25.5} held={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1} record={'spHeat': 15.5, 'spCool': 26.5, 'operationMode': 'autoCool', 'power': 1} prev={'spCool': 26.5} posts=[[679.949, 679.949]] age=613 ha=False auth_age=10 socket_gen=1 socket_age=611 room=21 reports=[{'upd': '2026-12-21T14:05:20.749Z', 'overlay': False, 'rel': -5.2, 'recv': -5.2, 'src': 'push', 'sp': [15.5, 26.5], 'mode': 'autoCool', 'power': 1, 'real': {}, 'prev_mode': 'autoCool', 'date': '2026-12-21T14:05:20.757Z', 'state': {'spCool': 'prev'}}, {'upd': '2026-12-21T14:05:20.749Z', 'overlay': False, 'rel': -5.2, 'recv': -4.6, 'src': 'get', 'sp': [15.5, 26.5], 'mode': 'autoCool', 'power': 1, 'real': {}, 'prev_mode': 'autoCool', 'date': None, 'state': {'spCool': 'prev'}}, {'upd': '2026-1
+14:15:32.353 [second_floor restore] get why=pre-send status=200 mode=autoCool sp=[15.5, 24.5] real={} upd=14:15:27.083 date=
+14:15:32.438 [second_floor restore] send why=restore 1 send_kind=restore commands={'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5} status=200 body={'devices': ['SECOND_FLOOR']} attempt=1 t0=1286.386 t1=1286.467 utc0=2026-12-21T14:15:32.357Z utc1=2026-12-21T14:15:32.438Z room=21 skew=0.1111687421798706 read_age=0.09
+14:15:33.797 [second_floor restore] push why=listener mode=auto sp=[15.5, 26.5] real={'spCool': 24.5} upd=14:15:27.083 date=14:15:33.792
+14:15:58.772 [second_floor restore] push why=listener mode=auto sp=[15.5, 26.5] real={'spCool': 24.5} upd=14:15:27.083 date=14:15:58.766
+14:16:03.724 [second_floor restore] push why=listener mode=auto sp=[15.5, 26.5] real={'spCool': 24.5} upd=14:15:27.083 date=14:16:03.717
+14:18:32.773 [second_floor restore] get why=restore check status=200 mode=autoCool sp=[15.5, 26.5] real={} upd=14:16:23.643 date=
+14:18:32.775 [second_floor restore] restore_check attempt=1 ok=True newer_report=True reported=[15.5, 26.5] reported_mode=autoCool record=[15.5, 26.5] record_mode=autoCool connected=[True, True] real={}
+14:18:33.957 [- -] ha_write entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect service=automation.turn_on status=200 read_back=on ok=True attempt=1
+14:18:35.061 [- -] ha_write entity=automation.thermostat_vacation_setpoints_wrong_for_1h service=automation.turn_on status=200 read_back=on ok=True attempt=1
+14:18:35.108 [second_floor -] ha_check ok=True state=heat_cool low=60 high=80 required=True
+14:18:35.306 [- -] ha_write service=config.automation.delete entity=kumo_lab_failsafe_20261221180411 status=200 read_back=[404, 'none'] ok=True
+14:18:35.387 [- -] end rc=0 not_verified=[] restored={'second_floor': True} leaks=0

@@ -1,0 +1,41 @@
+{
+ "action": "none",
+ "reason": "the run finished with every unit verified",
+ "authorized": true,
+ "scope": [
+  "second_floor",
+  "living_kitchen",
+  "primary_bedroom"
+ ],
+ "t": "2026-12-21T21:04:23Z",
+ "child_pid": 117506,
+ "run_rc": 0,
+ "journal": {
+  "certain": true,
+  "guards": [
+   "automation.thermostat_vacation_restore_heat_cool_on_reconnect",
+   "automation.thermostat_vacation_setpoints_wrong_for_1h"
+  ],
+  "units": [
+   "living_kitchen",
+   "primary_bedroom",
+   "second_floor"
+  ],
+  "failsafe": {
+   "id": "kumo_lab_failsafe_20261221184329",
+   "fires": "2026-12-21T18:43:29-06:00"
+  },
+  "ended": 0,
+  "lines": 8
+ },
+ "status_at_end": {
+  "pid": 117506,
+  "phase": "done",
+  "rc": 0,
+  "stopping": null,
+  "guards_still_off": [],
+  "not_verified": [],
+  "failsafe": "kumo_lab_failsafe_20261221184329",
+  "failsafe_fires": "2026-12-21T18:43:29-06:00"
+ }
+}

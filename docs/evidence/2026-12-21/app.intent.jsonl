@@ -1,0 +1,6 @@
+{"what": "start", "pid": 116201, "t": 1797861246.754, "mode": "app", "units": ["second_floor"]}
+{"what": "guard_off", "pid": 116201, "t": 1797861849.045, "entity": "automation.thermostat_vacation_restore_heat_cool_on_reconnect"}
+{"what": "guard_off", "pid": 116201, "t": 1797861850.134, "entity": "automation.thermostat_vacation_setpoints_wrong_for_1h"}
+{"what": "failsafe", "pid": 116201, "t": 1797861851.279, "id": "kumo_lab_failsafe_20261221180411", "fires": "2026-12-21T18:04:11-06:00"}
+{"what": "unit", "pid": 116201, "t": 1797862532.355, "unit": "second_floor"}
+{"what": "end", "pid": 116201, "t": 1797862715.393, "rc": 0}

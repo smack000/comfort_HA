@@ -1,0 +1,398 @@
+24256 lines from 1 run(s); malformed lines: 0
+   {'run': '20261221T143322Z-run', 'kind': 'start', 'unit': '-', 'mode': 'run', 'units': ['second_floor', 'living_kitchen', 'primary_bedroom'], 'optional': [], 'seed': 20261221, 'minutes': 540, 'apply': True, 'phases': ['hold']}
+   {'run': '20261221T143322Z-run', 'kind': 'eligible', 'unit': 'second_floor', 'ok': True, 'why': None, 'optional': False, 'room': 21}
+   {'run': '20261221T143322Z-run', 'kind': 'eligible', 'unit': 'living_kitchen', 'ok': True, 'why': None, 'optional': False, 'room': 20}
+   {'run': '20261221T143322Z-run', 'kind': 'eligible', 'unit': 'primary_bedroom', 'ok': True, 'why': None, 'optional': False, 'room': 18.5}
+   {'run': '20261221T143322Z-run', 'kind': 'eligible', 'unit': 'second_floor', 'ok': True, 'why': None, 'optional': False, 'room': 21}
+   {'run': '20261221T143322Z-run', 'kind': 'eligible', 'unit': 'living_kitchen', 'ok': True, 'why': None, 'optional': False, 'room': 20}
+   {'run': '20261221T143322Z-run', 'kind': 'eligible', 'unit': 'primary_bedroom', 'ok': True, 'why': None, 'optional': False, 'room': 18.5}
+   {'run': '20261221T143322Z-run', 'kind': 'end', 'unit': '-', 'rc': 0, 'stopped': None, 'not_verified': [], 'restored': {'second_floor': True, 'living_kitchen': True, 'primary_bedroom': True}, 'leaks': 0}
+
+== coverage, per unit ==
+living_kitchen: GET 6903 (failed 0), push 592, HA samples 0, sends 133, refused 0, 429 0, other writers 1, trials 80, skipped 0
+primary_bedroom: GET 6780 (failed 0), push 348, HA samples 0, sends 121, refused 0, 429 0, other writers 8, trials 80, skipped 0
+second_floor: GET 6779 (failed 0), push 614, HA samples 0, sends 127, refused 0, 429 0, other writers 0, trials 74, skipped 0
+socket: connects 16 drops 0 silent 0 logins 41 401 retries 0
+
+trials: 234; left out (another writer, or incomplete): 9 {('primary_bedroom', 'ret-seed'): 7, ('primary_bedroom', 'ret60'): 1, ('living_kitchen', 'burst-replay'): 1}
+other flags (kept): {'sources_disagree': 69, 'half_written_read': 115}
+forced reads: {'forced': 15}
+
+== ab by unit and arm ==
+
+== ab by unit, block and arm ==
+
+== ab by stage and arm ==
+
+== S against D (main units; +10 to +160 s from the first POST) ==
+bounce in the window: S 0/0, D 0/0
+ended wrong (end GET or forced read): S 0/0, D 0/0
+persistent loss (the adapter reports it wrong 60 s later): S 0/0, D 0/0
+
+t4: 0 trials; 0 left out of every cell (the gap sent was over 1 s off the plan, or the settled 17/25 was not verified); phase on target (within 3 s) in 0; the rest count for the gap only
+
+== t4 by gap (gap as planned) ==
+
+== t4 by phase (phase on target only) ==
+
+== t4 by gap and phase (phase on target only, units pooled) ==
+
+== t4 resets ==
+
+== Home Assistant sends, lab socket off / on ==
+
+== mode controls ==
+
+== phase hold: pair and burst trials (loss = any wrong value at the +180 s or +200 s read; in a burst the gap is first send to last send) ==
+living_kitchen burst fixed160: run 4 | lost 0, ok 4, unknown 0 | fwd lost 0 of 2, rev lost 0 of 2 | X to Y: min 160.0, median 160.0, mean 160.0, max 160.0 s | off the clock 0 | lost at both reads 0
+living_kitchen burst flat110: run 2 | lost 0, ok 2, unknown 0 | fwd lost 0 of 1, rev lost 0 of 1 | X to Y: min 110.0, median 110.0, mean 110.0, max 110.0 s | off the clock 0 | lost at both reads 0
+living_kitchen burst replay: run 2 | lost 0, ok 1, unknown 1 | fwd lost 0 of 1, rev lost 0 of 1 | X to Y: min 24.2, median 24.2, mean 24.2, max 24.2 s | off the clock 0 | lost at both reads 0
+living_kitchen burst smart: run 8 | lost 0, ok 8, unknown 0 | fwd lost 0 of 4, rev lost 0 of 4 | X to Y: min 31.5, median 101.2, mean 89.8, max 110.3 s | off the clock 0 | lost at both reads 0
+living_kitchen pair ctl20: run 6 | lost 2, ok 4, unknown 0 | fwd lost 2 of 3, rev lost 0 of 3 | X to Y: min 20.0, median 20.0, mean 20.0, max 20.0 s | off the clock 0 | lost at both reads 2
+living_kitchen pair fixed160: run 6 | lost 0, ok 6, unknown 0 | fwd lost 0 of 3, rev lost 0 of 3 | X to Y: min 160.0, median 160.0, mean 160.0, max 160.0 s | off the clock 0 | lost at both reads 0
+living_kitchen pair flat110: run 4 | lost 0, ok 4, unknown 0 | fwd lost 0 of 2, rev lost 0 of 2 | X to Y: min 110.0, median 110.0, mean 110.0, max 110.0 s | off the clock 0 | lost at both reads 0
+living_kitchen pair smart: run 16 | lost 0, ok 16, unknown 0 | fwd lost 0 of 8, rev lost 0 of 8 | X to Y: min 31.2, median 87.1, mean 76.0, max 110.4 s | off the clock 0 | lost at both reads 0
+second_floor burst fixed160: run 4 | lost 0, ok 4, unknown 0 | fwd lost 0 of 2, rev lost 0 of 2 | X to Y: min 160.0, median 160.0, mean 160.0, max 160.0 s | off the clock 0 | lost at both reads 0
+second_floor burst flat110: run 2 | lost 0, ok 2, unknown 0 | fwd lost 0 of 1, rev lost 0 of 1 | X to Y: min 110.0, median 110.0, mean 110.0, max 110.0 s | off the clock 0 | lost at both reads 0
+second_floor burst replay: run 2 | lost 0, ok 2, unknown 0 | fwd lost 0 of 1, rev lost 0 of 1 | X to Y: min 24.2, median 24.2, mean 24.2, max 24.2 s | off the clock 0 | lost at both reads 0
+second_floor burst smart: run 8 | lost 0, ok 8, unknown 0 | fwd lost 0 of 4, rev lost 0 of 4 | X to Y: min 30.5, median 51.2, mean 67.0, max 110.3 s | off the clock 0 | lost at both reads 0
+second_floor pair ctl20: run 6 | lost 1, ok 5, unknown 0 | fwd lost 1 of 3, rev lost 0 of 3 | X to Y: min 20.0, median 20.0, mean 20.0, max 20.0 s | off the clock 0 | lost at both reads 1
+second_floor pair fixed160: run 6 | lost 0, ok 6, unknown 0 | fwd lost 0 of 3, rev lost 0 of 3 | X to Y: min 160.0, median 160.0, mean 160.0, max 160.0 s | off the clock 0 | lost at both reads 0
+second_floor pair flat110: run 4 | lost 0, ok 4, unknown 0 | fwd lost 0 of 2, rev lost 0 of 2 | X to Y: min 110.0, median 110.0, mean 110.0, max 110.0 s | off the clock 0 | lost at both reads 0
+second_floor pair smart: run 16 | lost 0, ok 16, unknown 0 | fwd lost 0 of 8, rev lost 0 of 8 | X to Y: min 35.7, median 77.3, mean 78.5, max 110.5 s | off the clock 0 | lost at both reads 0
+
+smart: why Y went out (actual), and what the same rule would have done in the other arms (shadow)
+  ('burst-smart', 'living_kitchen', 'cap110', 'ok'): 4
+  ('burst-smart', 'living_kitchen', 'detector', 'ok'): 4
+  ('burst-smart', 'second_floor', 'cap110', 'ok'): 3
+  ('burst-smart', 'second_floor', 'detector', 'ok'): 5
+  ('hold-smart', 'living_kitchen', 'cap110', 'ok'): 5
+  ('hold-smart', 'living_kitchen', 'detector', 'ok'): 11
+  ('hold-smart', 'second_floor', 'cap110', 'ok'): 3
+  ('hold-smart', 'second_floor', 'detector', 'ok'): 13
+  burst-fixed160 shadow (reason, outcome): {(None, 'ok'): 8}
+  burst-flat110 shadow (reason, outcome): {('detector', 'ok'): 1, (None, 'ok'): 3}; detector would have fired at median 23.6 s
+  burst-replay shadow (reason, outcome): {(None, 'ok'): 3, (None, 'unknown'): 1}
+  hold-ctl20 shadow (reason, outcome): {(None, 'ok'): 9, (None, 'loss'): 3}
+  hold-fixed160 shadow (reason, outcome): {('detector', 'ok'): 9, ('cap110', 'ok'): 3}; detector would have fired at median 86.7 s
+  hold-flat110 shadow (reason, outcome): {('detector', 'ok'): 8}; detector would have fired at median 89.2 s
+  detector events: {'early_match': 97, 'off_target': 47, 'match': 76, 'match_pending': 47, 'same_stamp_change': 46} | polls 3325 failed 0
+
+bursts: sends and merged taps per trial (arm: sends/merged -> trials)
+  burst-fixed160: 2 sent, 2 merged -> 8
+  burst-flat110: 2 sent, 2 merged -> 4
+  burst-replay: 4 sent, 0 merged -> 4
+  burst-smart: 2 sent, 2 merged -> 16
+
+reverts seen (arm, when, commands back; 1 = the command before the newest, mixed = heat from one command and cool from another, None = neither):
+  ('burst-fixed160', 'after the last send', 1): 6
+  ('burst-fixed160', 'during a hold', 1): 1
+  ('burst-flat110', 'after the last send', 1): 2
+  ('burst-flat110', 'during a hold', 1): 3
+  ('burst-replay', 'after the last send', 4): 2
+  ('burst-replay', 'during a hold', 2): 1
+  ('burst-smart', 'after the last send', 1): 3
+  ('burst-smart', 'during a hold', 1): 3
+  ('hold-ctl20', 'after the last send', 'mixed'): 4
+  ('hold-ctl20', 'after the last send', 1): 5
+  ('hold-ctl20', 'during a hold', 'mixed'): 3
+  ('hold-fixed160', 'after the last send', 'mixed'): 10
+  ('hold-fixed160', 'during a hold', 'mixed'): 9
+  ('hold-flat110', 'after the last send', 'mixed'): 4
+  ('hold-flat110', 'during a hold', 'mixed'): 8
+  ('hold-smart', 'after the last send', 'mixed'): 12
+  ('hold-smart', 'during a hold', 'mixed'): 19
+
+every trial: unit, trial, first send UTC, gap, release, shadow, outcome, the two reads (state, pair, commands back), taps of a burst as cool@asked>sent
+  living_kitchen h1 flat110 fwd: X 2026-12-21T14:46:40.028Z gap 110.0 clock shadow detector@56.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h1 fixed160 rev: X 2026-12-21T14:46:29.980Z gap 160.0 clock shadow detector@41.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h2 smart rev: X 2026-12-21T14:54:50.392Z gap 41.25 detector shadow detector@41.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h2 burst-flat110 fwd: X 2026-12-21T14:55:30.706Z gap 110.0 clock shadow detector@23.6 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>110.08
+  living_kitchen h3 burst-smart rev: X 2026-12-21T15:01:52.271Z gap 110.27 cap110 shadow cap110@110.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.11 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>110.38
+  second_floor h3 fixed160 rev: X 2026-12-21T15:03:41.320Z gap 160.0 clock shadow detector@86.7 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h4 fixed160 fwd: X 2026-12-21T15:10:03.191Z gap 160.0 clock shadow detector@97.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h4 smart rev: X 2026-12-21T15:12:41.918Z gap 62.28 detector shadow detector@62.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h5 smart fwd: X 2026-12-21T15:20:04.859Z gap 41.36 detector shadow detector@41.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h5 burst-fixed160 rev: X 2026-12-21T15:19:03.827Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.09 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>160.09
+  living_kitchen h6 ctl20 rev: X 2026-12-21T15:28:04.178Z gap 20.0 clock shadow None@None -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h6 burst-fixed160 rev: X 2026-12-21T15:27:06.910Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.08 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>160.08
+  living_kitchen h7 smart rev: X 2026-12-21T15:34:44.782Z gap 110.38 cap110 shadow cap110@110.3 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h7 flat110 fwd: X 2026-12-21T15:36:07.560Z gap 110.0 clock shadow detector@86.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h8 flat110 fwd: X 2026-12-21T15:42:55.571Z gap 110.0 clock shadow detector@35.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h8 fixed160 rev: X 2026-12-21T15:44:17.905Z gap 160.0 clock shadow detector@77.7 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h9 ctl20 rev: X 2026-12-21T15:51:05.906Z gap 20.0 clock shadow None@None -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h9 smart fwd: X 2026-12-21T15:53:18.253Z gap 77.31 detector shadow detector@77.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h10 burst-fixed160 fwd: X 2026-12-21T15:57:46.503Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>160.08
+  second_floor h10 smart rev: X 2026-12-21T16:00:56.368Z gap 110.35 cap110 shadow cap110@110.3 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h11 burst-replay fwd: X 2026-12-21T16:06:49.540Z gap 24.2 clock shadow None@None -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.0 25.5@2.2>2.2 25@23.0>23.0 24.5@24.2>24.2
+  second_floor h11 ctl20 rev: X 2026-12-21T16:09:07.553Z gap 20.0 clock shadow None@None -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h12 burst-smart fwd: X 2026-12-21T16:13:34.398Z gap 31.47 detector shadow detector@31.4 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.1 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>31.57
+  second_floor h12 ctl20 fwd: X 2026-12-21T16:15:47.967Z gap 20.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h13 smart rev: X 2026-12-21T16:20:26.507Z gap 31.23 detector shadow detector@31.1 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h13 flat110 rev: X 2026-12-21T16:22:28.309Z gap 110.0 clock shadow detector@91.7 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h14 ctl20 rev: X 2026-12-21T16:27:18.419Z gap 20.0 clock shadow None@None -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h14 ctl20 rev: X 2026-12-21T16:30:39.045Z gap 20.0 clock shadow None@None -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h15 burst-fixed160 rev: X 2026-12-21T16:33:59.034Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.08 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>160.08
+  second_floor h15 smart fwd: X 2026-12-21T16:37:19.409Z gap 56.85 detector shadow detector@56.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h16 smart rev: X 2026-12-21T16:42:59.381Z gap 35.73 detector shadow detector@35.6 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h16 fixed160 fwd: X 2026-12-21T16:44:37.405Z gap 160.0 clock shadow detector@36.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h17 burst-fixed160 fwd: X 2026-12-21T16:49:55.697Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>160.09
+  second_floor h17 fixed160 fwd: X 2026-12-21T16:53:38.041Z gap 160.0 clock shadow cap110@110.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h18 fixed160 fwd: X 2026-12-21T16:58:56.295Z gap 160.0 clock shadow cap110@110.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h18 burst-flat110 rev: X 2026-12-21T17:02:38.670Z gap 110.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.08 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>110.09
+  living_kitchen h19 flat110 rev: X 2026-12-21T17:07:56.727Z gap 110.0 clock shadow detector@47.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h19 burst-smart fwd: X 2026-12-21T17:10:49.019Z gap 30.47 detector shadow detector@30.4 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.09 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>30.56
+  living_kitchen h20 smart fwd: X 2026-12-21T17:16:07.095Z gap 87.81 detector shadow detector@87.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h20 burst-replay fwd: X 2026-12-21T17:17:42.547Z gap 24.2 clock shadow None@None -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.0 25.5@2.2>2.2 25@23.0>23.0 24.5@24.2>24.2
+  living_kitchen h21 ctl20 fwd: X 2026-12-21T17:23:55.510Z gap 20.0 clock shadow None@None -> loss [+180 wrong [17, 25] back 1 ] [+200 wrong [17, 25] back 1 ]
+  second_floor h21 smart rev: X 2026-12-21T17:24:27.402Z gap 41.11 detector shadow detector@41.0 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h22 burst-smart fwd: X 2026-12-21T17:30:42.333Z gap 92.28 detector shadow detector@92.2 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.09 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>92.37
+  second_floor h22 flat110 fwd: X 2026-12-21T17:31:29.286Z gap 110.0 clock shadow detector@91.8 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h23 smart fwd: X 2026-12-21T17:38:35.248Z gap 110.36 cap110 shadow cap110@110.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h23 smart fwd: X 2026-12-21T17:39:40.007Z gap 66.79 detector shadow detector@66.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h24 ctl20 fwd: X 2026-12-21T17:47:07.389Z gap 20.0 clock shadow None@None -> loss [+180 wrong [17, 25] back 1 ] [+200 wrong [17, 25] back 1 ]
+  living_kitchen h24 burst-smart rev: X 2026-12-21T17:46:46.188Z gap 110.27 cap110 shadow cap110@110.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.08 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>110.35
+  second_floor h25 smart fwd: X 2026-12-21T17:53:54.667Z gap 110.51 cap110 shadow cap110@110.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h25 burst-smart fwd: X 2026-12-21T17:54:56.797Z gap 87.24 detector shadow detector@87.2 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>87.32
+  second_floor h26 burst-smart rev: X 2026-12-21T18:02:05.788Z gap 110.13 cap110 shadow cap110@110.0 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.1 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>110.23
+  living_kitchen h26 burst-smart fwd: X 2026-12-21T18:02:45.209Z gap 110.13 cap110 shadow cap110@110.0 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>110.21
+  second_floor h27 burst-smart fwd: X 2026-12-21T18:10:16.298Z gap 35.87 detector shadow detector@35.8 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.09 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>35.96
+  living_kitchen h27 smart rev: X 2026-12-21T18:10:55.949Z gap 110.36 cap110 shadow cap110@110.3 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h28 ctl20 rev: X 2026-12-21T18:17:12.773Z gap 20.0 clock shadow None@None -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h28 burst-flat110 fwd: X 2026-12-21T18:19:06.922Z gap 110.0 clock shadow None@None -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.09 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>110.09
+  second_floor h29 fixed160 fwd: X 2026-12-21T18:23:53.169Z gap 160.0 clock shadow detector@102.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h29 burst-smart rev: X 2026-12-21T18:27:17.320Z gap 110.12 cap110 shadow cap110@110.0 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.1 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>110.22
+  second_floor h30 burst-smart rev: X 2026-12-21T18:32:53.836Z gap 36.07 detector shadow detector@36.0 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.09 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>36.16
+  living_kitchen h30 smart fwd: X 2026-12-21T18:35:28.077Z gap 110.36 cap110 shadow cap110@110.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h31 smart rev: X 2026-12-21T18:39:50.269Z gap 101.84 detector shadow detector@101.8 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h31 fixed160 rev: X 2026-12-21T18:43:38.770Z gap 160.0 clock shadow cap110@110.3 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h32 smart fwd: X 2026-12-21T18:47:52.483Z gap 72.28 detector shadow detector@72.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h32 burst-flat110 rev: X 2026-12-21T18:52:39.356Z gap 110.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.08 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>110.08
+  second_floor h33 burst-smart fwd: X 2026-12-21T18:55:25.119Z gap 36.28 detector shadow detector@36.2 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>36.36
+  living_kitchen h33 ctl20 fwd: X 2026-12-21T19:00:49.975Z gap 20.0 clock shadow None@None -> loss [+180 wrong [17, 25] back 1 ] [+200 wrong [17, 25] back 1 ]
+  second_floor h34 burst-smart rev: X 2026-12-21T19:02:21.753Z gap 110.35 cap110 shadow cap110@110.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.09 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>110.44
+  living_kitchen h34 smart rev: X 2026-12-21T19:07:36.799Z gap 36.23 detector shadow detector@36.1 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h35 smart rev: X 2026-12-21T19:10:32.475Z gap 77.31 detector shadow detector@77.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h35 smart fwd: X 2026-12-21T19:14:33.384Z gap 92.32 detector shadow detector@92.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h36 burst-replay rev: X 2026-12-21T19:18:12.838Z gap 24.2 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.0 25.5@2.2>2.2 26@23.0>23.0 26.5@24.2>24.2
+  living_kitchen h36 fixed160 fwd: X 2026-12-21T19:22:26.311Z gap 160.0 clock shadow detector@97.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h37 flat110 rev: X 2026-12-21T19:24:57.381Z gap 110.0 clock shadow detector@92.3 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h37 fixed160 rev: X 2026-12-21T19:31:26.664Z gap 160.0 clock shadow detector@40.7 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h38 burst-smart rev: X 2026-12-21T19:33:08.125Z gap 66.15 detector shadow detector@66.1 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.2 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>66.35
+  living_kitchen h38 smart fwd: X 2026-12-21T19:40:27.015Z gap 41.9 detector shadow detector@41.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h39 smart rev: X 2026-12-21T19:40:34.621Z gap 35.71 detector shadow detector@35.6 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h39 smart fwd: X 2026-12-21T19:47:30.316Z gap 82.31 detector shadow detector@82.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h40 burst-fixed160 fwd: X 2026-12-21T19:47:30.986Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.09 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>160.09
+  living_kitchen h40 smart fwd: X 2026-12-21T19:55:13.342Z gap 86.82 detector shadow detector@86.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h41 burst-smart fwd: X 2026-12-21T19:56:31.682Z gap 110.28 cap110 shadow cap110@110.2 -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>110.36
+  living_kitchen h41 ctl20 fwd: X 2026-12-21T20:03:00.816Z gap 20.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  second_floor h42 smart rev: X 2026-12-21T20:04:43.014Z gap 92.33 detector shadow detector@92.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h42 smart rev: X 2026-12-21T20:09:41.280Z gap 41.25 detector shadow detector@41.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h43 burst-fixed160 rev: X 2026-12-21T20:12:35.966Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.08 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>160.09
+  living_kitchen h43 flat110 rev: X 2026-12-21T20:16:43.160Z gap 110.0 clock shadow detector@97.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h44 burst-fixed160 fwd: X 2026-12-21T20:21:36.329Z gap 160.0 clock shadow None@None -> ok [+180 correct [15.5, 24.5] back 0 ] [+200 correct [15.5, 24.5] back 0 ] taps 26@0.0>0.08 25.5@2.2>merged into 3 25@23.0>merged into 4 24.5@24.2>160.08
+  living_kitchen h44 burst-replay rev: X 2026-12-21T20:24:56.626Z gap 24.2 clock shadow None@None -> unknown [+180 unknown [15.5, 26.5] back 0 another writer changed the unit] [+200 unknown [15.5, 26.5] back 0 another writer changed the unit] taps 25@0.0>0.0 25.5@2.2>2.2 26@23.0>23.0 26.5@24.2>24.2
+  second_floor h45 smart fwd: X 2026-12-21T20:30:37.076Z gap 110.36 cap110 shadow cap110@110.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h45 burst-smart rev: X 2026-12-21T20:31:47.653Z gap 66.8 detector shadow detector@66.7 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ] taps 25@0.0>0.08 25.5@2.2>merged into 3 26@23.0>merged into 4 26.5@24.2>66.88
+  second_floor h46 smart fwd: X 2026-12-21T20:38:48.104Z gap 92.32 detector shadow detector@92.2 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h46 smart rev: X 2026-12-21T20:39:14.819Z gap 87.32 detector shadow detector@87.2 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h47 smart rev: X 2026-12-21T20:46:40.766Z gap 107.36 detector shadow detector@107.3 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  living_kitchen h47 fixed160 rev: X 2026-12-21T20:47:02.759Z gap 160.0 clock shadow detector@102.3 -> ok [+180 correct [18, 24] back 0 ] [+200 correct [18, 24] back 0 ]
+  second_floor h48 ctl20 fwd: X 2026-12-21T20:54:48.474Z gap 20.0 clock shadow None@None -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+  living_kitchen h48 smart fwd: X 2026-12-21T20:56:03.112Z gap 110.34 cap110 shadow cap110@110.3 -> ok [+180 correct [15.5, 26.5] back 0 ] [+200 correct [15.5, 26.5] back 0 ]
+
+== phase hold: mode returns (cool 17/25, then one auto 15.5/26.5; not part of the rule) ==
+primary_bedroom after 60 s in cool: run 20 | lost 6, ok 13, unknown 1 | cool was reported before the return in 20 | wrong reads ended on {'[17, 25]': 12}
+primary_bedroom after 300 s in cool: run 20 | lost 4, ok 16, unknown 0 | cool was reported before the return in 20 | wrong reads ended on {'[17, 25]': 8}
+
+== phase hold: the decision rule for pairs: X, then Y, both setpoints (smart hold against a fixed 160 s hold) ==
+  PASS        smart: 0 lost of 32 -- 0 lost, 32 ok, 0 unknown of 32 run
+  PASS        smart: 0 lost of the detector releases -- detector: 0 lost, 24 ok, 0 unknown of 24 run; cap110: 0 lost, 8 ok, 0 unknown of 8 run
+  PASS        fixed160: 0 lost of 12 -- 0 lost, 12 ok, 0 unknown of 12 run; off the clock by over 2 s: 0
+  PASS        ctl20 (pairs at +20 s): at least 2 lost of 12 -- 3 lost, 9 ok, 0 unknown of 12 run
+  PASS        flat110: no loss where the smart rule would also have sent at +110 s -- 0 lost, 8 ok, 0 unknown of 8 run; lost on the same timeout path: 0
+  PASS        smart: at least 20 of 32 sent before +110 s, at least 8 of 16 on each unit -- 24 of 32; per unit {'living_kitchen': 11, 'second_floor': 13}
+  PASS        smart: saves a median of 70 s and a mean of 65 s against fixed160 (same unit) -- median 75.4 s, mean 82.7 s over 32 trials
+  PASS        smart: saves a mean of 15 s against flat110 (same unit) -- mean 32.7 s over 32 trials
+  VERDICT: ACCEPT the smart hold for a monitored rollout on these units, for commands that set both setpoints; keep the 180 s settle check
+
+== phase hold: the decision rule for bursts: four one-key spCool taps (smart hold against a fixed 160 s hold) ==
+  PASS        smart: 0 lost of 16 -- 0 lost, 16 ok, 0 unknown of 16 run
+  PASS        smart: 0 lost of the detector releases -- detector: 0 lost, 9 ok, 0 unknown of 9 run; cap110: 0 lost, 7 ok, 0 unknown of 7 run
+  PASS        fixed160: 0 lost of 8 -- 0 lost, 8 ok, 0 unknown of 8 run; off the clock by over 2 s: 0
+  PASS        ctl20 (pairs at +20 s): at least 2 lost of 12 -- 3 lost, 9 ok, 0 unknown of 12 run
+  PASS        flat110: no loss where the smart rule would also have sent at +110 s -- 0 lost, 4 ok, 0 unknown of 4 run; lost on the same timeout path: 0
+  FAIL        smart: at least 10 of 16 sent before +110 s, at least 4 of 8 on each unit -- 9 of 16; per unit {'living_kitchen': 4, 'second_floor': 5}
+  PASS        smart: saves a median of 70 s and a mean of 65 s against fixed160 (same unit) -- median 70.2 s, mean 81.6 s over 16 trials
+  PASS        smart: saves a mean of 15 s against flat110 (same unit) -- mean 31.6 s over 16 trials
+  VERDICT: NO SWITCH: nothing lost, but the smart hold did not save enough time
+  Each workload stands alone: a pass for pairs says nothing about bursts, and the reverse. burst-replay (all four taps sent, no hold) is reported above, not judged.
+  (one run, two units, two-setpoint commands in autoHeat or autoCool as logged; 0 lost of 32 still leaves a 95 % upper bound of about 9 %, 0 of 16 about 17 %)
+
+== when the losses and bounces came (trial order, session age) ==
+  living_kitchen h1 flat110 fwd seed: age 617 s, bounce at [28.3, 88.2], loss None, realValues at the bounces [{}, {}]
+  living_kitchen h1 flat110 fwd: age 798 s, bounce at [7.8], loss None, realValues at the bounces [{}]
+  second_floor h1 fixed160 rev: age 787 s, bounce at [18.6], loss None, realValues at the bounces [{}]
+  primary_bedroom r2 ret60 seed: age 1068 s, bounce at [34.3], loss None, realValues at the bounces [{}]
+  second_floor h2 burst-flat110 fwd seed: age 1148 s, bounce at [13.2], loss None, realValues at the bounces [{}]
+  primary_bedroom r3 ret60 seed: age 1508 s, bounce at [28.6], loss None, realValues at the bounces [{}]
+  living_kitchen h3 burst-smart rev seed: age 1529 s, bounce at [6.0, 66.0], loss None, realValues at the bounces [{}, {}]
+  second_floor h3 fixed160 rev seed: age 1639 s, bounce at [57.6], loss None, realValues at the bounces [{}]
+  living_kitchen h3 burst-smart rev: age 1710 s, bounce at [50.4], loss None, realValues at the bounces [{}]
+  primary_bedroom r4 ret60 seed: age 1955 s, bounce at [56.2], loss None, realValues at the bounces [{}]
+  second_floor h3 fixed160 rev: age 1819 s, bounce at [57.4], loss None, realValues at the bounces [{}]
+  living_kitchen h4 fixed160 fwd seed: age 2020 s, bounce at [65.0], loss None, realValues at the bounces [{}]
+  primary_bedroom r4 ret60: age 2135 s, bounce at [22.6, 30.0], loss None, realValues at the bounces [{}, {}]
+  living_kitchen h4 fixed160 fwd: age 2201 s, bounce at [19.7, 59.9], loss None, realValues at the bounces [{}, {}]
+  living_kitchen h5 burst-fixed160 rev seed: age 2561 s, bounce at [74.5], loss None, realValues at the bounces [{}]
+  second_floor h5 smart fwd: age 2802 s, bounce at [62.5], loss None, realValues at the bounces [{}]
+  living_kitchen h5 burst-fixed160 rev: age 2741 s, bounce at [79.3], loss None, realValues at the bounces [{}]
+  second_floor h6 burst-fixed160 rev: age 3224 s, bounce at [66.7], loss None, realValues at the bounces [{}]
+  living_kitchen h7 smart rev seed: age 3502 s, bounce at [18.5, 83.5], loss None, realValues at the bounces [{}, {}]
+  second_floor h7 flat110 fwd seed: age 3585 s, bounce at [56.3], loss None, realValues at the bounces [{}]
+  living_kitchen h7 smart rev: age 3682 s, bounce at [12.7], loss None, realValues at the bounces [{}]
+  second_floor h7 flat110 fwd: age 3765 s, bounce at [11.1], loss None, realValues at the bounces [{}]
+  primary_bedroom r8 ret300 seed: age 4210 s, bounce at [22.6], loss None, realValues at the bounces [{}]
+  living_kitchen h8 flat110 fwd: age 4173 s, bounce at [47.4], loss None, realValues at the bounces [{}]
+  second_floor h8 fixed160 rev: age 4255 s, bounce at [30.7], loss None, realValues at the bounces [{}]
+  primary_bedroom r8 ret300: age 4390 s, bounce at [22.4], loss None, realValues at the bounces [{}]
+  living_kitchen h10 burst-fixed160 fwd seed: age 4884 s, bounce at [62.2], loss None, realValues at the bounces [{}]
+  primary_bedroom r9 ret60 seed: age 4891 s, bounce at [30.6], loss None, realValues at the bounces [{}]
+  second_floor h11 ctl20 rev seed: age 5565 s, bounce at [31.5], loss None, realValues at the bounces [{}]
+  living_kitchen h11 burst-replay fwd: age 5605 s, bounce at [59.3], loss None, realValues at the bounces [{}]
+  living_kitchen h12 burst-smart fwd seed: age 5832 s, bounce at [68.9], loss None, realValues at the bounces [{}]
+  primary_bedroom r10 ret300: age 5512 s, bounce at [30.5], loss None, realValues at the bounces [{}]
+  primary_bedroom r11 ret300 seed: age 6012 s, bounce at [35.6], loss None, realValues at the bounces [{}]
+  living_kitchen h12 burst-smart fwd: age 6012 s, bounce at [62.2], loss None, realValues at the bounces [{}]
+  second_floor h12 ctl20 fwd: age 6145 s, bounce at [50.7], loss None, realValues at the bounces [{}]
+  living_kitchen h13 smart rev seed: age 6244 s, bounce at [71.8], loss None, realValues at the bounces [{}]
+  living_kitchen h13 smart rev: age 6424 s, bounce at [70.5], loss None, realValues at the bounces [{}]
+  primary_bedroom r11 ret300: age 6192 s, bounce at [31.2], loss None, realValues at the bounces [{}]
+  living_kitchen h14 ctl20 rev seed: age 6656 s, bounce at [14.9, 70.0], loss None, realValues at the bounces [{}, {}]
+  primary_bedroom r12 ret60 seed: age 6692 s, bounce at [30.2], loss None, realValues at the bounces [{}]
+  second_floor h14 ctl20 rev seed: age 6856 s, bounce at [30.1], loss None, realValues at the bounces [{}]
+  living_kitchen h14 ctl20 rev: age 6836 s, bounce at [70.1], loss None, realValues at the bounces [{}]
+  living_kitchen h15 burst-fixed160 rev seed: age 7056 s, bounce at [14.3, 74.2], loss None, realValues at the bounces [{}, {}]
+  primary_bedroom r13 ret60 seed: age 7133 s, bounce at [30.9], loss None, realValues at the bounces [{}]
+  living_kitchen h15 burst-fixed160 rev: age 7237 s, bounce at [64.0], loss None, realValues at the bounces [{}]
+  second_floor h15 smart fwd: age 7437 s, bounce at [67.4], loss None, realValues at the bounces [{}]
+  primary_bedroom r14 ret60 seed: age 7574 s, bounce at [24.0], loss None, realValues at the bounces [{}]
+  second_floor h16 fixed160 fwd seed: age 7694 s, bounce at [12.2], loss None, realValues at the bounces [{}]
+  living_kitchen h16 smart rev: age 7777 s, bounce at [62.9], loss None, realValues at the bounces [{}]
+  primary_bedroom r15 ret300 seed: age 8014 s, bounce at [23.2], loss None, realValues at the bounces [{}]
+  second_floor h16 fixed160 fwd: age 7875 s, bounce at [11.3], loss None, realValues at the bounces [{}]
+  second_floor h17 fixed160 fwd seed: age 8235 s, bounce at [16.1], loss None, realValues at the bounces [{}]
+  living_kitchen h17 burst-fixed160 fwd: age 8193 s, bounce at [72.5], loss None, realValues at the bounces [{}]
+  living_kitchen h18 fixed160 fwd seed: age 8554 s, bounce at [22.1, 77.0], loss None, realValues at the bounces [{}, {}]
+  second_floor h17 fixed160 fwd: age 8416 s, bounce at [15.6], loss None, realValues at the bounces [{}]
+  primary_bedroom r16 ret300 seed: age 8695 s, bounce at [18.3], loss None, realValues at the bounces [{}]
+  second_floor h18 burst-flat110 rev seed: age 8776 s, bounce at [20.4], loss None, realValues at the bounces [{}]
+  living_kitchen h18 fixed160 fwd: age 8734 s, bounce at [16.9], loss None, realValues at the bounces [{}]
+  second_floor h18 burst-flat110 rev: age 8956 s, bounce at [70.2], loss None, realValues at the bounces [{}]
+  primary_bedroom r16 ret300: age 8875 s, bounce at [22.1, 30.5, 71.2, 81.4, 91.6, 101.8, 117.0, 127.2], loss None, realValues at the bounces [{}, {}, {}, {}, {}, {}, {}, {}]
+  primary_bedroom r17 ret60 seed: age 9381 s, bounce at [45.8], loss None, realValues at the bounces [{}]
+  second_floor h20 burst-replay fwd seed: age 9677 s, bounce at [64.0], loss None, realValues at the bounces [{}]
+  living_kitchen h20 smart fwd: age 9765 s, bounce at [63.2], loss None, realValues at the bounces [{}]
+  second_floor h20 burst-replay fwd: age 9858 s, bounce at [62.1], loss None, realValues at the bounces [{}]
+  living_kitchen h21 ctl20 fwd seed: age 10053 s, bounce at [67.9], loss None, realValues at the bounces [{}]
+  living_kitchen h21 ctl20 fwd: age 10233 s, bounce at [7.6, 12.8], loss None, realValues at the bounces [{}, {}]
+  second_floor h21 smart rev: age 10265 s, bounce at [10.3], loss None, realValues at the bounces [{}]
+  living_kitchen h22 burst-smart fwd seed: age 10460 s, bounce at [62.2], loss None, realValues at the bounces [{}]
+  primary_bedroom r19 ret60: age 10443 s, bounce at [24.6, 71.5, 80.4, 86.8, 102.4, 112.6, 133.0, 138.1], loss None, realValues at the bounces [{}, {}, {}, {}, {}, {}, {}, {}]
+  living_kitchen h22 burst-smart fwd: age 10640 s, bounce at [71.0], loss None, realValues at the bounces [{}]
+  second_floor h22 flat110 fwd: age 10687 s, bounce at [34.5], loss None, realValues at the bounces [{}]
+  living_kitchen h23 smart fwd seed: age 10932 s, bounce at [76.7], loss None, realValues at the bounces [{}]
+  second_floor h23 smart fwd seed: age 10997 s, bounce at [33.9], loss None, realValues at the bounces [{}]
+  primary_bedroom r20 ret300: age 10890 s, bounce at [22.8, 31.1], loss None, realValues at the bounces [{}, {}]
+  second_floor h23 smart fwd: age 11177 s, bounce at [57.1], loss None, realValues at the bounces [{}]
+  primary_bedroom r21 ret300 seed: age 11396 s, bounce at [87.0], loss None, realValues at the bounces [{}]
+  living_kitchen h24 burst-smart rev seed: age 11423 s, bounce at [71.2], loss None, realValues at the bounces [{}]
+  second_floor h24 ctl20 fwd seed: age 11445 s, bounce at [71.6], loss None, realValues at the bounces [{}]
+  second_floor h24 ctl20 fwd: age 11625 s, bounce at [11.4, 76.5, 96.4], loss None, realValues at the bounces [{}, {}, {}]
+  second_floor h25 smart fwd seed: age 11852 s, bounce at [30.6], loss None, realValues at the bounces [{}]
+  second_floor h25 smart fwd: age 12032 s, bounce at [9.1], loss None, realValues at the bounces [{}]
+  living_kitchen h25 burst-smart fwd: age 12094 s, bounce at [71.5], loss None, realValues at the bounces [{}]
+  second_floor h26 burst-smart rev seed: age 12343 s, bounce at [18.3], loss None, realValues at the bounces [{}]
+  primary_bedroom r22 ret300: age 12257 s, bounce at [25.7], loss None, realValues at the bounces [{}]
+  second_floor h26 burst-smart rev: age 12523 s, bounce at [61.3], loss None, realValues at the bounces [{}]
+  living_kitchen h26 burst-smart fwd: age 12563 s, bounce at [35.6], loss None, realValues at the bounces [{}]
+  primary_bedroom r23 ret300 seed: age 12758 s, bounce at [30.8], loss None, realValues at the bounces [{}]
+  second_floor h27 burst-smart fwd: age 13014 s, bounce at [57.7], loss None, realValues at the bounces [{}]
+  living_kitchen h27 smart rev: age 13053 s, bounce at [30.1], loss None, realValues at the bounces [{}]
+  second_floor h28 ctl20 rev seed: age 13250 s, bounce at [56.5], loss None, realValues at the bounces [{}]
+  primary_bedroom r23 ret300: age 12938 s, bounce at [40.5], loss None, realValues at the bounces [{}]
+  living_kitchen h28 burst-flat110 fwd seed: age 13364 s, bounce at [16.5, 81.7], loss None, realValues at the bounces [{}, {}]
+  primary_bedroom r24 ret60 seed: age 13438 s, bounce at [29.0], loss None, realValues at the bounces [{}]
+  second_floor h28 ctl20 rev: age 13430 s, bounce at [61.3], loss None, realValues at the bounces [{}]
+  living_kitchen h28 burst-flat110 fwd: age 13544 s, bounce at [66.4], loss None, realValues at the bounces [{}]
+  primary_bedroom r24 ret60: age 13618 s, bounce at [14.4, 18.8], loss None, realValues at the bounces [{}, {}]
+  second_floor h29 fixed160 fwd: age 13831 s, bounce at [66.5], loss None, realValues at the bounces [{}]
+  living_kitchen h29 burst-smart rev: age 14035 s, bounce at [40.8], loss None, realValues at the bounces [{}]
+  second_floor h30 burst-smart rev seed: age 14191 s, bounce at [71.0], loss None, realValues at the bounces [{}]
+  primary_bedroom r26 ret300 seed: age 14326 s, bounce at [35.9], loss None, realValues at the bounces [{}]
+  second_floor h30 burst-smart rev: age 14371 s, bounce at [66.2], loss None, realValues at the bounces [{}]
+  living_kitchen h30 smart fwd: age 14526 s, bounce at [25.1], loss None, realValues at the bounces [{}]
+  primary_bedroom r26 ret300: age 14506 s, bounce at [21.5, 31.0], loss None, realValues at the bounces [{}, {}]
+  living_kitchen h31 fixed160 rev: age 15016 s, bounce at [25.3], loss None, realValues at the bounces [{}]
+  second_floor h32 smart fwd: age 15270 s, bounce at [66.2], loss None, realValues at the bounces [{}]
+  living_kitchen h32 burst-flat110 rev seed: age 15377 s, bounce at [35.4, 91.4], loss None, realValues at the bounces [{}, {}]
+  living_kitchen h32 burst-flat110 rev: age 15557 s, bounce at [81.1], loss None, realValues at the bounces [{}]
+  primary_bedroom r28 ret60 seed: age 15693 s, bounce at [30.5], loss None, realValues at the bounces [{}]
+  second_floor h33 burst-smart fwd: age 15723 s, bounce at [66.1], loss None, realValues at the bounces [{}]
+  living_kitchen h33 ctl20 fwd seed: age 15867 s, bounce at [23.6, 86.9], loss None, realValues at the bounces [{}, {}]
+  living_kitchen h33 ctl20 fwd: age 16047 s, bounce at [13.9, 18.3], loss None, realValues at the bounces [{}, {}]
+  second_floor h34 burst-smart rev: age 16139 s, bounce at [46.0], loss None, realValues at the bounces [{}]
+  living_kitchen h34 smart rev seed: age 16274 s, bounce at [13.1], loss None, realValues at the bounces [{}]
+  living_kitchen h34 smart rev: age 16454 s, bounce at [60.9], loss None, realValues at the bounces [{}]
+  primary_bedroom r29 ret300: age 16314 s, bounce at [8.9, 13.2], loss None, realValues at the bounces [{}, {}]
+  primary_bedroom r30 ret60 seed: age 16820 s, bounce at [81.4], loss None, realValues at the bounces [{}]
+  second_floor h36 burst-replay rev seed: age 16908 s, bounce at [61.5], loss None, realValues at the bounces [{}]
+  living_kitchen h35 smart fwd: age 16871 s, bounce at [61.2], loss None, realValues at the bounces [{}]
+  primary_bedroom r30 ret60: age 17001 s, bounce at [16.6], loss None, realValues at the bounces [{}]
+  second_floor h36 burst-replay rev: age 17088 s, bounce at [66.5], loss None, realValues at the bounces [{}]
+  primary_bedroom r31 ret60 seed: age 17261 s, bounce at [35.5], loss None, realValues at the bounces [{}]
+  primary_bedroom r31 ret60: age 17441 s, bounce at [35.6], loss None, realValues at the bounces [{}]
+  living_kitchen h36 fixed160 fwd: age 17344 s, bounce at [13.0, 71.9], loss None, realValues at the bounces [{}, {}]
+  second_floor h37 flat110 rev: age 17495 s, bounce at [45.6], loss None, realValues at the bounces [{}]
+  living_kitchen h37 fixed160 rev: age 17884 s, bounce at [7.2, 76.8], loss None, realValues at the bounces [{}, {}]
+  second_floor h39 smart rev: age 18432 s, bounce at [66.4], loss None, realValues at the bounces [{}]
+  second_floor h40 burst-fixed160 fwd seed: age 18668 s, bounce at [71.0], loss None, realValues at the bounces [{}]
+  primary_bedroom r34 ret300 seed: age 18823 s, bounce at [35.9], loss None, realValues at the bounces [{}]
+  living_kitchen h39 smart fwd: age 18848 s, bounce at [16.8, 56.0], loss None, realValues at the bounces [{}, {}]
+  second_floor h40 burst-fixed160 fwd: age 18848 s, bounce at [61.0], loss None, realValues at the bounces [{}]
+  living_kitchen h40 smart fwd seed: age 19130 s, bounce at [56.5], loss None, realValues at the bounces [{}]
+  second_floor h41 burst-smart fwd seed: age 19209 s, bounce at [66.1], loss None, realValues at the bounces [{}]
+  living_kitchen h40 smart fwd: age 19311 s, bounce at [65.9], loss None, realValues at the bounces [{}]
+  primary_bedroom r35 ret300 seed: age 19503 s, bounce at [24.2], loss None, realValues at the bounces [{}]
+  second_floor h41 burst-smart fwd: age 19389 s, bounce at [51.9], loss None, realValues at the bounces [{}]
+  living_kitchen h41 ctl20 fwd seed: age 19598 s, bounce at [18.4], loss None, realValues at the bounces [{}]
+  second_floor h42 smart rev seed: age 19700 s, bounce at [56.2], loss None, realValues at the bounces [{}]
+  second_floor h43 burst-fixed160 rev seed: age 20173 s, bounce at [71.3], loss None, realValues at the bounces [{}]
+  primary_bedroom r36 ret300 seed: age 20184 s, bounce at [35.8], loss None, realValues at the bounces [{}]
+  primary_bedroom r36 ret300: age 20364 s, bounce at [30.6], loss None, realValues at the bounces [{}]
+  living_kitchen h43 flat110 rev: age 20601 s, bounce at [55.6], loss None, realValues at the bounces [{}]
+  primary_bedroom r37 ret300 seed: age 20864 s, bounce at [35.3], loss None, realValues at the bounces [{}]
+  living_kitchen h44 burst-replay rev seed: age 20911 s, bounce at [45.5], loss None, realValues at the bounces [{}]
+  second_floor h44 burst-fixed160 fwd: age 20894 s, bounce at [13.2], loss None, realValues at the bounces [{}]
+  living_kitchen h45 burst-smart rev seed: age 21325 s, bounce at [30.6], loss None, realValues at the bounces [{}]
+  primary_bedroom r37 ret300: age 21045 s, bounce at [41.3], loss None, realValues at the bounces [{}]
+  primary_bedroom r38 ret60 seed: age 21545 s, bounce at [40.4], loss None, realValues at the bounces [{}]
+  second_floor h45 smart fwd: age 21434 s, bounce at [61.4], loss None, realValues at the bounces [{}]
+  second_floor h46 smart fwd seed: age 21745 s, bounce at [66.1], loss None, realValues at the bounces [{}]
+  primary_bedroom r38 ret60: age 21725 s, bounce at [22.9], loss None, realValues at the bounces [{}]
+  second_floor h46 smart fwd: age 21926 s, bounce at [61.1], loss None, realValues at the bounces [{}]
+  living_kitchen h47 fixed160 rev seed: age 22240 s, bounce at [72.0], loss None, realValues at the bounces [{}]
+  primary_bedroom r40 ret300 seed: age 22439 s, bounce at [101.0], loss None, realValues at the bounces [{}]
+  second_floor h47 smart rev: age 22398 s, bounce at [40.7], loss None, realValues at the bounces [{}]
+  living_kitchen h47 fixed160 rev: age 22420 s, bounce at [10.7], loss None, realValues at the bounces [{}]
+  second_floor h48 ctl20 fwd: age 22886 s, bounce at [30.8], loss None, realValues at the bounces [{}]
+  primary_bedroom r40 ret300: age 22620 s, bounce at [30.3], loss None, realValues at the bounces [{}]
+  living_kitchen h48 smart fwd: age 22961 s, bounce at [61.7], loss None, realValues at the bounces [{}]
+
+== realValues ==
+records by source: {'get empty': 19577, 'get set': 885, 'push empty': 1259, 'push set': 295}
+first matching report: 222, realValues set in 87
+bounce reports: 194, realValues set in 0
+end GET: 225, realValues set in 0
+
+pushes: 1554; emitted after updatedAt: median 0.2 s, over 5 s 390, max 1683.9 s; received after emit: median 0.0 s, max 0.0 s (includes any clock offset)

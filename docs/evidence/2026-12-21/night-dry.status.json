@@ -1,0 +1,36 @@
+{
+ "run": "20261221T045835Z-run",
+ "t": "2026-12-21T04:58:38.893Z",
+ "phase": "done",
+ "stopping": null,
+ "rc": 0,
+ "guards_still_off": [],
+ "not_verified": [],
+ "ha_check": null,
+ "leaks": 0,
+ "log_failed": null,
+ "failsafe": null,
+ "failsafe_fires": null,
+ "units": {
+  "second_floor": {
+   "trial": "baseline",
+   "touched": false,
+   "eligible": true,
+   "restored": null
+  },
+  "primary_bedroom": {
+   "trial": "baseline",
+   "touched": false,
+   "eligible": true,
+   "restored": null
+  },
+  "living_kitchen": {
+   "trial": "baseline",
+   "touched": false,
+   "eligible": true,
+   "restored": null
+  }
+ },
+ "pid": 110446,
+ "beat": 1797829118.8938282
+}

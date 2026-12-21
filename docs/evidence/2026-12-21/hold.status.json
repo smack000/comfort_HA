@@ -1,0 +1,36 @@
+{
+ "run": "20261221T143322Z-run",
+ "t": "2026-12-21T21:04:17.488Z",
+ "phase": "done",
+ "stopping": null,
+ "rc": 0,
+ "guards_still_off": [],
+ "not_verified": [],
+ "ha_check": true,
+ "leaks": 0,
+ "log_failed": null,
+ "failsafe": "kumo_lab_failsafe_20261221184329",
+ "failsafe_fires": "2026-12-21T18:43:29-06:00",
+ "units": {
+  "second_floor": {
+   "trial": "restore",
+   "touched": true,
+   "eligible": true,
+   "restored": true
+  },
+  "living_kitchen": {
+   "trial": "restore",
+   "touched": true,
+   "eligible": true,
+   "restored": true
+  },
+  "primary_bedroom": {
+   "trial": "restore",
+   "touched": true,
+   "eligible": true,
+   "restored": true
+  }
+ },
+ "pid": 117506,
+ "beat": 1797887057.4889133
+}

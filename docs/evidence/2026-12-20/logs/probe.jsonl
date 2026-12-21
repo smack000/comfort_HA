@@ -1,0 +1,213 @@
+{"t": "2026-12-20T13:44:03.952", "kind": "call", "trial": "setup", "service": "automation.turn_off", "data": {"entity_id": "automation.thermostat_vacation_restore_heat_cool_on_reconnect"}, "status": 200, "secs": 0.2}
+{"t": "2026-12-20T13:44:03.953", "kind": "trial_start", "trial": "prep"}
+{"t": "2026-12-20T13:44:03.955", "kind": "record", "trial": "prep", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T19:22:51.502Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:44:05.417", "kind": "call", "trial": "prep", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat_cool", "target_temp_low": 60, "target_temp_high": 80}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T13:44:07.372", "kind": "record", "trial": "prep", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T19:44:06.636Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:45:33.953", "kind": "trial_end", "trial": "prep"}
+{"t": "2026-12-20T13:45:33.953", "kind": "trial_start", "trial": "A1 single 61/79"}
+{"t": "2026-12-20T13:45:35.442", "kind": "call", "trial": "A1 single 61/79", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 61, "target_temp_high": 79}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T13:45:35.583", "kind": "record", "trial": "A1 single 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T19:44:06.636Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:45:36.721", "kind": "record", "trial": "A1 single 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T19:45:36.553Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:45:42.443", "kind": "record", "trial": "A1 single 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T19:45:41.577Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:45:57.283", "kind": "record", "trial": "A1 single 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26.5, "updatedAt": "2026-12-20T19:45:56.593Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:46:01.892", "kind": "record", "trial": "A1 single 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T19:46:01.615Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:48:03.957", "kind": "trial_end", "trial": "A1 single 61/79"}
+{"t": "2026-12-20T13:48:03.958", "kind": "trial_start", "trial": "A2 single 62/78"}
+{"t": "2026-12-20T13:48:05.432", "kind": "call", "trial": "A2 single 62/78", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 62, "target_temp_high": 78}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T13:48:05.528", "kind": "record", "trial": "A2 single 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T19:46:01.615Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:48:06.675", "kind": "record", "trial": "A2 single 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T19:48:06.628Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:50:33.961", "kind": "trial_end", "trial": "A2 single 62/78"}
+{"t": "2026-12-20T13:50:33.962", "kind": "trial_start", "trial": "A3 single 63/77"}
+{"t": "2026-12-20T13:50:35.420", "kind": "call", "trial": "A3 single 63/77", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 63, "target_temp_high": 77}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T13:50:36.184", "kind": "record", "trial": "A3 single 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T19:48:06.628Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:50:37.312", "kind": "record", "trial": "A3 single 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T19:50:36.657Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:51:42.482", "kind": "record", "trial": "A3 single 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25.5, "updatedAt": "2026-12-20T19:51:41.618Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:51:47.052", "kind": "record", "trial": "A3 single 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T19:51:46.634Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:53:03.965", "kind": "trial_end", "trial": "A3 single 63/77"}
+{"t": "2026-12-20T13:53:03.966", "kind": "trial_start", "trial": "A4 single 64/76"}
+{"t": "2026-12-20T13:53:05.414", "kind": "call", "trial": "A4 single 64/76", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 64, "target_temp_high": 76}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T13:53:05.807", "kind": "record", "trial": "A4 single 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T19:51:46.634Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:53:06.950", "kind": "record", "trial": "A4 single 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T19:53:06.576Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:54:01.674", "kind": "record", "trial": "A4 single 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 25, "updatedAt": "2026-12-20T19:54:01.576Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:54:07.375", "kind": "record", "trial": "A4 single 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T19:54:06.597Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:55:33.969", "kind": "trial_end", "trial": "A4 single 64/76"}
+{"t": "2026-12-20T13:55:33.970", "kind": "trial_start", "trial": "B1 gap0 61/79 then 64/76"}
+{"t": "2026-12-20T13:55:35.353", "kind": "call", "trial": "B1 gap0 61/79 then 64/76", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 61, "target_temp_high": 79}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T13:55:37.606", "kind": "record", "trial": "B1 gap0 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T19:55:36.648Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:55:39.876", "kind": "record", "trial": "B1 gap0 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T19:55:36.648Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:55:40.499", "kind": "call", "trial": "B1 gap0 61/79 then 64/76", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 64, "target_temp_high": 76}, "status": 200, "secs": 6.5}
+{"t": "2026-12-20T13:55:42.153", "kind": "record", "trial": "B1 gap0 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T19:55:41.556Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:58:03.973", "kind": "trial_end", "trial": "B1 gap0 61/79 then 64/76"}
+{"t": "2026-12-20T13:58:03.974", "kind": "trial_start", "trial": "B2 gap3 62/78 then 65/75"}
+{"t": "2026-12-20T13:58:05.428", "kind": "call", "trial": "B2 gap3 62/78 then 65/75", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 62, "target_temp_high": 78}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T13:58:06.001", "kind": "record", "trial": "B2 gap3 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T19:55:41.556Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:58:07.120", "kind": "record", "trial": "B2 gap3 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T19:58:06.626Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:58:10.500", "kind": "call", "trial": "B2 gap3 62/78 then 65/75", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 65, "target_temp_high": 75}, "status": 200, "secs": 3.5}
+{"t": "2026-12-20T13:58:10.557", "kind": "record", "trial": "B2 gap3 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T19:58:06.626Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:58:11.713", "kind": "record", "trial": "B2 gap3 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T19:58:11.641Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:58:17.463", "kind": "record", "trial": "B2 gap3 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T19:58:16.594Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T13:58:36.971", "kind": "record", "trial": "B2 gap3 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T19:58:36.598Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:00:33.977", "kind": "trial_end", "trial": "B2 gap3 62/78 then 65/75"}
+{"t": "2026-12-20T14:00:33.978", "kind": "trial_start", "trial": "B3 gap8 63/77 then 60/80"}
+{"t": "2026-12-20T14:00:35.431", "kind": "call", "trial": "B3 gap8 63/77 then 60/80", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 63, "target_temp_high": 77}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:00:35.800", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T19:58:36.598Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:00:36.972", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:00:36.625Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:00:41.863", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:00:41.679Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:00:43.265", "kind": "call", "trial": "B3 gap8 63/77 then 60/80", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 60, "target_temp_high": 80}, "status": 200, "secs": 1.3}
+{"t": "2026-12-20T14:00:44.161", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:00:41.679Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:00:47.580", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:00:46.644Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:00:52.180", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:00:51.582Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:01:47.148", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:01:46.651Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:01:51.715", "kind": "record", "trial": "B3 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:01:51.584Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:03:03.981", "kind": "trial_end", "trial": "B3 gap8 63/77 then 60/80"}
+{"t": "2026-12-20T14:03:03.981", "kind": "trial_start", "trial": "B4 gap12 64/76 then 61/79"}
+{"t": "2026-12-20T14:03:05.435", "kind": "call", "trial": "B4 gap12 64/76 then 61/79", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 64, "target_temp_high": 76}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:03:06.223", "kind": "record", "trial": "B4 gap12 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:01:51.584Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:03:07.366", "kind": "record", "trial": "B4 gap12 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:03:06.670Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:03:11.997", "kind": "record", "trial": "B4 gap12 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:03:11.599Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:03:17.283", "kind": "call", "trial": "B4 gap12 64/76 then 61/79", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 61, "target_temp_high": 79}, "status": 200, "secs": 1.3}
+{"t": "2026-12-20T14:03:17.710", "kind": "record", "trial": "B4 gap12 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:03:16.599Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:03:22.305", "kind": "record", "trial": "B4 gap12 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:03:21.649Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:04:06.957", "kind": "record", "trial": "B4 gap12 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26.5, "updatedAt": "2026-12-20T20:04:06.622Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:04:12.672", "kind": "record", "trial": "B4 gap12 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:04:11.646Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:05:33.985", "kind": "trial_end", "trial": "B4 gap12 64/76 then 61/79"}
+{"t": "2026-12-20T14:05:33.985", "kind": "trial_start", "trial": "B5 gap20 65/75 then 62/78"}
+{"t": "2026-12-20T14:05:35.472", "kind": "call", "trial": "B5 gap20 65/75 then 62/78", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 65, "target_temp_high": 75}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:05:36.168", "kind": "record", "trial": "B5 gap20 65/75 then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:04:11.646Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:05:37.314", "kind": "record", "trial": "B5 gap20 65/75 then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:05:36.585Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:05:55.259", "kind": "call", "trial": "B5 gap20 65/75 then 62/78", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 62, "target_temp_high": 78}, "status": 200, "secs": 1.3}
+{"t": "2026-12-20T14:05:55.581", "kind": "record", "trial": "B5 gap20 65/75 then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:05:36.585Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:05:56.730", "kind": "record", "trial": "B5 gap20 65/75 then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:05:56.624Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:06:17.394", "kind": "record", "trial": "B5 gap20 65/75 then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 26, "updatedAt": "2026-12-20T20:06:16.572Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:06:21.979", "kind": "record", "trial": "B5 gap20 65/75 then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:06:21.616Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:08:03.988", "kind": "trial_end", "trial": "B5 gap20 65/75 then 62/78"}
+{"t": "2026-12-20T14:08:03.989", "kind": "trial_start", "trial": "B6 gap30 60/80 then 63/77"}
+{"t": "2026-12-20T14:08:05.433", "kind": "call", "trial": "B6 gap30 60/80 then 63/77", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 60, "target_temp_high": 80}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:08:06.028", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:06:21.616Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:08:07.177", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:08:06.579Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:08:11.769", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:08:11.650Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:08:35.469", "kind": "call", "trial": "B6 gap30 60/80 then 63/77", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 63, "target_temp_high": 77}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:08:35.849", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:08:11.650Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:08:36.987", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:08:36.613Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:08:47.318", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:08:46.650Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:09:42.305", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 26.5, "updatedAt": "2026-12-20T20:09:41.660Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:09:46.889", "kind": "record", "trial": "B6 gap30 60/80 then 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:09:46.573Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:10:33.991", "kind": "trial_end", "trial": "B6 gap30 60/80 then 63/77"}
+{"t": "2026-12-20T14:10:33.992", "kind": "trial_start", "trial": "B7 gap45 61/79 then 64/76"}
+{"t": "2026-12-20T14:10:35.462", "kind": "call", "trial": "B7 gap45 61/79 then 64/76", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 61, "target_temp_high": 79}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:10:36.184", "kind": "record", "trial": "B7 gap45 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:09:46.573Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:10:37.340", "kind": "record", "trial": "B7 gap45 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:10:36.677Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:10:56.813", "kind": "record", "trial": "B7 gap45 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 26, "updatedAt": "2026-12-20T20:10:56.643Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:11:20.451", "kind": "call", "trial": "B7 gap45 61/79 then 64/76", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 64, "target_temp_high": 76}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:11:20.858", "kind": "record", "trial": "B7 gap45 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:10:56.643Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:11:22.011", "kind": "record", "trial": "B7 gap45 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:11:21.668Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:11:27.747", "kind": "record", "trial": "B7 gap45 61/79 then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:11:26.635Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:13:03.994", "kind": "trial_end", "trial": "B7 gap45 61/79 then 64/76"}
+{"t": "2026-12-20T14:13:03.994", "kind": "trial_start", "trial": "B8 gap0 62/78 then 65/75"}
+{"t": "2026-12-20T14:13:05.409", "kind": "call", "trial": "B8 gap0 62/78 then 65/75", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 62, "target_temp_high": 78}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:13:07.470", "kind": "record", "trial": "B8 gap0 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:13:06.607Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:13:10.555", "kind": "call", "trial": "B8 gap0 62/78 then 65/75", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 65, "target_temp_high": 75}, "status": 200, "secs": 6.5}
+{"t": "2026-12-20T14:13:10.894", "kind": "record", "trial": "B8 gap0 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:13:06.607Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:13:12.035", "kind": "record", "trial": "B8 gap0 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:13:11.638Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:13:16.617", "kind": "record", "trial": "B8 gap0 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:13:16.574Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:14:06.782", "kind": "record", "trial": "B8 gap0 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24.5, "updatedAt": "2026-12-20T20:14:06.622Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:14:12.499", "kind": "record", "trial": "B8 gap0 62/78 then 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:14:11.584Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:15:33.998", "kind": "trial_end", "trial": "B8 gap0 62/78 then 65/75"}
+{"t": "2026-12-20T14:15:33.998", "kind": "trial_start", "trial": "B9 gap8 63/77 then 60/80"}
+{"t": "2026-12-20T14:15:35.444", "kind": "call", "trial": "B9 gap8 63/77 then 60/80", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 63, "target_temp_high": 77}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:15:35.979", "kind": "record", "trial": "B9 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:14:11.584Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:15:37.123", "kind": "record", "trial": "B9 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:15:36.607Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:15:41.682", "kind": "record", "trial": "B9 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:15:41.633Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:15:43.277", "kind": "call", "trial": "B9 gap8 63/77 then 60/80", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 60, "target_temp_high": 80}, "status": 200, "secs": 1.3}
+{"t": "2026-12-20T14:15:43.981", "kind": "record", "trial": "B9 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:15:41.633Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:15:47.386", "kind": "record", "trial": "B9 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:15:46.580Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:16:17.133", "kind": "record", "trial": "B9 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 24, "updatedAt": "2026-12-20T20:16:16.648Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:16:21.704", "kind": "record", "trial": "B9 gap8 63/77 then 60/80", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:16:21.664Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:18:04.002", "kind": "trial_end", "trial": "B9 gap8 63/77 then 60/80"}
+{"t": "2026-12-20T14:18:04.002", "kind": "trial_start", "trial": "B10 gap20 64/76 then 61/79"}
+{"t": "2026-12-20T14:18:05.463", "kind": "call", "trial": "B10 gap20 64/76 then 61/79", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 64, "target_temp_high": 76}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:18:05.687", "kind": "record", "trial": "B10 gap20 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:16:21.664Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:18:06.848", "kind": "record", "trial": "B10 gap20 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:18:06.649Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:18:25.446", "kind": "call", "trial": "B10 gap20 64/76 then 61/79", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 61, "target_temp_high": 79}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:18:26.345", "kind": "record", "trial": "B10 gap20 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:18:06.649Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:18:27.485", "kind": "record", "trial": "B10 gap20 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:18:26.682Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:18:37.803", "kind": "record", "trial": "B10 gap20 64/76 then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:18:36.641Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:20:34.005", "kind": "trial_end", "trial": "B10 gap20 64/76 then 61/79"}
+{"t": "2026-12-20T14:20:34.005", "kind": "trial_start", "trial": "C1 prep heat"}
+{"t": "2026-12-20T14:20:35.453", "kind": "call", "trial": "C1 prep heat", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat"}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:20:35.501", "kind": "record", "trial": "C1 prep heat", "operationMode": "heat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:18:36.641Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:20:37.779", "kind": "record", "trial": "C1 prep heat", "operationMode": "heat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:20:36.625Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:21:34.007", "kind": "trial_end", "trial": "C1 prep heat"}
+{"t": "2026-12-20T14:21:34.007", "kind": "trial_start", "trial": "C1 heat_cool then 62/78"}
+{"t": "2026-12-20T14:21:35.386", "kind": "call", "trial": "C1 heat_cool then 62/78", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat_cool"}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:21:37.183", "kind": "record", "trial": "C1 heat_cool then 62/78", "operationMode": "auto", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:21:36.621Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:21:40.550", "kind": "call", "trial": "C1 heat_cool then 62/78", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 62, "target_temp_high": 78}, "status": 200, "secs": 6.5}
+{"t": "2026-12-20T14:21:40.589", "kind": "record", "trial": "C1 heat_cool then 62/78", "operationMode": "auto", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:21:36.621Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:21:42.887", "kind": "record", "trial": "C1 heat_cool then 62/78", "operationMode": "auto", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:21:41.616Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:21:47.433", "kind": "record", "trial": "C1 heat_cool then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:21:46.685Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:21:57.682", "kind": "record", "trial": "C1 heat_cool then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:21:56.618Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:23:07.244", "kind": "record", "trial": "C1 heat_cool then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:23:06.621Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:23:11.826", "kind": "record", "trial": "C1 heat_cool then 62/78", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:23:11.644Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:24:04.010", "kind": "trial_end", "trial": "C1 heat_cool then 62/78"}
+{"t": "2026-12-20T14:24:04.010", "kind": "trial_start", "trial": "C2 prep heat"}
+{"t": "2026-12-20T14:24:06.113", "kind": "call", "trial": "C2 prep heat", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat"}, "status": 200, "secs": 2.1}
+{"t": "2026-12-20T14:24:06.583", "kind": "record", "trial": "C2 prep heat", "operationMode": "heat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:23:11.644Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:24:07.716", "kind": "record", "trial": "C2 prep heat", "operationMode": "heat", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:24:06.630Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:25:04.012", "kind": "trial_end", "trial": "C2 prep heat"}
+{"t": "2026-12-20T14:25:04.013", "kind": "trial_start", "trial": "C2 heat_cool then 64/76"}
+{"t": "2026-12-20T14:25:05.414", "kind": "call", "trial": "C2 heat_cool then 64/76", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat_cool"}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:25:07.035", "kind": "record", "trial": "C2 heat_cool then 64/76", "operationMode": "auto", "power": 1, "spHeat": 16.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:25:06.606Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:25:10.568", "kind": "call", "trial": "C2 heat_cool then 64/76", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 64, "target_temp_high": 76}, "status": 200, "secs": 6.5}
+{"t": "2026-12-20T14:25:11.601", "kind": "record", "trial": "C2 heat_cool then 64/76", "operationMode": "auto", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:25:06.606Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:25:12.735", "kind": "record", "trial": "C2 heat_cool then 64/76", "operationMode": "auto", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:25:11.628Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:25:17.276", "kind": "record", "trial": "C2 heat_cool then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:25:16.654Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:25:42.410", "kind": "record", "trial": "C2 heat_cool then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 16.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:25:41.668Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:26:37.119", "kind": "record", "trial": "C2 heat_cool then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 25.5, "updatedAt": "2026-12-20T20:26:36.677Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:26:42.848", "kind": "record", "trial": "C2 heat_cool then 64/76", "operationMode": "autoHeat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:26:41.707Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:27:34.016", "kind": "trial_end", "trial": "C2 heat_cool then 64/76"}
+{"t": "2026-12-20T14:27:34.016", "kind": "trial_start", "trial": "C3 prep heat"}
+{"t": "2026-12-20T14:27:35.488", "kind": "call", "trial": "C3 prep heat", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat"}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:27:36.531", "kind": "record", "trial": "C3 prep heat", "operationMode": "heat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:26:41.707Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:27:37.678", "kind": "record", "trial": "C3 prep heat", "operationMode": "heat", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:27:36.625Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:28:34.018", "kind": "trial_end", "trial": "C3 prep heat"}
+{"t": "2026-12-20T14:28:34.018", "kind": "trial_start", "trial": "C3 heat_cool then 61/79"}
+{"t": "2026-12-20T14:28:35.423", "kind": "call", "trial": "C3 heat_cool then 61/79", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat_cool"}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:28:37.167", "kind": "record", "trial": "C3 heat_cool then 61/79", "operationMode": "auto", "power": 1, "spHeat": 17.5, "spCool": 24.5, "updatedAt": "2026-12-20T20:28:36.644Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:28:40.576", "kind": "call", "trial": "C3 heat_cool then 61/79", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "target_temp_low": 61, "target_temp_high": 79}, "status": 200, "secs": 6.5}
+{"t": "2026-12-20T14:28:40.580", "kind": "record", "trial": "C3 heat_cool then 61/79", "operationMode": "auto", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:28:36.644Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:28:42.884", "kind": "record", "trial": "C3 heat_cool then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:28:41.712Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:29:06.857", "kind": "record", "trial": "C3 heat_cool then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 24.5, "updatedAt": "2026-12-20T20:29:06.625Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:29:12.630", "kind": "record", "trial": "C3 heat_cool then 61/79", "operationMode": "autoHeat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:29:11.676Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:31:04.022", "kind": "trial_end", "trial": "C3 heat_cool then 61/79"}
+{"t": "2026-12-20T14:31:04.022", "kind": "trial_start", "trial": "D1 prep heat"}
+{"t": "2026-12-20T14:31:05.499", "kind": "call", "trial": "D1 prep heat", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat"}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:31:05.900", "kind": "record", "trial": "D1 prep heat", "operationMode": "heat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:29:11.676Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:31:07.032", "kind": "record", "trial": "D1 prep heat", "operationMode": "heat", "power": 1, "spHeat": 16, "spCool": 26, "updatedAt": "2026-12-20T20:31:06.777Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:32:04.023", "kind": "trial_end", "trial": "D1 prep heat"}
+{"t": "2026-12-20T14:32:04.023", "kind": "trial_start", "trial": "D1 combined heat_cool 63/77"}
+{"t": "2026-12-20T14:32:05.469", "kind": "call", "trial": "D1 combined heat_cool 63/77", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat_cool", "target_temp_low": 63, "target_temp_high": 77}, "status": 200, "secs": 1.4}
+{"t": "2026-12-20T14:32:06.371", "kind": "record", "trial": "D1 combined heat_cool 63/77", "operationMode": "auto", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:31:06.777Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:32:07.505", "kind": "record", "trial": "D1 combined heat_cool 63/77", "operationMode": "auto", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:32:06.643Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:32:12.053", "kind": "record", "trial": "D1 combined heat_cool 63/77", "operationMode": "auto", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:32:11.685Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:32:37.214", "kind": "record", "trial": "D1 combined heat_cool 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 26, "updatedAt": "2026-12-20T20:32:36.623Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:32:41.772", "kind": "record", "trial": "D1 combined heat_cool 63/77", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:32:41.664Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:34:34.027", "kind": "trial_end", "trial": "D1 combined heat_cool 63/77"}
+{"t": "2026-12-20T14:34:34.027", "kind": "trial_start", "trial": "D2 prep heat"}
+{"t": "2026-12-20T14:34:35.493", "kind": "call", "trial": "D2 prep heat", "service": "climate.set_hvac_mode", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat"}, "status": 200, "secs": 1.5}
+{"t": "2026-12-20T14:34:35.789", "kind": "record", "trial": "D2 prep heat", "operationMode": "heat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:32:41.664Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:34:36.924", "kind": "record", "trial": "D2 prep heat", "operationMode": "heat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:34:36.659Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:35:34.029", "kind": "trial_end", "trial": "D2 prep heat"}
+{"t": "2026-12-20T14:35:34.029", "kind": "trial_start", "trial": "D2 combined heat_cool 65/75"}
+{"t": "2026-12-20T14:35:35.614", "kind": "call", "trial": "D2 combined heat_cool 65/75", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat_cool", "target_temp_low": 65, "target_temp_high": 75}, "status": 200, "secs": 1.6}
+{"t": "2026-12-20T14:35:36.265", "kind": "record", "trial": "D2 combined heat_cool 65/75", "operationMode": "auto", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:34:36.659Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:35:37.407", "kind": "record", "trial": "D2 combined heat_cool 65/75", "operationMode": "auto", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:35:36.668Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:35:41.960", "kind": "record", "trial": "D2 combined heat_cool 65/75", "operationMode": "auto", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:35:41.706Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:35:45.396", "kind": "record", "trial": "D2 combined heat_cool 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 18, "spCool": 24, "updatedAt": "2026-12-20T20:35:41.706Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:35:47.661", "kind": "record", "trial": "D2 combined heat_cool 65/75", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 25, "updatedAt": "2026-12-20T20:35:46.618Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:38:04.033", "kind": "trial_end", "trial": "D2 combined heat_cool 65/75"}
+{"t": "2026-12-20T14:38:05.957", "kind": "call", "trial": "restore", "service": "climate.set_temperature", "data": {"entity_id": "climate.second_floor", "hvac_mode": "heat_cool", "target_temp_low": 60, "target_temp_high": 80}, "status": 200, "secs": 1.9}
+{"t": "2026-12-20T14:38:07.044", "kind": "record", "trial": "restore", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:38:06.704Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:38:17.360", "kind": "record", "trial": "restore", "operationMode": "autoHeat", "power": 1, "spHeat": 17, "spCool": 26.5, "updatedAt": "2026-12-20T20:38:16.649Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:39:16.819", "kind": "record", "trial": "restore", "operationMode": "autoHeat", "power": 1, "spHeat": 15.5, "spCool": 26.5, "updatedAt": "2026-12-20T20:39:16.732Z", "connected": true, "roomTemp": 21}
+{"t": "2026-12-20T14:40:06.102", "kind": "call", "trial": "restore", "service": "automation.turn_on", "data": {"entity_id": "automation.thermostat_vacation_restore_heat_cool_on_reconnect"}, "status": 200, "secs": 0.1}
+{"t": "2026-12-20T14:40:06.364", "kind": "end", "trial": "restore", "guard": "on", "state": "heat_cool", "low": 60, "high": 80}

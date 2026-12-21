@@ -1,0 +1,395 @@
+{"t": "2026-12-20T17:02:20.418", "kind": "login", "trial": "setup"}
+{"t": "2026-12-20T17:02:20.841", "kind": "event", "trial": "setup", "event": "subscribed", "payload": "('Successfully subscribed to: <kumo-user-id>',)"}
+{"t": "2026-12-20T17:02:20.853", "kind": "report", "trial": "setup", "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:01:50.276"}
+{"t": "2026-12-20T17:02:20.860", "kind": "event", "trial": "setup", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:02:20.916", "kind": "ha_call", "trial": "setup", "service": "automation.turn_off", "status": 200}
+{"t": "2026-12-20T17:02:20.918", "kind": "trial_start", "trial": "T1 single", "a": [16.5, 25.5], "b": [16, 26]}
+{"t": "2026-12-20T17:02:21.001", "kind": "send", "trial": "T1 single", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T17:02:21.395", "kind": "report", "trial": "T1 single", "mode": "autoCool", "sp": [16, 26], "upd": "23:02:21.356"}
+{"t": "2026-12-20T17:02:21.915", "kind": "report", "trial": "T1 single", "mode": "autoCool", "sp": [16, 26], "upd": "23:02:21.882"}
+{"t": "2026-12-20T17:02:26.908", "kind": "report", "trial": "T1 single", "mode": "autoCool", "sp": [16, 26], "upd": "23:02:26.883"}
+{"t": "2026-12-20T17:03:21.946", "kind": "report", "trial": "T1 single", "mode": "autoCool", "sp": [16, 26.5], "upd": "23:03:21.920"}
+{"t": "2026-12-20T17:03:26.960", "kind": "report", "trial": "T1 single", "mode": "autoCool", "sp": [16, 26], "upd": "23:03:26.934"}
+{"t": "2026-12-20T17:04:21.459", "kind": "event", "trial": "T1 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:04:21.992", "kind": "report", "trial": "T1 single", "mode": "autoCool", "sp": [16, 26], "upd": "23:04:21.957"}
+{"t": "2026-12-20T17:04:22.056", "kind": "fresh", "trial": "T1 single", "why": "after 120 s", "ok": true, "secs": 1.0, "mode": "autoCool", "sp": [16, 26], "upd": "23:04:21.957"}
+{"t": "2026-12-20T17:04:22.057", "kind": "check", "trial": "T1 single", "target": [16, 26], "last_report": [16, 26], "fresh": [16, 26], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T17:04:22.058", "kind": "trial_start", "trial": "T2 pair5", "a": [17.5, 24.5], "b": [17, 25]}
+{"t": "2026-12-20T17:04:22.344", "kind": "send", "trial": "T2 pair5", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T17:04:27.136", "kind": "send", "trial": "T2 pair5", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T17:05:36.908", "kind": "report", "trial": "T2 pair5", "mode": "autoCool", "sp": [17, 25], "upd": "23:04:55.815"}
+{"t": "2026-12-20T17:06:27.587", "kind": "report", "trial": "T2 pair5", "mode": "autoCool", "sp": [17, 25], "upd": "23:05:55.845"}
+{"t": "2026-12-20T17:06:27.597", "kind": "event", "trial": "T2 pair5", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:06:27.649", "kind": "fresh", "trial": "T2 pair5", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [17, 25], "upd": "23:05:55.845"}
+{"t": "2026-12-20T17:06:27.650", "kind": "check", "trial": "T2 pair5", "target": [17, 25], "last_report": [17, 25], "fresh": [17, 25], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T17:06:27.651", "kind": "trial_start", "trial": "T3 single", "a": [16, 26], "b": [18, 24]}
+{"t": "2026-12-20T17:06:27.965", "kind": "send", "trial": "T3 single", "commands": {"spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T17:06:28.130", "kind": "report", "trial": "T3 single", "mode": "autoCool", "sp": [18, 24], "upd": "23:06:28.096"}
+{"t": "2026-12-20T17:08:28.409", "kind": "report", "trial": "T3 single", "mode": "autoCool", "sp": [18, 24], "upd": "23:07:55.809"}
+{"t": "2026-12-20T17:08:28.416", "kind": "event", "trial": "T3 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:08:28.479", "kind": "fresh", "trial": "T3 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [18, 24], "upd": "23:07:55.809"}
+{"t": "2026-12-20T17:08:28.480", "kind": "check", "trial": "T3 single", "target": [18, 24], "last_report": [18, 24], "fresh": [18, 24], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T17:08:28.481", "kind": "trial_start", "trial": "T4 pair20", "a": [17, 25], "b": [15.5, 26.5]}
+{"t": "2026-12-20T17:08:28.773", "kind": "send", "trial": "T4 pair20", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T17:08:28.940", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [17, 25], "upd": "23:08:28.915"}
+{"t": "2026-12-20T17:08:48.789", "kind": "send", "trial": "T4 pair20", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T17:09:02.203", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:08:55.865"}
+{"t": "2026-12-20T17:10:49.249", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [17, 25], "upd": "23:09:55.805"}
+{"t": "2026-12-20T17:10:49.273", "kind": "event", "trial": "T4 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:10:49.325", "kind": "fresh", "trial": "T4 pair20", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [17, 25], "upd": "23:09:55.805"}
+{"t": "2026-12-20T17:10:49.327", "kind": "check", "trial": "T4 pair20", "target": [15.5, 26.5], "last_report": [15.5, 26.5], "fresh": [17, 25], "stale_last": false, "fresh_ok": false}
+{"t": "2026-12-20T17:10:49.801", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [17, 25], "upd": "23:10:49.773"}
+{"t": "2026-12-20T17:13:49.655", "kind": "login", "trial": "T4 pair20"}
+{"t": "2026-12-20T17:13:50.093", "kind": "event", "trial": "T4 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:13:50.613", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [17, 25], "upd": "23:13:50.590"}
+{"t": "2026-12-20T17:13:50.678", "kind": "fresh", "trial": "T4 pair20", "why": "lost? +3min", "ok": true, "secs": 1.0, "mode": "autoCool", "sp": [17, 25], "upd": "23:13:50.590"}
+{"t": "2026-12-20T17:16:49.772", "kind": "event", "trial": "T4 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:16:50.292", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [17, 25], "upd": "23:16:50.270"}
+{"t": "2026-12-20T17:16:50.357", "kind": "fresh", "trial": "T4 pair20", "why": "lost? +6min", "ok": true, "secs": 1.0, "mode": "autoCool", "sp": [17, 25], "upd": "23:16:50.270"}
+{"t": "2026-12-20T17:20:49.778", "kind": "event", "trial": "T4 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:20:50.305", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [17, 25], "upd": "23:20:50.281"}
+{"t": "2026-12-20T17:20:50.368", "kind": "fresh", "trial": "T4 pair20", "why": "lost? +10min", "ok": true, "secs": 1.0, "mode": "autoCool", "sp": [17, 25], "upd": "23:20:50.281"}
+{"t": "2026-12-20T17:25:49.665", "kind": "login", "trial": "T4 pair20"}
+{"t": "2026-12-20T17:25:50.097", "kind": "event", "trial": "T4 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:25:50.644", "kind": "report", "trial": "T4 pair20", "mode": "autoCool", "sp": [17, 25], "upd": "23:25:50.598"}
+{"t": "2026-12-20T17:25:50.711", "kind": "fresh", "trial": "T4 pair20", "why": "lost? +15min", "ok": true, "secs": 1.0, "mode": "autoCool", "sp": [17, 25], "upd": "23:25:50.598"}
+{"t": "2026-12-20T17:25:50.713", "kind": "verdict", "trial": "T4 pair20", "result": "LOST: still wrong 15 min after"}
+{"t": "2026-12-20T17:25:50.803", "kind": "send", "trial": "T4 resend", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T17:25:57.183", "kind": "report", "trial": "T4 resend", "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:25:57.042"}
+{"t": "2026-12-20T17:27:51.242", "kind": "report", "trial": "T4 resend", "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:27:51.218"}
+{"t": "2026-12-20T17:27:51.243", "kind": "event", "trial": "T4 resend", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:27:51.305", "kind": "fresh", "trial": "T4 resend", "why": "after resend +0min", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:27:51.218"}
+{"t": "2026-12-20T17:27:51.306", "kind": "verdict", "trial": "T4 resend", "result": "resend fixed it"}
+{"t": "2026-12-20T17:27:51.307", "kind": "trial_start", "trial": "T5 mode", "a": [18, 24], "b": [16.5, 25.5]}
+{"t": "2026-12-20T17:27:51.595", "kind": "send", "trial": "T5 mode", "commands": {"operationMode": "heat"}, "status": 200}
+{"t": "2026-12-20T17:27:51.763", "kind": "report", "trial": "T5 mode", "mode": "heat", "sp": [15.5, 26.5], "upd": "23:27:51.740"}
+{"t": "2026-12-20T17:28:31.919", "kind": "send", "trial": "T5 mode", "commands": {"operationMode": "auto", "spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T17:28:36.700", "kind": "send", "trial": "T5 mode", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T17:28:37.192", "kind": "report", "trial": "T5 mode", "mode": "auto", "sp": [16.5, 25.5], "upd": "23:27:56.806"}
+{"t": "2026-12-20T17:29:07.194", "kind": "report", "trial": "T5 mode", "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:28:56.807"}
+{"t": "2026-12-20T17:30:37.159", "kind": "report", "trial": "T5 mode", "mode": "autoCool", "sp": [18, 24], "upd": "23:29:56.807"}
+{"t": "2026-12-20T17:30:37.167", "kind": "event", "trial": "T5 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:30:37.221", "kind": "fresh", "trial": "T5 mode", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [18, 24], "upd": "23:29:56.807"}
+{"t": "2026-12-20T17:30:37.222", "kind": "check", "trial": "T5 mode", "target": [16.5, 25.5], "last_report": [16.5, 25.5], "fresh": [18, 24], "stale_last": false, "fresh_ok": false}
+{"t": "2026-12-20T17:30:37.694", "kind": "report", "trial": "T5 mode", "mode": "autoCool", "sp": [18, 24], "upd": "23:30:37.670"}
+{"t": "2026-12-20T17:33:37.674", "kind": "event", "trial": "T5 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:33:38.196", "kind": "report", "trial": "T5 mode", "mode": "autoCool", "sp": [18, 24], "upd": "23:33:38.176"}
+{"t": "2026-12-20T17:33:38.264", "kind": "fresh", "trial": "T5 mode", "why": "lost? +3min", "ok": true, "secs": 1.0, "mode": "autoCool", "sp": [18, 24], "upd": "23:33:38.176"}
+{"t": "2026-12-20T17:36:37.541", "kind": "login", "trial": "T5 mode"}
+{"t": "2026-12-20T17:36:37.996", "kind": "event", "trial": "T5 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:36:38.522", "kind": "report", "trial": "T5 mode", "mode": "autoCool", "sp": [18, 24], "upd": "23:36:38.496"}
+{"t": "2026-12-20T17:36:38.590", "kind": "fresh", "trial": "T5 mode", "why": "lost? +6min", "ok": true, "secs": 1.0, "mode": "autoCool", "sp": [18, 24], "upd": "23:36:38.496"}
+{"t": "2026-12-20T17:40:37.728", "kind": "event", "trial": "T5 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:40:38.250", "kind": "report", "trial": "T5 mode", "mode": "autoCool", "sp": [18, 24], "upd": "23:40:38.228"}
+{"t": "2026-12-20T17:40:38.314", "kind": "fresh", "trial": "T5 mode", "why": "lost? +10min", "ok": true, "secs": 1.1, "mode": "autoCool", "sp": [18, 24], "upd": "23:40:38.228"}
+{"t": "2026-12-20T17:45:37.699", "kind": "event", "trial": "T5 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:45:38.236", "kind": "report", "trial": "T5 mode", "mode": "autoCool", "sp": [18, 24], "upd": "23:45:38.200"}
+{"t": "2026-12-20T17:45:38.302", "kind": "fresh", "trial": "T5 mode", "why": "lost? +15min", "ok": true, "secs": 1.1, "mode": "autoCool", "sp": [18, 24], "upd": "23:45:38.200"}
+{"t": "2026-12-20T17:45:38.304", "kind": "verdict", "trial": "T5 mode", "result": "LOST: still wrong 15 min after"}
+{"t": "2026-12-20T17:45:38.605", "kind": "send", "trial": "T5 resend", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T17:46:02.177", "kind": "report", "trial": "T5 resend", "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:45:56.811"}
+{"t": "2026-12-20T17:47:38.922", "kind": "login", "trial": "T5 resend"}
+{"t": "2026-12-20T17:47:39.348", "kind": "report", "trial": "T5 resend", "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:46:56.804"}
+{"t": "2026-12-20T17:47:39.357", "kind": "event", "trial": "T5 resend", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:47:39.413", "kind": "fresh", "trial": "T5 resend", "why": "after resend +0min", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:46:56.804"}
+{"t": "2026-12-20T17:47:39.414", "kind": "verdict", "trial": "T5 resend", "result": "resend fixed it"}
+{"t": "2026-12-20T17:47:39.415", "kind": "trial_start", "trial": "T6 single", "a": [15.5, 26.5], "b": [17.5, 24.5]}
+{"t": "2026-12-20T17:47:39.496", "kind": "send", "trial": "T6 single", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T17:47:39.884", "kind": "report", "trial": "T6 single", "mode": "autoCool", "sp": [17.5, 24.5], "upd": "23:47:39.856"}
+{"t": "2026-12-20T17:48:22.161", "kind": "report", "trial": "T6 single", "mode": "autoCool", "sp": [17.5, 24.5], "upd": "23:47:57.169"}
+{"t": "2026-12-20T17:49:39.910", "kind": "report", "trial": "T6 single", "mode": "autoCool", "sp": [17.5, 24.5], "upd": "23:48:57.799"}
+{"t": "2026-12-20T17:49:39.917", "kind": "event", "trial": "T6 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:49:39.978", "kind": "fresh", "trial": "T6 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [17.5, 24.5], "upd": "23:48:57.799"}
+{"t": "2026-12-20T17:49:39.979", "kind": "check", "trial": "T6 single", "target": [17.5, 24.5], "last_report": [17.5, 24.5], "fresh": [17.5, 24.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T17:49:39.980", "kind": "trial_start", "trial": "T7 pair1", "a": [16.5, 25.5], "b": [16, 26]}
+{"t": "2026-12-20T17:49:40.286", "kind": "send", "trial": "T7 pair1", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T17:49:40.435", "kind": "report", "trial": "T7 pair1", "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:49:40.415"}
+{"t": "2026-12-20T17:49:41.066", "kind": "send", "trial": "T7 pair1", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T17:50:32.019", "kind": "report", "trial": "T7 pair1", "mode": "autoCool", "sp": [16, 26], "upd": "23:49:57.803"}
+{"t": "2026-12-20T17:51:41.516", "kind": "report", "trial": "T7 pair1", "mode": "autoCool", "sp": [16, 26], "upd": "23:50:57.801"}
+{"t": "2026-12-20T17:51:41.546", "kind": "event", "trial": "T7 pair1", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:51:41.581", "kind": "fresh", "trial": "T7 pair1", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [16, 26], "upd": "23:50:57.801"}
+{"t": "2026-12-20T17:51:41.582", "kind": "check", "trial": "T7 pair1", "target": [16, 26], "last_report": [16, 26], "fresh": [16, 26], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T17:51:41.583", "kind": "trial_start", "trial": "T8 pair10", "a": [17.5, 24.5], "b": [17, 25]}
+{"t": "2026-12-20T17:51:41.874", "kind": "send", "trial": "T8 pair10", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T17:51:42.074", "kind": "report", "trial": "T8 pair10", "mode": "autoCool", "sp": [17.5, 24.5], "upd": "23:51:42.053"}
+{"t": "2026-12-20T17:51:51.669", "kind": "send", "trial": "T8 pair10", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T17:53:52.120", "kind": "report", "trial": "T8 pair10", "mode": "autoCool", "sp": [17, 25], "upd": "23:51:58.339"}
+{"t": "2026-12-20T17:53:52.134", "kind": "event", "trial": "T8 pair10", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:53:52.200", "kind": "fresh", "trial": "T8 pair10", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [17, 25], "upd": "23:51:58.339"}
+{"t": "2026-12-20T17:53:52.201", "kind": "check", "trial": "T8 pair10", "target": [17, 25], "last_report": [17.5, 24.5], "fresh": [17, 25], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T17:53:52.202", "kind": "verdict", "trial": "T8 pair10", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T17:53:52.203", "kind": "trial_start", "trial": "T9 single", "a": [16, 26], "b": [18, 24]}
+{"t": "2026-12-20T17:53:52.517", "kind": "send", "trial": "T9 single", "commands": {"spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T17:53:52.666", "kind": "report", "trial": "T9 single", "mode": "autoCool", "sp": [18, 24], "upd": "23:53:52.634"}
+{"t": "2026-12-20T17:55:11.997", "kind": "report", "trial": "T9 single", "mode": "autoCool", "sp": [18, 25], "upd": "23:54:59.810"}
+{"t": "2026-12-20T17:55:52.948", "kind": "report", "trial": "T9 single", "mode": "autoCool", "sp": [18, 24], "upd": "23:55:52.926"}
+{"t": "2026-12-20T17:55:52.950", "kind": "event", "trial": "T9 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:55:53.012", "kind": "fresh", "trial": "T9 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [18, 24], "upd": "23:55:52.926"}
+{"t": "2026-12-20T17:55:53.014", "kind": "check", "trial": "T9 single", "target": [18, 24], "last_report": [18, 25], "fresh": [18, 24], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T17:55:53.015", "kind": "verdict", "trial": "T9 single", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T17:55:53.015", "kind": "trial_start", "trial": "T10 pair5", "a": [17, 25], "b": [15.5, 26.5]}
+{"t": "2026-12-20T17:55:53.318", "kind": "send", "trial": "T10 pair5", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T17:55:53.469", "kind": "report", "trial": "T10 pair5", "mode": "autoCool", "sp": [17, 25], "upd": "23:55:53.449"}
+{"t": "2026-12-20T17:55:58.093", "kind": "send", "trial": "T10 pair5", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T17:56:02.238", "kind": "report", "trial": "T10 pair5", "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:56:00.756"}
+{"t": "2026-12-20T17:57:58.406", "kind": "login", "trial": "T10 pair5"}
+{"t": "2026-12-20T17:57:58.847", "kind": "report", "trial": "T10 pair5", "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:57:00.837"}
+{"t": "2026-12-20T17:57:58.854", "kind": "event", "trial": "T10 pair5", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:57:58.914", "kind": "fresh", "trial": "T10 pair5", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:57:00.837"}
+{"t": "2026-12-20T17:57:58.915", "kind": "check", "trial": "T10 pair5", "target": [15.5, 26.5], "last_report": [15.5, 26.5], "fresh": [15.5, 26.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T17:57:58.916", "kind": "trial_start", "trial": "T11 single", "a": [18, 24], "b": [16.5, 25.5]}
+{"t": "2026-12-20T17:57:58.992", "kind": "send", "trial": "T11 single", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T17:57:59.377", "kind": "report", "trial": "T11 single", "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:57:59.356"}
+{"t": "2026-12-20T17:59:59.461", "kind": "report", "trial": "T11 single", "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:59:00.827"}
+{"t": "2026-12-20T17:59:59.481", "kind": "event", "trial": "T11 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T17:59:59.528", "kind": "fresh", "trial": "T11 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [16.5, 25.5], "upd": "23:59:00.827"}
+{"t": "2026-12-20T17:59:59.530", "kind": "check", "trial": "T11 single", "target": [16.5, 25.5], "last_report": [16.5, 25.5], "fresh": [16.5, 25.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T17:59:59.531", "kind": "trial_start", "trial": "T12 pair20", "a": [15.5, 26.5], "b": [17.5, 24.5]}
+{"t": "2026-12-20T17:59:59.840", "kind": "send", "trial": "T12 pair20", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:00:00.010", "kind": "report", "trial": "T12 pair20", "mode": "autoCool", "sp": [15.5, 26.5], "upd": "23:59:59.982"}
+{"t": "2026-12-20T18:00:19.829", "kind": "send", "trial": "T12 pair20", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:02:20.287", "kind": "report", "trial": "T12 pair20", "mode": "autoCool", "sp": [17.5, 24.5], "upd": "00:01:01.531"}
+{"t": "2026-12-20T18:02:20.295", "kind": "event", "trial": "T12 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:02:20.354", "kind": "fresh", "trial": "T12 pair20", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoCool", "sp": [17.5, 24.5], "upd": "00:01:01.531"}
+{"t": "2026-12-20T18:02:20.355", "kind": "check", "trial": "T12 pair20", "target": [17.5, 24.5], "last_report": [15.5, 26.5], "fresh": [17.5, 24.5], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T18:02:20.356", "kind": "verdict", "trial": "T12 pair20", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T18:02:20.357", "kind": "trial_start", "trial": "T13 mode", "a": [16.5, 25.5], "b": [16, 26]}
+{"t": "2026-12-20T18:02:20.650", "kind": "send", "trial": "T13 mode", "commands": {"operationMode": "heat"}, "status": 200}
+{"t": "2026-12-20T18:02:20.820", "kind": "report", "trial": "T13 mode", "mode": "heat", "sp": [17.5, 24.5], "upd": "00:02:20.799"}
+{"t": "2026-12-20T18:03:00.954", "kind": "send", "trial": "T13 mode", "commands": {"operationMode": "auto", "spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T18:03:05.739", "kind": "send", "trial": "T13 mode", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T18:03:12.281", "kind": "report", "trial": "T13 mode", "mode": "auto", "sp": [16, 26], "upd": "00:03:02.830"}
+{"t": "2026-12-20T18:05:06.325", "kind": "report", "trial": "T13 mode", "mode": "autoHeat", "sp": [16, 26], "upd": "00:04:02.835"}
+{"t": "2026-12-20T18:05:06.335", "kind": "event", "trial": "T13 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:05:06.390", "kind": "fresh", "trial": "T13 mode", "why": "after 120 s", "ok": true, "secs": 0.6, "mode": "autoHeat", "sp": [16, 26], "upd": "00:04:02.835"}
+{"t": "2026-12-20T18:05:06.391", "kind": "check", "trial": "T13 mode", "target": [16, 26], "last_report": [16, 26], "fresh": [16, 26], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:05:06.392", "kind": "trial_start", "trial": "T14 single", "a": [17.5, 24.5], "b": [17, 25]}
+{"t": "2026-12-20T18:05:06.686", "kind": "send", "trial": "T14 single", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:05:06.861", "kind": "report", "trial": "T14 single", "mode": "autoHeat", "sp": [17, 25], "upd": "00:05:06.838"}
+{"t": "2026-12-20T18:07:07.114", "kind": "report", "trial": "T14 single", "mode": "autoHeat", "sp": [17, 25], "upd": "00:06:02.952"}
+{"t": "2026-12-20T18:07:07.124", "kind": "event", "trial": "T14 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:07:07.176", "kind": "fresh", "trial": "T14 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17, 25], "upd": "00:06:02.952"}
+{"t": "2026-12-20T18:07:07.177", "kind": "check", "trial": "T14 single", "target": [17, 25], "last_report": [17, 25], "fresh": [17, 25], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:07:07.178", "kind": "trial_start", "trial": "T15 pair1", "a": [16, 26], "b": [18, 24]}
+{"t": "2026-12-20T18:07:07.485", "kind": "send", "trial": "T15 pair1", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T18:07:07.644", "kind": "report", "trial": "T15 pair1", "mode": "autoHeat", "sp": [16, 26], "upd": "00:07:07.625"}
+{"t": "2026-12-20T18:07:08.268", "kind": "send", "trial": "T15 pair1", "commands": {"spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T18:09:08.613", "kind": "login", "trial": "T15 pair1"}
+{"t": "2026-12-20T18:09:09.061", "kind": "report", "trial": "T15 pair1", "mode": "autoHeat", "sp": [18, 24], "upd": "00:08:02.819"}
+{"t": "2026-12-20T18:09:09.079", "kind": "event", "trial": "T15 pair1", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:09:09.130", "kind": "fresh", "trial": "T15 pair1", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [18, 24], "upd": "00:08:02.819"}
+{"t": "2026-12-20T18:09:09.131", "kind": "check", "trial": "T15 pair1", "target": [18, 24], "last_report": [16, 26], "fresh": [18, 24], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T18:09:09.131", "kind": "verdict", "trial": "T15 pair1", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T18:09:09.132", "kind": "trial_start", "trial": "T16 pair10", "a": [17, 25], "b": [15.5, 26.5]}
+{"t": "2026-12-20T18:09:09.216", "kind": "send", "trial": "T16 pair10", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:09:09.613", "kind": "report", "trial": "T16 pair10", "mode": "autoHeat", "sp": [17, 25], "upd": "00:09:09.588"}
+{"t": "2026-12-20T18:09:19.232", "kind": "send", "trial": "T16 pair10", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:10:12.278", "kind": "report", "trial": "T16 pair10", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:10:02.839"}
+{"t": "2026-12-20T18:11:19.688", "kind": "report", "trial": "T16 pair10", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:11:02.811"}
+{"t": "2026-12-20T18:11:19.698", "kind": "event", "trial": "T16 pair10", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:11:19.751", "kind": "fresh", "trial": "T16 pair10", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:11:02.811"}
+{"t": "2026-12-20T18:11:19.752", "kind": "check", "trial": "T16 pair10", "target": [15.5, 26.5], "last_report": [15.5, 26.5], "fresh": [15.5, 26.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:11:19.753", "kind": "trial_start", "trial": "T17 single", "a": [18, 24], "b": [16.5, 25.5]}
+{"t": "2026-12-20T18:11:20.062", "kind": "send", "trial": "T17 single", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T18:11:20.222", "kind": "report", "trial": "T17 single", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:11:20.201"}
+{"t": "2026-12-20T18:12:32.277", "kind": "report", "trial": "T17 single", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:12:02.873"}
+{"t": "2026-12-20T18:13:20.516", "kind": "report", "trial": "T17 single", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:13:02.833"}
+{"t": "2026-12-20T18:13:20.522", "kind": "event", "trial": "T17 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:13:20.584", "kind": "fresh", "trial": "T17 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:13:02.833"}
+{"t": "2026-12-20T18:13:20.585", "kind": "check", "trial": "T17 single", "target": [16.5, 25.5], "last_report": [16.5, 25.5], "fresh": [16.5, 25.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:13:20.586", "kind": "trial_start", "trial": "T18 pair5", "a": [15.5, 26.5], "b": [17.5, 24.5]}
+{"t": "2026-12-20T18:13:20.880", "kind": "send", "trial": "T18 pair5", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:13:21.044", "kind": "report", "trial": "T18 pair5", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:13:21.023"}
+{"t": "2026-12-20T18:13:25.673", "kind": "send", "trial": "T18 pair5", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:14:42.480", "kind": "report", "trial": "T18 pair5", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:14:02.861"}
+{"t": "2026-12-20T18:15:26.117", "kind": "report", "trial": "T18 pair5", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:15:02.909"}
+{"t": "2026-12-20T18:15:26.127", "kind": "event", "trial": "T18 pair5", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:15:26.178", "kind": "fresh", "trial": "T18 pair5", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:15:02.909"}
+{"t": "2026-12-20T18:15:26.179", "kind": "check", "trial": "T18 pair5", "target": [17.5, 24.5], "last_report": [17.5, 24.5], "fresh": [17.5, 24.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:15:26.180", "kind": "trial_start", "trial": "T19 single", "a": [16.5, 25.5], "b": [16, 26]}
+{"t": "2026-12-20T18:15:26.478", "kind": "send", "trial": "T19 single", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T18:15:26.647", "kind": "report", "trial": "T19 single", "mode": "autoHeat", "sp": [16, 26], "upd": "00:15:26.629"}
+{"t": "2026-12-20T18:17:26.925", "kind": "report", "trial": "T19 single", "mode": "autoHeat", "sp": [16, 26], "upd": "00:16:02.799"}
+{"t": "2026-12-20T18:17:26.936", "kind": "event", "trial": "T19 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:17:26.987", "kind": "fresh", "trial": "T19 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [16, 26], "upd": "00:16:02.799"}
+{"t": "2026-12-20T18:17:26.988", "kind": "check", "trial": "T19 single", "target": [16, 26], "last_report": [16, 26], "fresh": [16, 26], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:17:26.989", "kind": "trial_start", "trial": "T20 pair20", "a": [17.5, 24.5], "b": [17, 25]}
+{"t": "2026-12-20T18:17:27.464", "kind": "report", "trial": "T20 pair20", "mode": "autoHeat", "sp": [16, 26], "upd": "00:17:27.445"}
+{"t": "2026-12-20T18:17:27.760", "kind": "send", "trial": "T20 pair20", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:17:47.292", "kind": "send", "trial": "T20 pair20", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:18:07.239", "kind": "report", "trial": "T20 pair20", "mode": "autoHeat", "sp": [17, 25], "upd": "00:18:02.846"}
+{"t": "2026-12-20T18:19:47.610", "kind": "login", "trial": "T20 pair20"}
+{"t": "2026-12-20T18:19:48.047", "kind": "report", "trial": "T20 pair20", "mode": "autoHeat", "sp": [17, 25], "upd": "00:19:03.203"}
+{"t": "2026-12-20T18:19:48.055", "kind": "event", "trial": "T20 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:19:48.120", "kind": "fresh", "trial": "T20 pair20", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17, 25], "upd": "00:19:03.203"}
+{"t": "2026-12-20T18:19:48.121", "kind": "check", "trial": "T20 pair20", "target": [17, 25], "last_report": [17, 25], "fresh": [17, 25], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:19:48.122", "kind": "trial_start", "trial": "T21 mode", "a": [16, 26], "b": [18, 24]}
+{"t": "2026-12-20T18:19:48.198", "kind": "send", "trial": "T21 mode", "commands": {"operationMode": "heat"}, "status": 200}
+{"t": "2026-12-20T18:19:48.637", "kind": "report", "trial": "T21 mode", "mode": "heat", "sp": [17, 25], "upd": "00:19:48.557"}
+{"t": "2026-12-20T18:20:28.481", "kind": "send", "trial": "T21 mode", "commands": {"operationMode": "auto", "spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T18:20:32.249", "kind": "report", "trial": "T21 mode", "mode": "auto", "sp": [16, 26], "upd": "00:20:03.817"}
+{"t": "2026-12-20T18:20:33.288", "kind": "send", "trial": "T21 mode", "commands": {"spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T18:22:33.734", "kind": "report", "trial": "T21 mode", "mode": "autoHeat", "sp": [18, 24], "upd": "00:21:03.806"}
+{"t": "2026-12-20T18:22:33.742", "kind": "event", "trial": "T21 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:22:33.802", "kind": "fresh", "trial": "T21 mode", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [18, 24], "upd": "00:21:03.806"}
+{"t": "2026-12-20T18:22:33.803", "kind": "check", "trial": "T21 mode", "target": [18, 24], "last_report": [16, 26], "fresh": [18, 24], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T18:22:33.804", "kind": "verdict", "trial": "T21 mode", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T18:22:33.805", "kind": "trial_start", "trial": "T22 single", "a": [17, 25], "b": [15.5, 26.5]}
+{"t": "2026-12-20T18:22:34.101", "kind": "send", "trial": "T22 single", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:22:34.267", "kind": "report", "trial": "T22 single", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:22:34.246"}
+{"t": "2026-12-20T18:23:17.276", "kind": "report", "trial": "T22 single", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:23:03.835"}
+{"t": "2026-12-20T18:24:34.545", "kind": "report", "trial": "T22 single", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:24:03.879"}
+{"t": "2026-12-20T18:24:34.553", "kind": "event", "trial": "T22 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:24:34.608", "kind": "fresh", "trial": "T22 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:24:03.879"}
+{"t": "2026-12-20T18:24:34.610", "kind": "check", "trial": "T22 single", "target": [15.5, 26.5], "last_report": [15.5, 26.5], "fresh": [15.5, 26.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:24:34.610", "kind": "trial_start", "trial": "T23 pair1", "a": [18, 24], "b": [16.5, 25.5]}
+{"t": "2026-12-20T18:24:34.902", "kind": "send", "trial": "T23 pair1", "commands": {"spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T18:24:35.078", "kind": "report", "trial": "T23 pair1", "mode": "autoHeat", "sp": [18, 24], "upd": "00:24:35.060"}
+{"t": "2026-12-20T18:24:35.692", "kind": "send", "trial": "T23 pair1", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T18:25:27.255", "kind": "report", "trial": "T23 pair1", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:25:04.187"}
+{"t": "2026-12-20T18:26:36.149", "kind": "report", "trial": "T23 pair1", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:26:04.989"}
+{"t": "2026-12-20T18:26:36.155", "kind": "event", "trial": "T23 pair1", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:26:36.218", "kind": "fresh", "trial": "T23 pair1", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:26:04.989"}
+{"t": "2026-12-20T18:26:36.220", "kind": "check", "trial": "T23 pair1", "target": [16.5, 25.5], "last_report": [16.5, 25.5], "fresh": [16.5, 25.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:26:36.220", "kind": "trial_start", "trial": "T24 pair10", "a": [15.5, 26.5], "b": [17.5, 24.5]}
+{"t": "2026-12-20T18:26:36.606", "kind": "send", "trial": "T24 pair10", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:26:36.680", "kind": "report", "trial": "T24 pair10", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:26:36.657"}
+{"t": "2026-12-20T18:26:46.304", "kind": "send", "trial": "T24 pair10", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:27:37.206", "kind": "report", "trial": "T24 pair10", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:27:04.814"}
+{"t": "2026-12-20T18:28:46.747", "kind": "report", "trial": "T24 pair10", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:28:04.804"}
+{"t": "2026-12-20T18:28:46.755", "kind": "event", "trial": "T24 pair10", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:28:46.813", "kind": "fresh", "trial": "T24 pair10", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:28:04.804"}
+{"t": "2026-12-20T18:28:46.815", "kind": "check", "trial": "T24 pair10", "target": [17.5, 24.5], "last_report": [17.5, 24.5], "fresh": [17.5, 24.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:28:46.815", "kind": "trial_start", "trial": "T25 single", "a": [16.5, 25.5], "b": [16, 26]}
+{"t": "2026-12-20T18:28:47.119", "kind": "send", "trial": "T25 single", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T18:28:47.278", "kind": "report", "trial": "T25 single", "mode": "autoHeat", "sp": [16, 26], "upd": "00:28:47.259"}
+{"t": "2026-12-20T18:30:47.452", "kind": "login", "trial": "T25 single"}
+{"t": "2026-12-20T18:30:47.880", "kind": "report", "trial": "T25 single", "mode": "autoHeat", "sp": [16, 26], "upd": "00:30:05.835"}
+{"t": "2026-12-20T18:30:47.888", "kind": "event", "trial": "T25 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:30:47.942", "kind": "fresh", "trial": "T25 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [16, 26], "upd": "00:30:05.835"}
+{"t": "2026-12-20T18:30:47.943", "kind": "check", "trial": "T25 single", "target": [16, 26], "last_report": [16, 26], "fresh": [16, 26], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:30:47.944", "kind": "trial_start", "trial": "T26 pair5", "a": [17.5, 24.5], "b": [17, 25]}
+{"t": "2026-12-20T18:30:48.025", "kind": "send", "trial": "T26 pair5", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:30:48.410", "kind": "report", "trial": "T26 pair5", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:30:48.391"}
+{"t": "2026-12-20T18:30:53.027", "kind": "send", "trial": "T26 pair5", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:32:53.475", "kind": "report", "trial": "T26 pair5", "mode": "autoHeat", "sp": [17, 25], "upd": "00:32:05.802"}
+{"t": "2026-12-20T18:32:53.483", "kind": "report", "trial": "T26 pair5", "mode": "autoHeat", "sp": [17, 25], "upd": "00:32:53.462"}
+{"t": "2026-12-20T18:32:53.484", "kind": "event", "trial": "T26 pair5", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:32:53.541", "kind": "fresh", "trial": "T26 pair5", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17, 25], "upd": "00:32:53.462"}
+{"t": "2026-12-20T18:32:53.542", "kind": "check", "trial": "T26 pair5", "target": [17, 25], "last_report": [17.5, 24.5], "fresh": [17, 25], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T18:32:53.543", "kind": "verdict", "trial": "T26 pair5", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T18:32:53.543", "kind": "trial_start", "trial": "T27 single", "a": [16, 26], "b": [18, 24]}
+{"t": "2026-12-20T18:32:53.848", "kind": "send", "trial": "T27 single", "commands": {"spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T18:32:54.006", "kind": "report", "trial": "T27 single", "mode": "autoHeat", "sp": [18, 24], "upd": "00:32:53.987"}
+{"t": "2026-12-20T18:33:22.308", "kind": "report", "trial": "T27 single", "mode": "autoHeat", "sp": [18, 24], "upd": "00:33:05.836"}
+{"t": "2026-12-20T18:34:54.282", "kind": "report", "trial": "T27 single", "mode": "autoHeat", "sp": [18, 24], "upd": "00:34:05.812"}
+{"t": "2026-12-20T18:34:54.292", "kind": "event", "trial": "T27 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:34:54.342", "kind": "fresh", "trial": "T27 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [18, 24], "upd": "00:34:05.812"}
+{"t": "2026-12-20T18:34:54.343", "kind": "check", "trial": "T27 single", "target": [18, 24], "last_report": [18, 24], "fresh": [18, 24], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:34:54.344", "kind": "trial_start", "trial": "T28 pair20", "a": [17, 25], "b": [15.5, 26.5]}
+{"t": "2026-12-20T18:34:54.636", "kind": "send", "trial": "T28 pair20", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:34:54.815", "kind": "report", "trial": "T28 pair20", "mode": "autoHeat", "sp": [17, 25], "upd": "00:34:54.797"}
+{"t": "2026-12-20T18:35:14.633", "kind": "send", "trial": "T28 pair20", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:35:22.289", "kind": "report", "trial": "T28 pair20", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:35:05.804"}
+{"t": "2026-12-20T18:37:15.064", "kind": "report", "trial": "T28 pair20", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:36:05.804"}
+{"t": "2026-12-20T18:37:15.071", "kind": "event", "trial": "T28 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:37:15.135", "kind": "fresh", "trial": "T28 pair20", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:36:05.804"}
+{"t": "2026-12-20T18:37:15.136", "kind": "check", "trial": "T28 pair20", "target": [15.5, 26.5], "last_report": [15.5, 26.5], "fresh": [15.5, 26.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:37:15.137", "kind": "trial_start", "trial": "T29 mode", "a": [18, 24], "b": [16.5, 25.5]}
+{"t": "2026-12-20T18:37:15.446", "kind": "send", "trial": "T29 mode", "commands": {"operationMode": "heat"}, "status": 200}
+{"t": "2026-12-20T18:37:15.630", "kind": "report", "trial": "T29 mode", "mode": "heat", "sp": [15.5, 26.5], "upd": "00:37:15.611"}
+{"t": "2026-12-20T18:37:55.739", "kind": "send", "trial": "T29 mode", "commands": {"operationMode": "auto", "spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T18:38:00.543", "kind": "send", "trial": "T29 mode", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T18:38:07.246", "kind": "report", "trial": "T29 mode", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:38:05.804"}
+{"t": "2026-12-20T18:40:00.976", "kind": "report", "trial": "T29 mode", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:39:05.879"}
+{"t": "2026-12-20T18:40:00.983", "kind": "event", "trial": "T29 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:40:01.040", "kind": "fresh", "trial": "T29 mode", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:39:05.879"}
+{"t": "2026-12-20T18:40:01.041", "kind": "check", "trial": "T29 mode", "target": [16.5, 25.5], "last_report": [16.5, 25.5], "fresh": [16.5, 25.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:40:01.042", "kind": "trial_start", "trial": "T30 single", "a": [15.5, 26.5], "b": [17.5, 24.5]}
+{"t": "2026-12-20T18:40:01.347", "kind": "send", "trial": "T30 single", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:40:01.505", "kind": "report", "trial": "T30 single", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:40:01.487"}
+{"t": "2026-12-20T18:40:07.291", "kind": "report", "trial": "T30 single", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:40:05.905"}
+{"t": "2026-12-20T18:42:01.703", "kind": "login", "trial": "T30 single"}
+{"t": "2026-12-20T18:42:02.227", "kind": "report", "trial": "T30 single", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:41:05.818"}
+{"t": "2026-12-20T18:42:02.235", "kind": "event", "trial": "T30 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:42:02.294", "kind": "fresh", "trial": "T30 single", "why": "after 120 s", "ok": true, "secs": 0.6, "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:41:05.818"}
+{"t": "2026-12-20T18:42:02.295", "kind": "check", "trial": "T30 single", "target": [17.5, 24.5], "last_report": [17.5, 24.5], "fresh": [17.5, 24.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:42:02.296", "kind": "trial_start", "trial": "T31 pair1", "a": [16.5, 25.5], "b": [16, 26]}
+{"t": "2026-12-20T18:42:02.400", "kind": "send", "trial": "T31 pair1", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T18:42:02.767", "kind": "report", "trial": "T31 pair1", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:42:02.737"}
+{"t": "2026-12-20T18:42:03.377", "kind": "send", "trial": "T31 pair1", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T18:44:04.028", "kind": "report", "trial": "T31 pair1", "mode": "autoHeat", "sp": [16, 26], "upd": "00:43:05.829"}
+{"t": "2026-12-20T18:44:04.041", "kind": "event", "trial": "T31 pair1", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:44:04.089", "kind": "fresh", "trial": "T31 pair1", "why": "after 120 s", "ok": true, "secs": 0.7, "mode": "autoHeat", "sp": [16, 26], "upd": "00:43:05.829"}
+{"t": "2026-12-20T18:44:04.090", "kind": "check", "trial": "T31 pair1", "target": [16, 26], "last_report": [16.5, 25.5], "fresh": [16, 26], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T18:44:04.091", "kind": "verdict", "trial": "T31 pair1", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T18:44:04.091", "kind": "trial_start", "trial": "T32 pair10", "a": [17.5, 24.5], "b": [17, 25]}
+{"t": "2026-12-20T18:44:04.381", "kind": "send", "trial": "T32 pair10", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:44:04.561", "kind": "report", "trial": "T32 pair10", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:44:04.545"}
+{"t": "2026-12-20T18:44:14.174", "kind": "send", "trial": "T32 pair10", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:45:07.254", "kind": "report", "trial": "T32 pair10", "mode": "autoHeat", "sp": [17, 25], "upd": "00:45:05.831"}
+{"t": "2026-12-20T18:46:14.627", "kind": "report", "trial": "T32 pair10", "mode": "autoHeat", "sp": [17, 25], "upd": "00:46:05.833"}
+{"t": "2026-12-20T18:46:14.648", "kind": "event", "trial": "T32 pair10", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:46:14.688", "kind": "fresh", "trial": "T32 pair10", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17, 25], "upd": "00:46:05.833"}
+{"t": "2026-12-20T18:46:14.689", "kind": "check", "trial": "T32 pair10", "target": [17, 25], "last_report": [17, 25], "fresh": [17, 25], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:46:14.690", "kind": "trial_start", "trial": "T33 single", "a": [16, 26], "b": [18, 24]}
+{"t": "2026-12-20T18:46:14.998", "kind": "send", "trial": "T33 single", "commands": {"spHeat": 18, "spCool": 24}, "status": 200}
+{"t": "2026-12-20T18:46:15.169", "kind": "report", "trial": "T33 single", "mode": "autoHeat", "sp": [18, 24], "upd": "00:46:15.152"}
+{"t": "2026-12-20T18:48:15.454", "kind": "report", "trial": "T33 single", "mode": "autoHeat", "sp": [18, 24], "upd": "00:48:05.829"}
+{"t": "2026-12-20T18:48:15.464", "kind": "event", "trial": "T33 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:48:15.524", "kind": "fresh", "trial": "T33 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [18, 24], "upd": "00:48:05.829"}
+{"t": "2026-12-20T18:48:15.525", "kind": "check", "trial": "T33 single", "target": [18, 24], "last_report": [18, 24], "fresh": [18, 24], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:48:15.526", "kind": "trial_start", "trial": "T34 pair5", "a": [17, 25], "b": [15.5, 26.5]}
+{"t": "2026-12-20T18:48:15.837", "kind": "send", "trial": "T34 pair5", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:48:15.991", "kind": "report", "trial": "T34 pair5", "mode": "autoHeat", "sp": [17, 25], "upd": "00:48:15.970"}
+{"t": "2026-12-20T18:48:20.613", "kind": "send", "trial": "T34 pair5", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:49:42.258", "kind": "report", "trial": "T34 pair5", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:49:05.816"}
+{"t": "2026-12-20T18:50:21.071", "kind": "report", "trial": "T34 pair5", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:50:05.803"}
+{"t": "2026-12-20T18:50:21.081", "kind": "event", "trial": "T34 pair5", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:50:21.140", "kind": "fresh", "trial": "T34 pair5", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:50:05.803"}
+{"t": "2026-12-20T18:50:21.141", "kind": "check", "trial": "T34 pair5", "target": [15.5, 26.5], "last_report": [15.5, 26.5], "fresh": [15.5, 26.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:50:21.142", "kind": "trial_start", "trial": "T35 single", "a": [18, 24], "b": [16.5, 25.5]}
+{"t": "2026-12-20T18:50:21.431", "kind": "send", "trial": "T35 single", "commands": {"spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T18:50:21.604", "kind": "report", "trial": "T35 single", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:50:21.588"}
+{"t": "2026-12-20T18:52:21.744", "kind": "login", "trial": "T35 single"}
+{"t": "2026-12-20T18:52:22.164", "kind": "report", "trial": "T35 single", "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:51:05.823"}
+{"t": "2026-12-20T18:52:22.172", "kind": "event", "trial": "T35 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:52:22.232", "kind": "fresh", "trial": "T35 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [16.5, 25.5], "upd": "00:51:05.823"}
+{"t": "2026-12-20T18:52:22.233", "kind": "check", "trial": "T35 single", "target": [16.5, 25.5], "last_report": [16.5, 25.5], "fresh": [16.5, 25.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:52:22.234", "kind": "trial_start", "trial": "T36 pair20", "a": [15.5, 26.5], "b": [17.5, 24.5]}
+{"t": "2026-12-20T18:52:22.319", "kind": "send", "trial": "T36 pair20", "commands": {"spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:52:22.694", "kind": "report", "trial": "T36 pair20", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "00:52:22.676"}
+{"t": "2026-12-20T18:52:42.523", "kind": "send", "trial": "T36 pair20", "commands": {"spHeat": 17.5, "spCool": 24.5}, "status": 200}
+{"t": "2026-12-20T18:53:07.458", "kind": "report", "trial": "T36 pair20", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:53:05.816"}
+{"t": "2026-12-20T18:54:42.962", "kind": "report", "trial": "T36 pair20", "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:54:05.893"}
+{"t": "2026-12-20T18:54:42.969", "kind": "event", "trial": "T36 pair20", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:54:43.030", "kind": "fresh", "trial": "T36 pair20", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17.5, 24.5], "upd": "00:54:05.893"}
+{"t": "2026-12-20T18:54:43.031", "kind": "check", "trial": "T36 pair20", "target": [17.5, 24.5], "last_report": [17.5, 24.5], "fresh": [17.5, 24.5], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:54:43.032", "kind": "trial_start", "trial": "T37 mode", "a": [16.5, 25.5], "b": [16, 26]}
+{"t": "2026-12-20T18:54:43.349", "kind": "send", "trial": "T37 mode", "commands": {"operationMode": "heat"}, "status": 200}
+{"t": "2026-12-20T18:54:43.490", "kind": "report", "trial": "T37 mode", "mode": "heat", "sp": [17.5, 24.5], "upd": "00:54:43.474"}
+{"t": "2026-12-20T18:55:23.647", "kind": "send", "trial": "T37 mode", "commands": {"operationMode": "auto", "spHeat": 16.5, "spCool": 25.5}, "status": 200}
+{"t": "2026-12-20T18:55:27.521", "kind": "report", "trial": "T37 mode", "mode": "auto", "sp": [16.5, 25.5], "upd": "00:55:05.812"}
+{"t": "2026-12-20T18:55:28.447", "kind": "send", "trial": "T37 mode", "commands": {"spHeat": 16, "spCool": 26}, "status": 200}
+{"t": "2026-12-20T18:57:28.910", "kind": "report", "trial": "T37 mode", "mode": "autoHeat", "sp": [16, 26], "upd": "00:56:06.212"}
+{"t": "2026-12-20T18:57:28.919", "kind": "event", "trial": "T37 mode", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:57:28.971", "kind": "fresh", "trial": "T37 mode", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [16, 26], "upd": "00:56:06.212"}
+{"t": "2026-12-20T18:57:28.972", "kind": "check", "trial": "T37 mode", "target": [16, 26], "last_report": [16.5, 25.5], "fresh": [16, 26], "stale_last": true, "fresh_ok": true}
+{"t": "2026-12-20T18:57:28.973", "kind": "verdict", "trial": "T37 mode", "result": "slow, corrected by +2 min"}
+{"t": "2026-12-20T18:57:28.974", "kind": "trial_start", "trial": "T38 single", "a": [17.5, 24.5], "b": [17, 25]}
+{"t": "2026-12-20T18:57:29.270", "kind": "send", "trial": "T38 single", "commands": {"spHeat": 17, "spCool": 25}, "status": 200}
+{"t": "2026-12-20T18:57:29.439", "kind": "report", "trial": "T38 single", "mode": "autoHeat", "sp": [17, 25], "upd": "00:57:29.422"}
+{"t": "2026-12-20T18:58:07.446", "kind": "report", "trial": "T38 single", "mode": "autoHeat", "sp": [17, 25], "upd": "00:58:06.819"}
+{"t": "2026-12-20T18:59:29.710", "kind": "report", "trial": "T38 single", "mode": "autoHeat", "sp": [17, 25], "upd": "00:59:06.801"}
+{"t": "2026-12-20T18:59:29.726", "kind": "event", "trial": "T38 single", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T18:59:29.773", "kind": "fresh", "trial": "T38 single", "why": "after 120 s", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [17, 25], "upd": "00:59:06.801"}
+{"t": "2026-12-20T18:59:29.774", "kind": "check", "trial": "T38 single", "target": [17, 25], "last_report": [17, 25], "fresh": [17, 25], "stale_last": false, "fresh_ok": true}
+{"t": "2026-12-20T18:59:30.074", "kind": "send", "trial": "restore", "commands": {"operationMode": "auto", "spHeat": 15.5, "spCool": 26.5}, "status": 200}
+{"t": "2026-12-20T18:59:30.268", "kind": "report", "trial": "restore", "mode": "auto", "sp": [15.5, 26.5], "upd": "00:59:30.232"}
+{"t": "2026-12-20T19:00:22.541", "kind": "report", "trial": "restore", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "01:00:07.307"}
+{"t": "2026-12-20T19:01:30.535", "kind": "report", "trial": "restore", "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "01:01:07.816"}
+{"t": "2026-12-20T19:01:30.541", "kind": "event", "trial": "restore", "event": "profile_update", "payload": "({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds"}
+{"t": "2026-12-20T19:01:30.601", "kind": "fresh", "trial": "restore", "why": "restore check", "ok": true, "secs": 0.5, "mode": "autoHeat", "sp": [15.5, 26.5], "upd": "01:01:07.816"}
+{"t": "2026-12-20T19:01:30.743", "kind": "ha_call", "trial": "restore", "service": "automation.turn_on", "status": 200}
+{"t": "2026-12-20T19:01:30.744", "kind": "end", "trial": "restore", "stats": {"trials": 38, "stale_last": 10, "stayed_lost": 2, "recovered": 8, "resend_fixed": 2, "resend_failed": 0}, "final": [15.5, 26.5]}

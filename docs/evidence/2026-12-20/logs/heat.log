@@ -1,0 +1,987 @@
+20:40:34.410 [setup] login 
+20:40:34.826 [setup] event event=subscribed payload=('Successfully subscribed to: <kumo-user-id>',)
+20:40:34.839 [setup] report mode=autoHeat sp=(15.5, 26.5) upd=02:38:55.108
+20:40:34.846 [setup] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+20:40:34.895 [setup] ha_call service=automation.turn_off status=200
+20:40:34.942 [setup] ha_state entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect state=off
+20:40:35.101 [T0 setup] send commands={'operationMode': 'heat', 'spHeat': 17} status=200
+20:40:35.183 [T0 setup] read at=0.1 mode=heat spHeat=17 upd=02:38:55.108
+20:40:35.368 [T0 setup] report mode=heat sp=(17, 26.5) upd=02:40:35.359
+20:40:36.181 [T0 setup] report_read at=1.1 mode=heat spHeat=17 spCool=26.5 upd=02:40:35.359 cls=ok
+20:40:37.184 [T0 setup] read at=2.1 mode=heat spHeat=17 upd=02:40:35.359
+20:40:37.482 [T0 setup] report mode=heat sp=(17, 26.5) upd=02:40:37.473
+20:40:38.184 [T0 setup] report_read at=3.1 mode=heat spHeat=17 spCool=26.5 upd=02:40:37.473 cls=ok
+20:40:39.194 [T0 setup] read at=4.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:40.191 [T0 setup] read at=5.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:41.193 [T0 setup] read at=6.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:42.190 [T0 setup] read at=7.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:43.194 [T0 setup] read at=8.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:44.197 [T0 setup] read at=9.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:45.201 [T0 setup] read at=10.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:46.200 [T0 setup] read at=11.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:47.201 [T0 setup] read at=12.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:48.202 [T0 setup] read at=13.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:49.201 [T0 setup] read at=14.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:50.206 [T0 setup] read at=15.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:51.216 [T0 setup] read at=16.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:52.210 [T0 setup] read at=17.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:53.208 [T0 setup] read at=18.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:54.215 [T0 setup] read at=19.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:55.216 [T0 setup] read at=20.1 mode=heat spHeat=17 upd=02:40:37.473
+20:40:58.224 [T0 setup] read at=23.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:01.222 [T0 setup] read at=26.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:04.219 [T0 setup] read at=29.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:07.219 [T0 setup] read at=32.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:10.234 [T0 setup] read at=35.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:13.230 [T0 setup] read at=38.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:16.231 [T0 setup] read at=41.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:19.243 [T0 setup] read at=44.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:22.245 [T0 setup] read at=47.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:25.251 [T0 setup] read at=50.1 mode=heat spHeat=17 upd=02:40:37.473
+20:41:28.253 [T0 setup] read at=53.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:31.259 [T0 setup] read at=56.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:34.262 [T0 setup] read at=59.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:37.265 [T0 setup] read at=62.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:40.270 [T0 setup] read at=65.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:43.272 [T0 setup] read at=68.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:46.280 [T0 setup] read at=71.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:49.291 [T0 setup] read at=74.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:52.286 [T0 setup] read at=77.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:55.282 [T0 setup] read at=80.2 mode=heat spHeat=17 upd=02:40:37.473
+20:41:58.287 [T0 setup] read at=83.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:01.294 [T0 setup] read at=86.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:04.292 [T0 setup] read at=89.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:07.300 [T0 setup] read at=92.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:10.308 [T0 setup] read at=95.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:13.317 [T0 setup] read at=98.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:16.310 [T0 setup] read at=101.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:19.313 [T0 setup] read at=104.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:22.312 [T0 setup] read at=107.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:25.327 [T0 setup] read at=110.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:28.320 [T0 setup] read at=113.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:31.326 [T0 setup] read at=116.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:34.327 [T0 setup] read at=119.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:37.328 [T0 setup] read at=122.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:40.524 [T0 setup] read at=125.4 mode=heat spHeat=17 upd=02:40:37.473
+20:42:43.332 [T0 setup] read at=128.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:46.333 [T0 setup] read at=131.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:49.335 [T0 setup] read at=134.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:52.346 [T0 setup] read at=137.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:55.347 [T0 setup] read at=140.2 mode=heat spHeat=17 upd=02:40:37.473
+20:42:58.346 [T0 setup] read at=143.2 mode=heat spHeat=17 upd=02:40:37.473
+20:43:01.352 [T0 setup] read at=146.2 mode=heat spHeat=17 upd=02:40:37.473
+20:43:04.354 [T0 setup] read at=149.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:07.357 [T0 setup] read at=152.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:10.368 [T0 setup] read at=155.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:13.364 [T0 setup] read at=158.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:16.372 [T0 setup] read at=161.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:19.370 [T0 setup] read at=164.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:22.378 [T0 setup] read at=167.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:25.378 [T0 setup] read at=170.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:28.379 [T0 setup] read at=173.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:31.380 [T0 setup] read at=176.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:34.386 [T0 setup] read at=179.3 mode=heat spHeat=17 upd=02:40:37.473
+20:43:37.307 [H1 single] trial_start a=16.5 b=17.5
+20:43:37.384 [H1 single] send commands={'spHeat': 17.5} status=200
+20:43:37.461 [H1 single] read at=0.1 mode=heat spHeat=17.5 upd=02:40:37.473
+20:43:38.471 [H1 single] read at=1.1 mode=heat spHeat=17.5 upd=02:40:37.473
+20:43:39.467 [H1 single] read at=2.1 mode=heat spHeat=17.5 upd=02:40:37.473
+20:43:40.472 [H1 single] read at=3.1 mode=heat spHeat=17.5 upd=02:40:37.473
+20:43:41.488 [H1 single] read at=4.1 mode=heat spHeat=17.5 upd=02:40:37.473
+20:43:42.408 [H1 single] report mode=heat sp=(17.5, 26.5) upd=02:43:42.401
+20:43:42.475 [H1 single] report_read at=5.1 mode=heat spHeat=17.5 spCool=26.5 upd=02:43:42.401 cls=ok
+20:43:43.475 [H1 single] read at=6.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:44.854 [H1 single] read at=7.5 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:45.480 [H1 single] read at=8.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:46.483 [H1 single] read at=9.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:47.484 [H1 single] read at=10.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:48.480 [H1 single] read at=11.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:49.478 [H1 single] read at=12.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:50.479 [H1 single] read at=13.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:51.487 [H1 single] read at=14.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:52.485 [H1 single] read at=15.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:53.486 [H1 single] read at=16.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:54.503 [H1 single] read at=17.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:55.492 [H1 single] read at=18.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:56.495 [H1 single] read at=19.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:43:57.495 [H1 single] read at=20.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:00.505 [H1 single] read at=23.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:03.505 [H1 single] read at=26.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:06.501 [H1 single] read at=29.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:09.521 [H1 single] read at=32.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:12.537 [H1 single] read at=35.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:15.520 [H1 single] read at=38.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:18.522 [H1 single] read at=41.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:21.535 [H1 single] read at=44.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:24.529 [H1 single] read at=47.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:27.535 [H1 single] read at=50.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:30.540 [H1 single] read at=53.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:33.546 [H1 single] read at=56.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:36.535 [H1 single] read at=59.1 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:39.558 [H1 single] read at=62.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:42.560 [H1 single] read at=65.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:45.561 [H1 single] read at=68.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:48.553 [H1 single] read at=71.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:51.557 [H1 single] read at=74.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:54.561 [H1 single] read at=77.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:44:57.564 [H1 single] read at=80.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:00.587 [H1 single] read at=83.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:03.574 [H1 single] read at=86.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:06.585 [H1 single] read at=89.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:10.064 [H1 single] read at=92.7 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:12.582 [H1 single] read at=95.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:15.592 [H1 single] read at=98.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:18.582 [H1 single] read at=101.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:21.586 [H1 single] read at=104.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:24.585 [H1 single] read at=107.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:27.595 [H1 single] read at=110.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:30.599 [H1 single] read at=113.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:33.597 [H1 single] read at=116.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:36.602 [H1 single] read at=119.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:39.605 [H1 single] read at=122.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:42.610 [H1 single] read at=125.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:45.625 [H1 single] read at=128.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:48.614 [H1 single] read at=131.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:51.629 [H1 single] read at=134.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:54.622 [H1 single] read at=137.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:45:57.625 [H1 single] read at=140.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:00.626 [H1 single] read at=143.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:03.632 [H1 single] read at=146.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:06.634 [H1 single] read at=149.2 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:09.643 [H1 single] read at=152.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:12.648 [H1 single] read at=155.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:15.643 [H1 single] read at=158.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:18.648 [H1 single] read at=161.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:21.647 [H1 single] read at=164.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:24.651 [H1 single] read at=167.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:27.660 [H1 single] read at=170.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:30.665 [H1 single] read at=173.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:33.661 [H1 single] read at=176.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:36.670 [H1 single] read at=179.3 mode=heat spHeat=17.5 upd=02:43:42.401
+20:46:40.034 [H1 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+20:46:40.555 [H1 single] report mode=heat sp=(17.5, 26.5) upd=02:46:40.550
+20:46:40.621 [H1 single] fresh why=after 180 s ok=True secs=1.0 mode=heat sp=(17.5, 26.5) upd=02:46:40.550
+20:46:40.622 [H1 single] check target=17.5 last_read=('heat', 17.5) fresh=('heat', 17.5) stale_at=[] stale_last=False fresh_ok=True
+20:46:40.623 [H2 pair5] trial_start a=18 b=19
+20:46:40.700 [H2 pair5] send commands={'spHeat': 18} status=200
+20:46:45.711 [H2 pair5] send commands={'spHeat': 19} status=200
+20:46:45.797 [H2 pair5] read at=0.1 mode=heat spHeat=19 upd=02:46:40.550
+20:46:46.803 [H2 pair5] report_read at=1.1 mode=heat spHeat=19 spCool=26.5 upd=02:46:45.794 cls=ok
+20:46:47.794 [H2 pair5] read at=2.1 mode=heat spHeat=19 upd=02:46:45.794
+20:46:48.795 [H2 pair5] report_read at=3.1 mode=heat spHeat=19 spCool=26.5 upd=02:46:47.792 cls=ok
+20:46:49.802 [H2 pair5] read at=4.1 mode=heat spHeat=19 upd=02:46:47.792
+20:46:50.803 [H2 pair5] read at=5.1 mode=heat spHeat=19 upd=02:46:47.792
+20:46:51.802 [H2 pair5] read at=6.1 mode=heat spHeat=19 upd=02:46:47.792
+20:46:52.810 [H2 pair5] read at=7.1 mode=heat spHeat=19 upd=02:46:47.792
+20:46:53.798 [H2 pair5] report_read at=8.1 mode=heat spHeat=19 spCool=26.5 upd=02:46:52.806 cls=ok
+20:46:54.805 [H2 pair5] read at=9.1 mode=heat spHeat=19 upd=02:46:52.806
+20:46:55.807 [H2 pair5] read at=10.1 mode=heat spHeat=19 upd=02:46:52.806
+20:46:56.810 [H2 pair5] read at=11.1 mode=heat spHeat=19 upd=02:46:52.806
+20:46:57.807 [H2 pair5] read at=12.1 mode=heat spHeat=19 upd=02:46:52.806
+20:46:58.809 [H2 pair5] read at=13.1 mode=heat spHeat=19 upd=02:46:52.806
+20:46:59.815 [H2 pair5] read at=14.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:00.816 [H2 pair5] read at=15.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:02.459 [H2 pair5] read at=16.7 mode=heat spHeat=19 upd=02:46:52.806
+20:47:02.819 [H2 pair5] read at=17.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:03.813 [H2 pair5] read at=18.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:04.823 [H2 pair5] read at=19.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:05.820 [H2 pair5] read at=20.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:08.828 [H2 pair5] read at=23.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:12.465 [H2 pair5] read at=26.8 mode=heat spHeat=19 upd=02:46:52.806
+20:47:14.829 [H2 pair5] read at=29.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:17.830 [H2 pair5] read at=32.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:20.843 [H2 pair5] read at=35.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:23.842 [H2 pair5] read at=38.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:26.852 [H2 pair5] read at=41.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:29.851 [H2 pair5] read at=44.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:32.860 [H2 pair5] read at=47.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:35.858 [H2 pair5] read at=50.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:38.860 [H2 pair5] read at=53.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:41.861 [H2 pair5] read at=56.1 mode=heat spHeat=19 upd=02:46:52.806
+20:47:44.869 [H2 pair5] read at=59.2 mode=heat spHeat=19 upd=02:46:52.806
+20:47:47.870 [H2 pair5] read at=62.2 mode=heat spHeat=19 upd=02:46:52.806
+20:47:50.869 [H2 pair5] read at=65.2 mode=heat spHeat=19 upd=02:46:52.806
+20:47:53.878 [H2 pair5] read at=68.2 mode=heat spHeat=19 upd=02:46:52.806
+20:47:56.891 [H2 pair5] read at=71.2 mode=heat spHeat=19 upd=02:46:52.806
+20:47:59.888 [H2 pair5] read at=74.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:02.884 [H2 pair5] read at=77.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:05.894 [H2 pair5] read at=80.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:08.898 [H2 pair5] read at=83.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:11.901 [H2 pair5] read at=86.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:14.987 [H2 pair5] read at=89.3 mode=heat spHeat=19 upd=02:46:52.806
+20:48:17.902 [H2 pair5] read at=92.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:20.907 [H2 pair5] read at=95.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:24.129 [H2 pair5] read at=98.4 mode=heat spHeat=19 upd=02:46:52.806
+20:48:26.918 [H2 pair5] read at=101.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:29.930 [H2 pair5] read at=104.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:32.924 [H2 pair5] read at=107.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:35.922 [H2 pair5] read at=110.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:38.935 [H2 pair5] read at=113.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:41.929 [H2 pair5] read at=116.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:44.934 [H2 pair5] read at=119.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:47.941 [H2 pair5] read at=122.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:50.947 [H2 pair5] read at=125.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:53.945 [H2 pair5] read at=128.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:56.948 [H2 pair5] read at=131.2 mode=heat spHeat=19 upd=02:46:52.806
+20:48:59.958 [H2 pair5] read at=134.2 mode=heat spHeat=19 upd=02:46:52.806
+20:49:02.956 [H2 pair5] read at=137.2 mode=heat spHeat=19 upd=02:46:52.806
+20:49:05.961 [H2 pair5] read at=140.2 mode=heat spHeat=19 upd=02:46:52.806
+20:49:08.961 [H2 pair5] read at=143.2 mode=heat spHeat=19 upd=02:46:52.806
+20:49:11.968 [H2 pair5] read at=146.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:14.974 [H2 pair5] read at=149.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:17.981 [H2 pair5] read at=152.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:20.982 [H2 pair5] read at=155.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:23.979 [H2 pair5] read at=158.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:26.989 [H2 pair5] read at=161.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:29.989 [H2 pair5] read at=164.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:32.991 [H2 pair5] read at=167.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:35.990 [H2 pair5] read at=170.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:38.993 [H2 pair5] read at=173.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:42.000 [H2 pair5] read at=176.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:45.009 [H2 pair5] read at=179.3 mode=heat spHeat=19 upd=02:46:52.806
+20:49:48.361 [H2 pair5] report mode=heat sp=(19, 26.5) upd=02:46:52.806
+20:49:48.367 [H2 pair5] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+20:49:48.430 [H2 pair5] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(19, 26.5) upd=02:46:52.806
+20:49:48.431 [H2 pair5] check target=19 last_read=('heat', 19) fresh=('heat', 19) stale_at=[] stale_last=False fresh_ok=True
+20:49:48.432 [H3 single] trial_start a=15.5 b=16
+20:49:48.520 [H3 single] send commands={'spHeat': 16} status=200
+20:49:48.600 [H3 single] read at=0.1 mode=heat spHeat=16 upd=02:46:52.806
+20:49:48.889 [H3 single] report mode=heat sp=(16, 26.5) upd=02:49:48.881
+20:49:49.599 [H3 single] report_read at=1.1 mode=heat spHeat=16 spCool=26.5 upd=02:49:48.881 cls=ok
+20:49:50.600 [H3 single] read at=2.1 mode=heat spHeat=16 upd=02:49:48.881
+20:49:51.602 [H3 single] read at=3.1 mode=heat spHeat=16 upd=02:49:48.881
+20:49:52.614 [H3 single] read at=4.1 mode=heat spHeat=16 upd=02:49:48.881
+20:49:53.610 [H3 single] report_read at=5.1 mode=heat spHeat=16 spCool=26.5 upd=02:49:52.609 cls=ok
+20:49:54.611 [H3 single] read at=6.1 mode=heat spHeat=16 upd=02:49:52.609
+20:49:55.620 [H3 single] read at=7.1 mode=heat spHeat=16 upd=02:49:52.609
+20:49:56.610 [H3 single] read at=8.1 mode=heat spHeat=16 upd=02:49:52.609
+20:49:57.611 [H3 single] read at=9.1 mode=heat spHeat=16 upd=02:49:52.609
+20:49:58.616 [H3 single] read at=10.1 mode=heat spHeat=16 upd=02:49:52.609
+20:49:59.628 [H3 single] read at=11.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:00.623 [H3 single] read at=12.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:01.654 [H3 single] read at=13.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:02.634 [H3 single] read at=14.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:03.636 [H3 single] read at=15.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:04.641 [H3 single] read at=16.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:05.628 [H3 single] read at=17.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:06.629 [H3 single] read at=18.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:07.637 [H3 single] read at=19.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:08.651 [H3 single] read at=20.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:11.636 [H3 single] read at=23.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:14.643 [H3 single] read at=26.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:17.642 [H3 single] read at=29.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:20.648 [H3 single] read at=32.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:23.658 [H3 single] read at=35.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:26.650 [H3 single] read at=38.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:29.656 [H3 single] read at=41.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:32.655 [H3 single] read at=44.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:35.660 [H3 single] read at=47.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:38.666 [H3 single] read at=50.1 mode=heat spHeat=16 upd=02:49:52.609
+20:50:41.681 [H3 single] read at=53.2 mode=heat spHeat=16 upd=02:49:52.609
+20:50:44.679 [H3 single] read at=56.2 mode=heat spHeat=16 upd=02:49:52.609
+20:50:47.678 [H3 single] read at=59.2 mode=heat spHeat=16 upd=02:49:52.609
+20:50:50.689 [H3 single] read at=62.2 mode=heat spHeat=16 upd=02:49:52.609
+20:50:53.686 [H3 single] read at=65.2 mode=heat spHeat=16 upd=02:49:52.609
+20:50:56.702 [H3 single] read at=68.2 mode=heat spHeat=16 upd=02:49:52.609
+20:50:59.767 [H3 single] read at=71.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:02.701 [H3 single] read at=74.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:05.697 [H3 single] read at=77.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:08.706 [H3 single] read at=80.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:11.713 [H3 single] read at=83.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:14.707 [H3 single] read at=86.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:17.718 [H3 single] read at=89.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:20.718 [H3 single] read at=92.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:23.719 [H3 single] read at=95.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:26.726 [H3 single] read at=98.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:29.727 [H3 single] read at=101.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:32.728 [H3 single] read at=104.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:35.732 [H3 single] read at=107.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:38.745 [H3 single] read at=110.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:42.071 [H3 single] read at=113.6 mode=heat spHeat=16 upd=02:49:52.609
+20:51:44.741 [H3 single] read at=116.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:47.749 [H3 single] read at=119.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:50.751 [H3 single] read at=122.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:53.756 [H3 single] read at=125.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:56.764 [H3 single] read at=128.2 mode=heat spHeat=16 upd=02:49:52.609
+20:51:59.757 [H3 single] read at=131.2 mode=heat spHeat=16 upd=02:49:52.609
+20:52:02.751 [H3 single] read at=134.2 mode=heat spHeat=16 upd=02:49:52.609
+20:52:05.758 [H3 single] read at=137.2 mode=heat spHeat=16 upd=02:49:52.609
+20:52:08.780 [H3 single] read at=140.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:11.766 [H3 single] read at=143.2 mode=heat spHeat=16 upd=02:49:52.609
+20:52:14.773 [H3 single] read at=146.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:17.782 [H3 single] read at=149.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:20.776 [H3 single] read at=152.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:23.785 [H3 single] read at=155.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:26.785 [H3 single] read at=158.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:29.795 [H3 single] read at=161.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:32.798 [H3 single] read at=164.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:35.794 [H3 single] read at=167.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:38.805 [H3 single] read at=170.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:41.803 [H3 single] read at=173.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:44.806 [H3 single] read at=176.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:47.805 [H3 single] read at=179.3 mode=heat spHeat=16 upd=02:49:52.609
+20:52:51.498 [H3 single] login 
+20:52:51.925 [H3 single] report mode=heat sp=(16, 26.5) upd=02:49:52.609
+20:52:51.933 [H3 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+20:52:51.993 [H3 single] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(16, 26.5) upd=02:49:52.609
+20:52:51.994 [H3 single] check target=16 last_read=('heat', 16) fresh=('heat', 16) stale_at=[] stale_last=False fresh_ok=True
+20:52:51.995 [H4 pair20] trial_start a=17.5 b=18.5
+20:52:52.074 [H4 pair20] send commands={'spHeat': 17.5} status=200
+20:52:52.455 [H4 pair20] report mode=heat sp=(17.5, 26.5) upd=02:52:52.448
+20:53:12.359 [H4 pair20] send commands={'spHeat': 18.5} status=200
+20:53:12.440 [H4 pair20] read at=0.1 mode=heat spHeat=18.5 upd=02:52:52.448
+20:53:13.442 [H4 pair20] report_read at=1.1 mode=heat spHeat=18.5 spCool=26.5 upd=02:53:12.439 cls=ok
+20:53:14.446 [H4 pair20] read at=2.1 mode=heat spHeat=18.5 upd=02:53:12.439
+20:53:15.455 [H4 pair20] read at=3.1 mode=heat spHeat=18.5 upd=02:53:12.439
+20:53:16.451 [H4 pair20] read at=4.1 mode=heat spHeat=18.5 upd=02:53:12.439
+20:53:17.674 [H4 pair20] read at=5.3 mode=heat spHeat=18.5 upd=02:53:12.439
+20:53:18.449 [H4 pair20] report_read at=6.1 mode=heat spHeat=18.5 spCool=26.5 upd=02:53:17.472 cls=ok
+20:53:19.459 [H4 pair20] read at=7.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:20.446 [H4 pair20] read at=8.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:21.458 [H4 pair20] read at=9.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:22.450 [H4 pair20] read at=10.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:23.459 [H4 pair20] read at=11.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:24.456 [H4 pair20] read at=12.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:25.466 [H4 pair20] read at=13.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:26.456 [H4 pair20] read at=14.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:27.468 [H4 pair20] read at=15.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:28.472 [H4 pair20] read at=16.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:29.461 [H4 pair20] read at=17.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:30.479 [H4 pair20] read at=18.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:31.470 [H4 pair20] read at=19.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:32.470 [H4 pair20] read at=20.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:35.478 [H4 pair20] read at=23.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:38.480 [H4 pair20] read at=26.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:41.486 [H4 pair20] read at=29.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:44.482 [H4 pair20] read at=32.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:47.492 [H4 pair20] read at=35.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:50.502 [H4 pair20] read at=38.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:53.496 [H4 pair20] read at=41.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:56.491 [H4 pair20] read at=44.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:53:59.509 [H4 pair20] read at=47.1 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:02.563 [H4 pair20] read at=50.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:05.511 [H4 pair20] read at=53.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:08.515 [H4 pair20] read at=56.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:11.517 [H4 pair20] read at=59.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:14.511 [H4 pair20] read at=62.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:17.527 [H4 pair20] read at=65.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:20.527 [H4 pair20] read at=68.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:23.532 [H4 pair20] read at=71.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:26.530 [H4 pair20] read at=74.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:29.527 [H4 pair20] read at=77.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:32.534 [H4 pair20] read at=80.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:35.537 [H4 pair20] read at=83.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:38.857 [H4 pair20] read at=86.5 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:41.546 [H4 pair20] read at=89.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:44.550 [H4 pair20] read at=92.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:47.547 [H4 pair20] read at=95.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:50.556 [H4 pair20] read at=98.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:53.554 [H4 pair20] read at=101.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:56.558 [H4 pair20] read at=104.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:54:59.557 [H4 pair20] read at=107.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:02.566 [H4 pair20] read at=110.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:05.565 [H4 pair20] read at=113.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:08.590 [H4 pair20] read at=116.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:11.633 [H4 pair20] read at=119.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:14.579 [H4 pair20] read at=122.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:17.581 [H4 pair20] read at=125.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:20.589 [H4 pair20] read at=128.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:23.585 [H4 pair20] read at=131.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:26.594 [H4 pair20] read at=134.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:29.617 [H4 pair20] read at=137.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:32.604 [H4 pair20] read at=140.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:35.603 [H4 pair20] read at=143.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:38.605 [H4 pair20] read at=146.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:41.609 [H4 pair20] read at=149.2 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:44.621 [H4 pair20] read at=152.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:47.616 [H4 pair20] read at=155.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:50.615 [H4 pair20] read at=158.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:53.624 [H4 pair20] read at=161.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:56.628 [H4 pair20] read at=164.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:55:59.629 [H4 pair20] read at=167.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:56:03.033 [H4 pair20] read at=170.7 mode=heat spHeat=18.5 upd=02:53:17.472
+20:56:05.634 [H4 pair20] read at=173.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:56:08.647 [H4 pair20] read at=176.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:56:11.637 [H4 pair20] read at=179.3 mode=heat spHeat=18.5 upd=02:53:17.472
+20:56:14.989 [H4 pair20] report mode=heat sp=(18.5, 26.5) upd=02:53:17.472
+20:56:14.996 [H4 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+20:56:15.057 [H4 pair20] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(18.5, 26.5) upd=02:53:17.472
+20:56:15.058 [H4 pair20] check target=18.5 last_read=('heat', 18.5) fresh=('heat', 18.5) stale_at=[] stale_last=False fresh_ok=True
+20:56:15.059 [H5 mode] trial_start a=19 b=17
+20:56:15.149 [H5 mode] send commands={'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5} status=200
+20:56:15.516 [H5 mode] report mode=auto sp=(15.5, 26.5) upd=02:56:15.510
+20:56:22.672 [H5 mode] report mode=autoHeat sp=(15.5, 26.5) upd=02:56:19.850
+20:56:55.675 [H5 mode] send commands={'operationMode': 'heat', 'spHeat': 19} status=200
+20:57:00.239 [H5 mode] send commands={'spHeat': 17} status=200
+20:57:00.330 [H5 mode] read at=0.1 mode=heat spHeat=17 upd=02:56:19.850
+20:57:01.322 [H5 mode] report_read at=1.1 mode=heat spHeat=17 spCool=26.5 upd=02:57:00.324 cls=ok
+20:57:02.325 [H5 mode] read at=2.1 mode=heat spHeat=17 upd=02:57:00.324
+20:57:03.327 [H5 mode] read at=3.1 mode=heat spHeat=17 upd=02:57:00.324
+20:57:04.333 [H5 mode] report_read at=4.1 mode=heat spHeat=17 spCool=26.5 upd=02:57:03.324 cls=ok
+20:57:05.333 [H5 mode] read at=5.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:06.331 [H5 mode] read at=6.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:07.331 [H5 mode] read at=7.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:08.362 [H5 mode] read at=8.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:09.529 [H5 mode] read at=9.3 mode=heat spHeat=17 upd=02:57:03.324
+20:57:10.349 [H5 mode] read at=10.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:11.343 [H5 mode] read at=11.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:12.337 [H5 mode] read at=12.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:13.356 [H5 mode] read at=13.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:14.353 [H5 mode] read at=14.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:15.352 [H5 mode] read at=15.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:16.353 [H5 mode] read at=16.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:17.357 [H5 mode] read at=17.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:18.369 [H5 mode] read at=18.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:19.352 [H5 mode] read at=19.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:20.357 [H5 mode] read at=20.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:23.363 [H5 mode] read at=23.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:26.365 [H5 mode] read at=26.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:29.363 [H5 mode] read at=29.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:32.371 [H5 mode] read at=32.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:35.372 [H5 mode] read at=35.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:38.380 [H5 mode] read at=38.1 mode=heat spHeat=17 upd=02:57:03.324
+20:57:41.381 [H5 mode] report_read at=41.1 mode=heat spHeat=17 spCool=26.5 upd=02:57:38.378 cls=ok
+20:57:44.379 [H5 mode] read at=44.1 mode=heat spHeat=17 upd=02:57:38.378
+20:57:47.377 [H5 mode] read at=47.1 mode=heat spHeat=17 upd=02:57:38.378
+20:57:50.388 [H5 mode] read at=50.1 mode=heat spHeat=17 upd=02:57:38.378
+20:57:53.387 [H5 mode] read at=53.1 mode=heat spHeat=17 upd=02:57:38.378
+20:57:56.398 [H5 mode] read at=56.2 mode=heat spHeat=17 upd=02:57:38.378
+20:57:59.406 [H5 mode] read at=59.2 mode=heat spHeat=17 upd=02:57:38.378
+20:58:02.400 [H5 mode] report_read at=62.2 mode=heat spHeat=17 spCool=26.5 upd=02:57:59.400 cls=ok
+20:58:05.402 [H5 mode] read at=65.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:08.401 [H5 mode] read at=68.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:11.413 [H5 mode] read at=71.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:14.411 [H5 mode] read at=74.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:17.422 [H5 mode] read at=77.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:20.428 [H5 mode] read at=80.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:23.423 [H5 mode] read at=83.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:26.422 [H5 mode] read at=86.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:29.427 [H5 mode] read at=89.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:32.793 [H5 mode] read at=92.6 mode=heat spHeat=17 upd=02:57:59.400
+20:58:35.434 [H5 mode] read at=95.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:38.442 [H5 mode] read at=98.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:41.442 [H5 mode] read at=101.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:44.445 [H5 mode] read at=104.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:47.443 [H5 mode] read at=107.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:50.452 [H5 mode] read at=110.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:53.452 [H5 mode] read at=113.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:56.464 [H5 mode] read at=116.2 mode=heat spHeat=17 upd=02:57:59.400
+20:58:59.468 [H5 mode] read at=119.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:02.467 [H5 mode] read at=122.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:05.469 [H5 mode] read at=125.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:08.476 [H5 mode] read at=128.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:11.479 [H5 mode] read at=131.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:14.483 [H5 mode] read at=134.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:17.482 [H5 mode] read at=137.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:20.489 [H5 mode] read at=140.2 mode=heat spHeat=17 upd=02:57:59.400
+20:59:23.492 [H5 mode] read at=143.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:26.496 [H5 mode] read at=146.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:29.509 [H5 mode] read at=149.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:32.504 [H5 mode] read at=152.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:35.517 [H5 mode] read at=155.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:38.520 [H5 mode] read at=158.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:41.523 [H5 mode] read at=161.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:44.524 [H5 mode] read at=164.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:47.520 [H5 mode] read at=167.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:50.537 [H5 mode] read at=170.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:53.534 [H5 mode] read at=173.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:56.534 [H5 mode] read at=176.3 mode=heat spHeat=17 upd=02:57:59.400
+20:59:59.551 [H5 mode] read at=179.3 mode=heat spHeat=17 upd=02:57:59.400
+21:00:03.012 [H5 mode] report mode=heat sp=(17, 26.5) upd=02:57:59.400
+21:00:03.052 [H5 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:00:03.080 [H5 mode] fresh why=after 180 s ok=True secs=0.6 mode=heat sp=(17, 26.5) upd=02:57:59.400
+21:00:03.081 [H5 mode] check target=17 last_read=('heat', 17) fresh=('heat', 17) stale_at=[] stale_last=False fresh_ok=True
+21:00:03.083 [H6 pair1] trial_start a=16 b=16.5
+21:00:03.182 [H6 pair1] send commands={'spHeat': 16} status=200
+21:00:03.602 [H6 pair1] report mode=heat sp=(16, 26.5) upd=03:00:03.573
+21:00:04.202 [H6 pair1] send commands={'spHeat': 16.5} status=200
+21:00:04.325 [H6 pair1] read at=0.1 mode=heat spHeat=16.5 upd=03:00:03.573
+21:00:05.335 [H6 pair1] read at=1.1 mode=heat spHeat=16.5 upd=03:00:03.573
+21:00:06.295 [H6 pair1] read at=2.1 mode=heat spHeat=16.5 upd=03:00:03.573
+21:00:07.291 [H6 pair1] read at=3.1 mode=heat spHeat=16.5 upd=03:00:03.573
+21:00:08.321 [H6 pair1] read at=4.1 mode=heat spHeat=16.5 upd=03:00:03.573
+21:00:09.293 [H6 pair1] report_read at=5.1 mode=heat spHeat=16.5 spCool=26.5 upd=03:00:08.314 cls=ok
+21:00:10.316 [H6 pair1] read at=6.1 mode=heat spHeat=16.5 upd=03:00:08.314
+21:00:11.295 [H6 pair1] read at=7.1 mode=heat spHeat=16.5 upd=03:00:08.314
+21:00:12.311 [H6 pair1] read at=8.1 mode=heat spHeat=16.5 upd=03:00:08.314
+21:00:13.450 [H6 pair1] read at=9.2 mode=heat spHeat=16.5 upd=03:00:08.314
+21:00:14.310 [H6 pair1] report_read at=10.1 mode=heat spHeat=16.5 spCool=26.5 upd=03:00:13.446 cls=ok
+21:00:15.301 [H6 pair1] read at=11.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:16.304 [H6 pair1] read at=12.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:17.301 [H6 pair1] read at=13.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:18.309 [H6 pair1] read at=14.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:19.308 [H6 pair1] read at=15.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:20.311 [H6 pair1] read at=16.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:21.319 [H6 pair1] read at=17.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:22.309 [H6 pair1] read at=18.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:23.314 [H6 pair1] read at=19.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:24.321 [H6 pair1] read at=20.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:27.318 [H6 pair1] read at=23.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:30.325 [H6 pair1] read at=26.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:33.333 [H6 pair1] read at=29.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:36.330 [H6 pair1] read at=32.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:39.338 [H6 pair1] read at=35.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:42.342 [H6 pair1] read at=38.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:45.345 [H6 pair1] read at=41.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:48.348 [H6 pair1] read at=44.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:51.353 [H6 pair1] read at=47.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:54.360 [H6 pair1] read at=50.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:00:57.348 [H6 pair1] read at=53.1 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:00.353 [H6 pair1] read at=56.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:03.368 [H6 pair1] read at=59.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:06.368 [H6 pair1] read at=62.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:09.369 [H6 pair1] read at=65.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:12.375 [H6 pair1] read at=68.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:15.372 [H6 pair1] read at=71.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:18.375 [H6 pair1] read at=74.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:21.384 [H6 pair1] read at=77.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:24.383 [H6 pair1] read at=80.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:27.390 [H6 pair1] read at=83.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:30.393 [H6 pair1] read at=86.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:33.393 [H6 pair1] read at=89.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:36.403 [H6 pair1] read at=92.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:39.403 [H6 pair1] read at=95.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:42.402 [H6 pair1] read at=98.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:45.411 [H6 pair1] read at=101.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:48.413 [H6 pair1] read at=104.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:51.414 [H6 pair1] read at=107.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:54.420 [H6 pair1] read at=110.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:01:57.420 [H6 pair1] read at=113.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:00.423 [H6 pair1] read at=116.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:03.429 [H6 pair1] read at=119.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:06.425 [H6 pair1] read at=122.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:09.434 [H6 pair1] read at=125.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:12.447 [H6 pair1] read at=128.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:15.438 [H6 pair1] read at=131.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:18.443 [H6 pair1] read at=134.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:21.473 [H6 pair1] read at=137.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:24.447 [H6 pair1] read at=140.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:27.457 [H6 pair1] read at=143.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:30.453 [H6 pair1] read at=146.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:33.452 [H6 pair1] read at=149.2 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:36.459 [H6 pair1] read at=152.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:39.459 [H6 pair1] read at=155.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:42.474 [H6 pair1] read at=158.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:45.473 [H6 pair1] read at=161.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:48.479 [H6 pair1] read at=164.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:51.477 [H6 pair1] read at=167.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:54.478 [H6 pair1] read at=170.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:02:57.486 [H6 pair1] read at=173.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:03:00.488 [H6 pair1] read at=176.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:03:03.483 [H6 pair1] read at=179.3 mode=heat spHeat=16.5 upd=03:00:13.446
+21:03:06.499 [H6 pair1] login 
+21:03:06.936 [H6 pair1] report mode=heat sp=(16.5, 26.5) upd=03:00:13.446
+21:03:06.948 [H6 pair1] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:03:07.006 [H6 pair1] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(16.5, 26.5) upd=03:00:13.446
+21:03:07.007 [H6 pair1] check target=16.5 last_read=('heat', 16.5) fresh=('heat', 16.5) stale_at=[] stale_last=False fresh_ok=True
+21:03:07.008 [H7 single] trial_start a=18.5 b=18
+21:03:07.088 [H7 single] send commands={'spHeat': 18} status=200
+21:03:07.173 [H7 single] read at=0.1 mode=heat spHeat=18 upd=03:00:13.446
+21:03:07.476 [H7 single] report mode=heat sp=(18, 26.5) upd=03:03:07.465
+21:03:08.182 [H7 single] report_read at=1.1 mode=heat spHeat=18 spCool=26.5 upd=03:03:07.465 cls=ok
+21:03:09.176 [H7 single] read at=2.1 mode=heat spHeat=18 upd=03:03:07.465
+21:03:10.185 [H7 single] read at=3.1 mode=heat spHeat=18 upd=03:03:07.465
+21:03:11.173 [H7 single] read at=4.1 mode=heat spHeat=18 upd=03:03:07.465
+21:03:12.185 [H7 single] read at=5.1 mode=heat spHeat=18 upd=03:03:07.465
+21:03:13.185 [H7 single] read at=6.1 mode=heat spHeat=18 upd=03:03:07.465
+21:03:14.182 [H7 single] report_read at=7.1 mode=heat spHeat=18 spCool=26.5 upd=03:03:13.180 cls=ok
+21:03:15.183 [H7 single] read at=8.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:16.190 [H7 single] read at=9.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:17.191 [H7 single] read at=10.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:18.195 [H7 single] read at=11.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:19.190 [H7 single] read at=12.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:20.196 [H7 single] read at=13.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:21.192 [H7 single] read at=14.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:22.200 [H7 single] read at=15.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:23.197 [H7 single] read at=16.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:24.199 [H7 single] read at=17.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:25.205 [H7 single] read at=18.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:26.202 [H7 single] read at=19.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:27.208 [H7 single] read at=20.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:30.208 [H7 single] read at=23.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:33.213 [H7 single] read at=26.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:36.210 [H7 single] read at=29.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:39.210 [H7 single] read at=32.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:42.221 [H7 single] read at=35.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:45.225 [H7 single] read at=38.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:48.224 [H7 single] read at=41.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:51.233 [H7 single] read at=44.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:54.238 [H7 single] read at=47.1 mode=heat spHeat=18 upd=03:03:13.180
+21:03:57.236 [H7 single] read at=50.1 mode=heat spHeat=18 upd=03:03:13.180
+21:04:00.234 [H7 single] read at=53.1 mode=heat spHeat=18 upd=03:03:13.180
+21:04:03.244 [H7 single] read at=56.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:06.243 [H7 single] read at=59.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:09.251 [H7 single] read at=62.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:12.251 [H7 single] read at=65.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:15.258 [H7 single] read at=68.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:18.257 [H7 single] read at=71.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:21.266 [H7 single] read at=74.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:24.264 [H7 single] read at=77.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:27.270 [H7 single] read at=80.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:30.282 [H7 single] read at=83.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:33.276 [H7 single] read at=86.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:36.291 [H7 single] read at=89.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:39.291 [H7 single] read at=92.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:42.283 [H7 single] read at=95.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:45.294 [H7 single] read at=98.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:48.295 [H7 single] read at=101.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:51.295 [H7 single] read at=104.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:54.302 [H7 single] read at=107.2 mode=heat spHeat=18 upd=03:03:13.180
+21:04:57.306 [H7 single] read at=110.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:00.320 [H7 single] read at=113.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:03.312 [H7 single] read at=116.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:06.316 [H7 single] read at=119.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:09.316 [H7 single] read at=122.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:12.315 [H7 single] read at=125.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:15.318 [H7 single] read at=128.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:18.318 [H7 single] read at=131.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:21.329 [H7 single] read at=134.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:24.340 [H7 single] read at=137.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:27.335 [H7 single] read at=140.2 mode=heat spHeat=18 upd=03:03:13.180
+21:05:30.346 [H7 single] read at=143.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:33.344 [H7 single] read at=146.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:36.355 [H7 single] read at=149.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:39.352 [H7 single] read at=152.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:42.356 [H7 single] read at=155.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:45.355 [H7 single] read at=158.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:48.359 [H7 single] read at=161.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:51.368 [H7 single] read at=164.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:54.363 [H7 single] read at=167.3 mode=heat spHeat=18 upd=03:03:13.180
+21:05:57.377 [H7 single] read at=170.3 mode=heat spHeat=18 upd=03:03:13.180
+21:06:00.370 [H7 single] read at=173.3 mode=heat spHeat=18 upd=03:03:13.180
+21:06:03.395 [H7 single] read at=176.3 mode=heat spHeat=18 upd=03:03:13.180
+21:06:06.386 [H7 single] read at=179.3 mode=heat spHeat=18 upd=03:03:13.180
+21:06:09.734 [H7 single] report mode=heat sp=(18, 26.5) upd=03:03:13.180
+21:06:09.741 [H7 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:06:09.801 [H7 single] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(18, 26.5) upd=03:03:13.180
+21:06:09.802 [H7 single] check target=18 last_read=('heat', 18) fresh=('heat', 18) stale_at=[] stale_last=False fresh_ok=True
+21:06:09.803 [H8 pair10] trial_start a=17 b=15.5
+21:06:09.890 [H8 pair10] send commands={'spHeat': 17} status=200
+21:06:10.266 [H8 pair10] report mode=heat sp=(17, 26.5) upd=03:06:10.259
+21:06:19.899 [H8 pair10] send commands={'spHeat': 15.5} status=200
+21:06:19.993 [H8 pair10] read at=0.1 mode=heat spHeat=15.5 upd=03:06:10.259
+21:06:20.981 [H8 pair10] report_read at=1.1 mode=heat spHeat=15.5 spCool=26.5 upd=03:06:19.985 cls=ok
+21:06:21.991 [H8 pair10] read at=2.1 mode=heat spHeat=15.5 upd=03:06:19.985
+21:06:22.987 [H8 pair10] read at=3.1 mode=heat spHeat=15.5 upd=03:06:19.985
+21:06:23.996 [H8 pair10] report_read at=4.1 mode=heat spHeat=15.5 spCool=26.5 upd=03:06:22.986 cls=ok
+21:06:24.998 [H8 pair10] read at=5.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:26.234 [H8 pair10] read at=6.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:26.999 [H8 pair10] read at=7.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:27.994 [H8 pair10] read at=8.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:28.997 [H8 pair10] read at=9.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:30.002 [H8 pair10] read at=10.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:31.003 [H8 pair10] read at=11.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:32.003 [H8 pair10] read at=12.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:33.014 [H8 pair10] read at=13.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:34.009 [H8 pair10] read at=14.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:35.002 [H8 pair10] read at=15.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:36.014 [H8 pair10] read at=16.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:37.003 [H8 pair10] read at=17.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:38.008 [H8 pair10] read at=18.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:39.009 [H8 pair10] read at=19.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:40.034 [H8 pair10] read at=20.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:43.021 [H8 pair10] read at=23.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:46.036 [H8 pair10] read at=26.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:49.024 [H8 pair10] read at=29.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:52.027 [H8 pair10] read at=32.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:55.079 [H8 pair10] read at=35.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:06:58.037 [H8 pair10] read at=38.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:01.056 [H8 pair10] read at=41.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:04.047 [H8 pair10] read at=44.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:07.043 [H8 pair10] read at=47.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:10.057 [H8 pair10] read at=50.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:13.047 [H8 pair10] read at=53.1 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:16.066 [H8 pair10] read at=56.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:19.066 [H8 pair10] read at=59.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:22.058 [H8 pair10] read at=62.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:25.064 [H8 pair10] read at=65.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:28.073 [H8 pair10] read at=68.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:31.075 [H8 pair10] read at=71.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:34.076 [H8 pair10] read at=74.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:37.084 [H8 pair10] read at=77.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:40.090 [H8 pair10] read at=80.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:43.097 [H8 pair10] read at=83.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:46.083 [H8 pair10] read at=86.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:49.329 [H8 pair10] read at=89.4 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:52.090 [H8 pair10] read at=92.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:55.096 [H8 pair10] read at=95.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:07:58.097 [H8 pair10] read at=98.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:01.110 [H8 pair10] read at=101.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:04.121 [H8 pair10] read at=104.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:07.113 [H8 pair10] read at=107.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:10.110 [H8 pair10] read at=110.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:13.117 [H8 pair10] read at=113.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:16.118 [H8 pair10] read at=116.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:19.122 [H8 pair10] read at=119.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:22.132 [H8 pair10] read at=122.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:25.127 [H8 pair10] read at=125.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:28.130 [H8 pair10] read at=128.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:31.138 [H8 pair10] read at=131.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:34.134 [H8 pair10] read at=134.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:37.141 [H8 pair10] read at=137.2 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:40.165 [H8 pair10] read at=140.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:43.150 [H8 pair10] read at=143.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:46.150 [H8 pair10] read at=146.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:49.154 [H8 pair10] read at=149.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:52.165 [H8 pair10] read at=152.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:55.156 [H8 pair10] read at=155.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:08:58.165 [H8 pair10] read at=158.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:01.166 [H8 pair10] read at=161.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:04.171 [H8 pair10] read at=164.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:07.174 [H8 pair10] read at=167.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:10.188 [H8 pair10] read at=170.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:13.185 [H8 pair10] read at=173.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:16.191 [H8 pair10] read at=176.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:19.190 [H8 pair10] read at=179.3 mode=heat spHeat=15.5 upd=03:06:22.986
+21:09:22.539 [H8 pair10] report mode=heat sp=(15.5, 26.5) upd=03:06:22.986
+21:09:22.546 [H8 pair10] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:09:22.606 [H8 pair10] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(15.5, 26.5) upd=03:06:22.986
+21:09:22.607 [H8 pair10] check target=15.5 last_read=('heat', 15.5) fresh=('heat', 15.5) stale_at=[] stale_last=False fresh_ok=True
+21:09:22.608 [H9 mode1] trial_start a=16.5 b=17.5
+21:09:22.686 [H9 mode1] send commands={'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5} status=200
+21:09:23.079 [H9 mode1] report mode=auto sp=(15.5, 26.5) upd=03:09:23.067
+21:10:03.050 [H9 mode1] send commands={'operationMode': 'heat', 'spHeat': 17.5} status=200
+21:10:03.142 [H9 mode1] read at=0.1 mode=heat spHeat=17.5 upd=03:09:23.067
+21:10:04.139 [H9 mode1] report_read at=1.1 mode=heat spHeat=17.5 spCool=26.5 upd=03:10:03.138 cls=ok
+21:10:05.138 [H9 mode1] read at=2.1 mode=heat spHeat=17.5 upd=03:10:03.138
+21:10:06.137 [H9 mode1] read at=3.1 mode=heat spHeat=17.5 upd=03:10:03.138
+21:10:07.144 [H9 mode1] read at=4.1 mode=heat spHeat=17.5 upd=03:10:03.138
+21:10:07.706 [H9 mode1] report mode=heat sp=(17.5, 26.5) upd=03:10:03.138
+21:10:08.152 [H9 mode1] read at=5.1 mode=heat spHeat=17.5 upd=03:10:03.138
+21:10:09.143 [H9 mode1] report_read at=6.1 mode=heat spHeat=17.5 spCool=26.5 upd=03:10:08.149 cls=ok
+21:10:10.139 [H9 mode1] read at=7.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:11.145 [H9 mode1] read at=8.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:12.143 [H9 mode1] read at=9.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:13.148 [H9 mode1] read at=10.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:14.147 [H9 mode1] read at=11.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:15.149 [H9 mode1] read at=12.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:16.151 [H9 mode1] read at=13.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:17.148 [H9 mode1] read at=14.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:18.163 [H9 mode1] read at=15.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:19.158 [H9 mode1] read at=16.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:20.152 [H9 mode1] read at=17.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:21.155 [H9 mode1] read at=18.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:22.726 [H9 mode1] read at=19.7 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:23.610 [H9 mode1] read at=20.6 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:26.161 [H9 mode1] read at=23.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:29.168 [H9 mode1] read at=26.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:32.170 [H9 mode1] read at=29.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:35.176 [H9 mode1] read at=32.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:38.180 [H9 mode1] read at=35.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:41.181 [H9 mode1] read at=38.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:44.662 [H9 mode1] read at=41.6 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:47.233 [H9 mode1] read at=44.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:50.194 [H9 mode1] read at=47.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:53.197 [H9 mode1] read at=50.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:56.199 [H9 mode1] read at=53.1 mode=heat spHeat=17.5 upd=03:10:08.149
+21:10:59.202 [H9 mode1] read at=56.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:02.208 [H9 mode1] read at=59.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:05.218 [H9 mode1] read at=62.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:08.211 [H9 mode1] read at=65.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:11.218 [H9 mode1] read at=68.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:14.224 [H9 mode1] read at=71.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:17.221 [H9 mode1] read at=74.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:20.236 [H9 mode1] read at=77.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:23.225 [H9 mode1] read at=80.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:26.247 [H9 mode1] read at=83.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:29.235 [H9 mode1] read at=86.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:32.247 [H9 mode1] read at=89.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:35.245 [H9 mode1] read at=92.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:38.242 [H9 mode1] read at=95.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:41.260 [H9 mode1] read at=98.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:44.268 [H9 mode1] read at=101.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:47.264 [H9 mode1] read at=104.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:50.263 [H9 mode1] read at=107.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:53.275 [H9 mode1] read at=110.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:56.277 [H9 mode1] read at=113.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:11:59.267 [H9 mode1] read at=116.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:02.637 [H9 mode1] read at=119.6 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:05.279 [H9 mode1] read at=122.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:08.294 [H9 mode1] read at=125.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:11.295 [H9 mode1] read at=128.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:14.295 [H9 mode1] read at=131.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:17.306 [H9 mode1] read at=134.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:20.298 [H9 mode1] read at=137.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:23.298 [H9 mode1] read at=140.2 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:26.311 [H9 mode1] read at=143.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:29.317 [H9 mode1] read at=146.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:32.310 [H9 mode1] read at=149.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:35.313 [H9 mode1] read at=152.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:38.319 [H9 mode1] read at=155.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:41.329 [H9 mode1] read at=158.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:44.337 [H9 mode1] read at=161.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:47.348 [H9 mode1] read at=164.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:50.337 [H9 mode1] read at=167.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:53.336 [H9 mode1] read at=170.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:56.342 [H9 mode1] read at=173.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:12:59.347 [H9 mode1] read at=176.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:13:02.349 [H9 mode1] read at=179.3 mode=heat spHeat=17.5 upd=03:10:08.149
+21:13:05.724 [H9 mode1] report mode=heat sp=(17.5, 26.5) upd=03:10:08.149
+21:13:05.736 [H9 mode1] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:13:05.801 [H9 mode1] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(17.5, 26.5) upd=03:10:08.149
+21:13:05.802 [H9 mode1] check target=17.5 last_read=('heat', 17.5) fresh=('heat', 17.5) stale_at=[] stale_last=False fresh_ok=True
+21:13:05.803 [H10 pair5] trial_start a=18 b=19
+21:13:05.889 [H10 pair5] send commands={'spHeat': 18} status=200
+21:13:06.272 [H10 pair5] report mode=heat sp=(18, 26.5) upd=03:13:06.263
+21:13:10.915 [H10 pair5] login 
+21:13:10.997 [H10 pair5] send commands={'spHeat': 19} status=200
+21:13:11.082 [H10 pair5] read at=0.1 mode=heat spHeat=19 upd=03:13:06.263
+21:13:12.079 [H10 pair5] report_read at=1.1 mode=heat spHeat=19 spCool=26.5 upd=03:13:11.080 cls=ok
+21:13:13.206 [H10 pair5] read at=2.2 mode=heat spHeat=19 upd=03:13:11.080
+21:13:14.081 [H10 pair5] report_read at=3.1 mode=heat spHeat=19 spCool=26.5 upd=03:13:13.148 cls=ok
+21:13:15.092 [H10 pair5] read at=4.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:16.085 [H10 pair5] read at=5.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:17.090 [H10 pair5] read at=6.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:18.090 [H10 pair5] read at=7.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:19.090 [H10 pair5] read at=8.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:20.091 [H10 pair5] read at=9.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:21.098 [H10 pair5] read at=10.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:22.102 [H10 pair5] read at=11.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:23.116 [H10 pair5] read at=12.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:24.101 [H10 pair5] read at=13.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:25.095 [H10 pair5] read at=14.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:26.106 [H10 pair5] read at=15.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:27.101 [H10 pair5] read at=16.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:28.111 [H10 pair5] read at=17.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:29.108 [H10 pair5] read at=18.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:30.107 [H10 pair5] read at=19.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:31.111 [H10 pair5] read at=20.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:34.110 [H10 pair5] read at=23.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:37.118 [H10 pair5] read at=26.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:40.118 [H10 pair5] read at=29.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:43.128 [H10 pair5] read at=32.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:46.122 [H10 pair5] read at=35.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:49.126 [H10 pair5] read at=38.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:52.133 [H10 pair5] read at=41.1 mode=heat spHeat=19 upd=03:13:13.148
+21:13:55.149 [H10 pair5] read at=44.2 mode=heat spHeat=19 upd=03:13:13.148
+21:13:58.143 [H10 pair5] read at=47.1 mode=heat spHeat=19 upd=03:13:13.148
+21:14:01.152 [H10 pair5] read at=50.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:04.142 [H10 pair5] read at=53.1 mode=heat spHeat=19 upd=03:13:13.148
+21:14:07.151 [H10 pair5] read at=56.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:10.152 [H10 pair5] read at=59.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:13.160 [H10 pair5] read at=62.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:16.160 [H10 pair5] read at=65.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:19.161 [H10 pair5] read at=68.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:22.168 [H10 pair5] read at=71.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:25.165 [H10 pair5] read at=74.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:28.169 [H10 pair5] read at=77.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:31.179 [H10 pair5] read at=80.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:34.185 [H10 pair5] read at=83.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:37.183 [H10 pair5] read at=86.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:40.184 [H10 pair5] read at=89.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:43.191 [H10 pair5] read at=92.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:46.195 [H10 pair5] read at=95.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:49.205 [H10 pair5] read at=98.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:52.202 [H10 pair5] read at=101.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:55.201 [H10 pair5] read at=104.2 mode=heat spHeat=19 upd=03:13:13.148
+21:14:58.208 [H10 pair5] read at=107.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:01.277 [H10 pair5] read at=110.3 mode=heat spHeat=19 upd=03:13:13.148
+21:15:04.213 [H10 pair5] read at=113.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:07.219 [H10 pair5] read at=116.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:10.452 [H10 pair5] read at=119.5 mode=heat spHeat=19 upd=03:13:13.148
+21:15:13.220 [H10 pair5] read at=122.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:16.228 [H10 pair5] read at=125.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:19.236 [H10 pair5] read at=128.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:22.230 [H10 pair5] read at=131.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:25.486 [H10 pair5] read at=134.5 mode=heat spHeat=19 upd=03:13:13.148
+21:15:28.237 [H10 pair5] read at=137.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:31.236 [H10 pair5] read at=140.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:34.238 [H10 pair5] read at=143.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:37.243 [H10 pair5] read at=146.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:40.247 [H10 pair5] read at=149.2 mode=heat spHeat=19 upd=03:13:13.148
+21:15:43.256 [H10 pair5] read at=152.3 mode=heat spHeat=19 upd=03:13:13.148
+21:15:46.267 [H10 pair5] read at=155.3 mode=heat spHeat=19 upd=03:13:13.148
+21:15:49.256 [H10 pair5] read at=158.3 mode=heat spHeat=19 upd=03:13:13.148
+21:15:52.261 [H10 pair5] read at=161.3 mode=heat spHeat=19 upd=03:13:13.148
+21:15:55.276 [H10 pair5] read at=164.3 mode=heat spHeat=19 upd=03:13:13.148
+21:15:58.276 [H10 pair5] read at=167.3 mode=heat spHeat=19 upd=03:13:13.148
+21:16:01.280 [H10 pair5] read at=170.3 mode=heat spHeat=19 upd=03:13:13.148
+21:16:04.280 [H10 pair5] read at=173.3 mode=heat spHeat=19 upd=03:13:13.148
+21:16:07.278 [H10 pair5] read at=176.3 mode=heat spHeat=19 upd=03:13:13.148
+21:16:10.283 [H10 pair5] read at=179.3 mode=heat spHeat=19 upd=03:13:13.148
+21:16:13.629 [H10 pair5] report mode=heat sp=(19, 26.5) upd=03:13:13.148
+21:16:13.636 [H10 pair5] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:16:13.695 [H10 pair5] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(19, 26.5) upd=03:13:13.148
+21:16:13.697 [H10 pair5] check target=19 last_read=('heat', 19) fresh=('heat', 19) stale_at=[] stale_last=False fresh_ok=True
+21:16:13.698 [H11 single] trial_start a=15.5 b=16
+21:16:13.783 [H11 single] send commands={'spHeat': 16} status=200
+21:16:13.865 [H11 single] read at=0.1 mode=heat spHeat=16 upd=03:13:13.148
+21:16:14.415 [H11 single] report mode=heat sp=(16, 26.5) upd=03:16:14.409
+21:16:14.864 [H11 single] report_read at=1.1 mode=heat spHeat=16 spCool=26.5 upd=03:16:14.409 cls=ok
+21:16:15.868 [H11 single] read at=2.1 mode=heat spHeat=16 upd=03:16:14.409
+21:16:16.876 [H11 single] read at=3.1 mode=heat spHeat=16 upd=03:16:14.409
+21:16:17.877 [H11 single] read at=4.1 mode=heat spHeat=16 upd=03:16:14.409
+21:16:18.891 [H11 single] report_read at=5.1 mode=heat spHeat=16 spCool=26.5 upd=03:16:17.873 cls=ok
+21:16:19.867 [H11 single] read at=6.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:20.875 [H11 single] read at=7.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:21.877 [H11 single] read at=8.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:22.890 [H11 single] read at=9.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:23.880 [H11 single] read at=10.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:24.883 [H11 single] read at=11.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:25.881 [H11 single] read at=12.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:26.882 [H11 single] read at=13.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:27.884 [H11 single] read at=14.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:28.885 [H11 single] read at=15.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:29.887 [H11 single] read at=16.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:30.895 [H11 single] read at=17.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:31.890 [H11 single] read at=18.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:32.898 [H11 single] read at=19.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:33.913 [H11 single] read at=20.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:36.898 [H11 single] read at=23.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:39.897 [H11 single] read at=26.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:42.903 [H11 single] read at=29.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:45.908 [H11 single] read at=32.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:48.907 [H11 single] read at=35.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:51.910 [H11 single] read at=38.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:54.922 [H11 single] read at=41.1 mode=heat spHeat=16 upd=03:16:17.873
+21:16:57.915 [H11 single] read at=44.1 mode=heat spHeat=16 upd=03:16:17.873
+21:17:00.920 [H11 single] read at=47.1 mode=heat spHeat=16 upd=03:16:17.873
+21:17:03.923 [H11 single] read at=50.1 mode=heat spHeat=16 upd=03:16:17.873
+21:17:06.930 [H11 single] read at=53.1 mode=heat spHeat=16 upd=03:16:17.873
+21:17:09.937 [H11 single] read at=56.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:12.935 [H11 single] read at=59.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:15.936 [H11 single] read at=62.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:18.937 [H11 single] read at=65.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:21.947 [H11 single] read at=68.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:24.948 [H11 single] read at=71.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:27.958 [H11 single] read at=74.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:30.963 [H11 single] read at=77.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:33.966 [H11 single] read at=80.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:36.966 [H11 single] read at=83.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:39.962 [H11 single] read at=86.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:42.970 [H11 single] read at=89.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:45.977 [H11 single] read at=92.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:48.979 [H11 single] read at=95.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:51.983 [H11 single] read at=98.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:54.982 [H11 single] read at=101.2 mode=heat spHeat=16 upd=03:16:17.873
+21:17:57.994 [H11 single] read at=104.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:01.014 [H11 single] read at=107.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:04.595 [H11 single] read at=110.8 mode=heat spHeat=16 upd=03:16:17.873
+21:18:07.005 [H11 single] read at=113.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:10.006 [H11 single] read at=116.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:13.008 [H11 single] read at=119.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:16.015 [H11 single] read at=122.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:19.019 [H11 single] read at=125.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:22.015 [H11 single] read at=128.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:25.017 [H11 single] read at=131.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:28.024 [H11 single] read at=134.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:31.026 [H11 single] read at=137.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:34.034 [H11 single] read at=140.3 mode=heat spHeat=16 upd=03:16:17.873
+21:18:37.043 [H11 single] read at=143.3 mode=heat spHeat=16 upd=03:16:17.873
+21:18:40.044 [H11 single] read at=146.3 mode=heat spHeat=16 upd=03:16:17.873
+21:18:43.033 [H11 single] read at=149.2 mode=heat spHeat=16 upd=03:16:17.873
+21:18:46.046 [H11 single] read at=152.3 mode=heat spHeat=16 upd=03:16:17.873
+21:18:49.044 [H11 single] read at=155.3 mode=heat spHeat=16 upd=03:16:17.873
+21:18:52.046 [H11 single] read at=158.3 mode=heat spHeat=16 upd=03:16:17.873
+21:18:55.049 [H11 single] read at=161.3 mode=heat spHeat=16 upd=03:16:17.873
+21:18:58.052 [H11 single] read at=164.3 mode=heat spHeat=16 upd=03:16:17.873
+21:19:01.059 [H11 single] read at=167.3 mode=heat spHeat=16 upd=03:16:17.873
+21:19:04.057 [H11 single] read at=170.3 mode=heat spHeat=16 upd=03:16:17.873
+21:19:07.053 [H11 single] read at=173.3 mode=heat spHeat=16 upd=03:16:17.873
+21:19:10.062 [H11 single] read at=176.3 mode=heat spHeat=16 upd=03:16:17.873
+21:19:13.066 [H11 single] read at=179.3 mode=heat spHeat=16 upd=03:16:17.873
+21:19:16.416 [H11 single] report mode=heat sp=(16, 26.5) upd=03:16:17.873
+21:19:16.422 [H11 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:19:16.480 [H11 single] fresh why=after 180 s ok=True secs=0.5 mode=heat sp=(16, 26.5) upd=03:16:17.873
+21:19:16.482 [H11 single] check target=16 last_read=('heat', 16) fresh=('heat', 16) stale_at=[] stale_last=False fresh_ok=True
+21:19:16.483 [H12 pair5] trial_start a=17.5 b=18.5

@@ -1,0 +1,102 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ MD Read <run folder>\copilot-standing.md  18 lines read
+
+ MD Read CLAUDE.md 71 lines read
+
+ MD Read <run folder>\dev-CLAUDE.md  9 lines read
+
+ MD Read <run folder>\dropbox-CLAUDE.md  144 lines read
+
+ MD Read docs\cloud-behavior.md too large, not read
+
+ ● Read <run folder>\copilot-smart-hold.txt  too large, not read
+
+ MD Read <run folder>\fable-smart-hold.md  142 lines read
+
+ MD Read <run folder>\fable-night2.md  234 lines read
+
+ MD Read <run folder>\proposal-smart-hold.md  52 lines read
+
+ / Search "^#|160 s|100 s|180 s" (docs\cloud-behavior.md) 24 lines found
+
+ ● Read <run folder>\copilot-smart-hold.txt  L1:160 (123 lines read)
+
+ MD Read docs\cloud-behavior.md L285:387 (98 lines read)
+
+ / Search "force|room|t4|deadline|refus|concurrent|Watch" in {kumo_lab.py,analyze.p… 201 lines found
+
+ / Search "GET|push|15|110|120|stale|report" in {detector.py,out-detector*.txt} (C:\… 39 lines found
+
+ PY Read <run folder>\fable-night2-scripts\ticks.py  L1:85 (51 lines read)
+
+ ● Read <run folder>\copilot-smart-hold.txt  L119:162 (48 lines read)
+
+ MD Read docs\evidence\2026-12-21\scripts\README.md L17:45 (34 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L65:94 (35 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1036:1108 (78 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1590:1618 (34 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1114:1189 (81 lines read)
+
+ PY Read <run folder>\fable-night2-scripts\load.py  L1:50 (44 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1512:1591 (85 lines read)
+
+ / Search "CHECK_DELAY|updatedAt|_run_settle|newer|180" in {coordinator.py,settle.py… 51 lines found
+
+**I’d switch from fixed 160 s to Fable’s smart hold for a monitored rollout on Second Floor and Living/Kitchen if it loses 0 of 48 pairs, saves a median of at least 70 s and a mean of at least 65 s, and releases at least 30 of 48 before +110 s.** I’d keep the 180 s settle check. One clean night would change my choice for the tested two-setpoint pattern, not establish a general default.
+
+**DATA.** Night 2 lost **5 of 12** pairs at +20 s, **5 of 12** at +65 s, and **0 of 4** at about +243 s. Fable’s marker preceded **0 losses of 8** observed pairs, but four were the +243 s controls. The retrospective marker fired on **107 of 167** isolated sends, with **0 of 107** later stale reports in that cohort. My prior count found **0 of 125** wrong endpoints at gaps of at least 160 s, but those were mixed isolated sends, not randomized +160 s pairs. Neither policy has a direct head-to-head result. (`fable-smart-hold.md` §§2–3; `copilot-smart-hold.txt` §§1–3.)
+
+### A. INFERENCE — exact arms
+
+Run `second_floor` and `living_kitchen` concurrently, with randomized arm order within each unit and equal forward and reverse trials in each arm. Stay in `heat_cool`. Seed **P = 18/24 °C**, wait **180 s**, verify P with a GET, then send **X = 17/25**. The second request, **Y = 15.5/26.5**, becomes due at **X +20 s** in every arm. Reverse means **P = 15.5/26.5, X = 17/25, Y = 18/24**. Measure all gaps from actual POST starts. Apply the Night 2 room, connection, and dispatch guards to every send; don’t run either direction outside **19–23 °C**. If P is already the verified pair, keep the 180 s dwell rather than requiring a no-op POST to produce a new report.
+
+| Arm | When Y actually goes out | Trials per unit | Total |
+|---|---|---:|---:|
+| Smart | First usable GET with both X values and a report stamp at least +15 s, but never before Y is due. Otherwise +110 s; if an observed off-target report remains unresolved, wait for a qualifying match or +120 s, whichever comes first. | 24 | 48 |
+| Fixed 160 | +160 s, regardless of the marker. Don’t preselect trials where X looks settled. | 10 | 20 |
+| Flat 110 | +110 s, regardless of the marker. Log what smart would have done up to that point. | 6 | 12 |
+| Positive control | +20 s, no repair during scoring. | 6 | 12 |
+| Early-resend pilot | +20 s; after a fresh Y match, resend Y once on the first fresh full-X report received by Y +45 s. Otherwise don’t resend. Score the policy 180 and 200 s after its last actual send, separately from the other arms. | 2 | 4 |
+
+`primary_bedroom`: **0 pair trials in the primary comparison.** At 18.5 °C, the 18 °C heat seed fails the 1 °C margin; don’t override it or pool a different payload as the same experiment. Run mode returns there in parallel: **16 per dwell** if the guards allow it. Seed Auto **17.5/24.5**, verify after **180 s**, send cool **17/25**, then send one combined Auto **15.5/26.5** after **60 or 300 s** in randomized order. Read at return +180 and +200 s. These are mode-return trials, not votes for either hold.
+
+### B. INFERENCE — pass numbers and loss scoring
+
+- **Reliability:** **0 of 48** smart losses, including **0 of E** detector-triggered losses, where `E` is the actual detector-release count. Report losses separately for detector, +110 s timeout, and +120 s timeout. Require **0 of 20** fixed-160 losses and **at least 2 of 12** +20 s control losses. A flat-110 loss also blocks adoption if the shadow rule would have sent on the **same timeout path**.
+- **Speed:** At least **30 of 48** smart POSTs start before +110 s, including **at least 12 of 24** on each unit. Compute savings from actual X→Y gaps against the same-unit fixed-160 arm, including cap trials and dispatch time: **median ≥70 s, mean ≥65 s**. Also require **mean ≥15 s saved versus flat +110**; otherwise the extra GETs haven’t earned their keep.
+- **Endpoint:** Use an ordinary direct cloud GET at **Y +180 s**, before force or repair, and another at **Y +200 s**. Require a report stamp newer than the pre-Y stamp and credible as post-Y, with the unit still in Auto. **Either setpoint wrong on either valid endpoint counts as one loss**, even if it recovers by the other read; log persistence separately. A temporary mismatch before +180 s is not a loss. A forced read after +200 s is diagnostic, not a way to turn a loss into a pass. Missing, echo-only, conflicting, or externally overwritten endpoints are **unknown**, never successes. Log every assigned attempt, refusal and timing miss; don’t discard a valid loss or turn a dispatch miss into an on-time release.
+
+### C. INFERENCE — what keeps 160 s in place
+
+**One cleanly attributed smart loss with 0 of 20 fixed-160 losses is enough for me to keep 160 s.** A detector-path loss shows that the marker can release too soon; a timeout-path loss indicts that fallback, not necessarily the marker. Zero losses but a missed speed threshold also means no switch: the method hasn’t earned the extra reads. Neither result proves 160 s universally safe.
+
+The reliability comparison is **inconclusive** if the required counts aren’t reached, the fixed arm loses, the +20 s control produces fewer than **2 of 12** losses, or read/clock/dispatch problems prevent classifying the paths. Even **0 of 48** gives a one-sided 95% upper bound of about **6.1%** under independent trials; two units on one night don’t establish fleet reliability.
+
+### D. INFERENCE — one-night budget
+
+**The full Fable slate plus a +160 s comparator doesn’t fit as a planned 7.5 h run.** Fable’s table is **56 trials per unit**, not 60, and a cap trial takes **180 + 110–120 + 200 s = 8:10–8:20** before overhead, not about seven minutes (`fable-smart-hold.md` §4). The table above budgets **6 h 50 min** on the slower pair unit, including **20 s per slot** for read/dispatch overhead, plus **30 min** for preflight and restore. That leaves about **10 min** of slack. PB runs in parallel. Don’t make every slot wait for a forced read.
+
+Cut in this order: leave out separate +120/+150 arms and X-only repeats; drop **all 8 +80 trials per unit**; shrink early resend **12 → 2 per unit**; shrink flat +110 **12 → 6 per unit**. Keep the **6 +20 controls**; raise smart **18 → 24** and add **10 fixed +160** per unit. If the run slips, drop the remaining early-resend pilot first. Don’t shrink the acceptance denominators after seeing results.
+
+### E. DATA → INFERENCE — defects that could mislead
+
+- **A report stamp is not a release time.** `fable-night2-scripts\detector.py:7–18` scores report timestamps, and `ticks.py:6–11` folds GET and push together. Night 2 also saw **272 changes under an unchanged stamp** (`fable-night2.md` §2). Start the same ~5 s GET stream at X in every arm. Release only on receipt of a usable same-unit GET after X is accepted, with a strictly advancing stamp newer than the pre-X stamp and a clock-offset check for +15 s. Ignore same-stamp value changes and don’t let push authorize release. At +110, use only evidence already received: a fresh off-target report, **including one before +15 s**, extends the cap unless a later qualifying X match cleared it. Log failed polls separately from genuine silence; check again at dispatch for newer intent or an off-target report. Measure the POST, not the timestamp that authorized it.
+- **Fable’s arms don’t answer the 160 s question by themselves.** Flat +110 separates the detector’s benefit from just shortening the wait, but §4 has no fixed +160 comparator. The old settled control also skipped Y if X wasn’t verified (`kumo_lab.py:1533–1542`); doing that to the +160 arm would bias the comparison. And a +200 s read alone can hide a wrong +180 s endpoint; score both before force.
+- **This is a narrow pass.** Heat-only X fired by +100 s in **4 of 30**, versus **79 of 107** for two-setpoint X (`fable-smart-hold.md` §2). Reversing the ramp doesn’t test one-key commands, three-command bursts, Auto cooling, or mode changes. The early-resend pilot is separate for the same reason: the prior **10–31 s** window describes onset, not always full X; one full-X report arrived at **+36.069 s** (`copilot-smart-hold.txt` §5).
+
+### Requests
+
+Return the per-trial arm and direction, P/X/Y POST starts and outcomes, GET start/receipt times and raw stamps and pairs, clock offset, shadow and actual release reasons, dispatch misses, both endpoint reads, room and Auto stage, and any outside writes or repairs. If this passes, repeat the smart and fixed arms on `primary_bedroom` with **12 trials per arm**, split equally by direction, using **17.5/24.5 → 16.5/25.5 → 15.5/26.5** and the reverse, under the same margin and timing rules. That tests transfer to the colder unit without reusing the refused 18 °C seed.
+
+
+
+
+Changes    +0 -0
+AI Credits 20.62 (1m 33s)
+Tokens     ↑ 329.4k (279.9k cached, 49.4k written) • ↓ 5.5k (1.8k reasoning)
+Resume     copilot --resume=<session-id>

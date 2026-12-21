@@ -1,0 +1,177 @@
+######## heat.jsonl
+T0 setup: sends=[{'operationMode': 'heat', 'spHeat': 17}] reports=2
+    +0.3s heat 17 [ok,push]
+    +2.4s heat 17 [ok,push]
+    realValues after last send: last non-empty +0.3s, first empty +2.4s (4 observations)
+H1 single: sends=[{'spHeat': 17.5}] reports=2
+    +5.0s heat 17.5 [ok,push]
+    +183.2s heat 17.5 [ok,push]
+    realValues after last send: last non-empty never seen, first empty +5.0s (7 observations)
+    check: {'target': 17.5, 'last_read': ['heat', 17.5], 'fresh': ['heat', 17.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H2 pair5: sends=[{'spHeat': 18}, {'spHeat': 19}] reports=3
+    +1.1s heat 19 [ok,read]
+    +3.1s heat 19 [ok,read]
+    +8.1s heat 19 [ok,read]
+    realValues after last send: last non-empty never seen, first empty +182.6s (3 observations)
+    check: {'target': 19, 'last_read': ['heat', 19], 'fresh': ['heat', 19], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H3 single: sends=[{'spHeat': 16}] reports=2
+    +0.4s heat 16 [ok,push]
+    +5.1s heat 16 [ok,read]
+    realValues after last send: last non-empty +0.4s, first empty +183.4s (4 observations)
+    check: {'target': 16, 'last_read': ['heat', 16], 'fresh': ['heat', 16], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H4 pair20: sends=[{'spHeat': 17.5}, {'spHeat': 18.5}] reports=3
+    -19.9s heat 17.5 [OLD,push]
+    +1.1s heat 18.5 [ok,read]
+    +6.1s heat 18.5 [ok,read]
+    realValues after last send: last non-empty never seen, first empty +182.6s (3 observations)
+    check: {'target': 18.5, 'last_read': ['heat', 18.5], 'fresh': ['heat', 18.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H5 mode: sends=[{'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5}, {'operationMode': 'heat', 'spHeat': 19}, {'spHeat': 17}] reports=6
+    -44.7s auto 15.5 [OLD,push]
+    -37.6s autoHeat 15.5 [OLD,push]
+    +1.1s heat 17 [ok,read]
+    +4.1s heat 17 [ok,read]
+    +41.1s heat 17 [ok,read]
+    +62.2s heat 17 [ok,read]
+    realValues after last send: last non-empty never seen, first empty +182.8s (3 observations)
+    check: {'target': 17, 'last_read': ['heat', 17], 'fresh': ['heat', 17], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H6 pair1: sends=[{'spHeat': 16}, {'spHeat': 16.5}] reports=3
+    -0.6s heat 16 [OLD,push]
+    +5.1s heat 16.5 [ok,read]
+    +10.1s heat 16.5 [ok,read]
+    realValues after last send: last non-empty never seen, first empty +182.7s (3 observations)
+    check: {'target': 16.5, 'last_read': ['heat', 16.5], 'fresh': ['heat', 16.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H7 single: sends=[{'spHeat': 18}] reports=2
+    +0.4s heat 18 [ok,push]
+    +7.1s heat 18 [ok,read]
+    realValues after last send: last non-empty +0.4s, first empty +182.6s (4 observations)
+    check: {'target': 18, 'last_read': ['heat', 18], 'fresh': ['heat', 18], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H8 pair10: sends=[{'spHeat': 17}, {'spHeat': 15.5}] reports=3
+    -9.6s heat 17 [OLD,push]
+    +1.1s heat 15.5 [ok,read]
+    +4.1s heat 15.5 [ok,read]
+    realValues after last send: last non-empty never seen, first empty +182.6s (3 observations)
+    check: {'target': 15.5, 'last_read': ['heat', 15.5], 'fresh': ['heat', 15.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H9 mode1: sends=[{'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5}, {'operationMode': 'heat', 'spHeat': 17.5}] reports=3
+    -40.0s auto 15.5 [OLD,push]
+    +1.1s heat 17.5 [ok,read]
+    +6.1s heat 17.5 [ok,read]
+    realValues after last send: last non-empty +4.7s, first empty +182.7s (4 observations)
+    check: {'target': 17.5, 'last_read': ['heat', 17.5], 'fresh': ['heat', 17.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H10 pair5: sends=[{'spHeat': 18}, {'spHeat': 19}] reports=3
+    -4.7s heat 18 [OLD,push]
+    +1.1s heat 19 [ok,read]
+    +3.1s heat 19 [ok,read]
+    realValues after last send: last non-empty never seen, first empty +182.6s (3 observations)
+    check: {'target': 19, 'last_read': ['heat', 19], 'fresh': ['heat', 19], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H11 single: sends=[{'spHeat': 16}] reports=2
+    +0.6s heat 16 [ok,push]
+    +5.1s heat 16 [ok,read]
+    realValues after last send: last non-empty +0.6s, first empty +182.6s (4 observations)
+    check: {'target': 16, 'last_read': ['heat', 16], 'fresh': ['heat', 16], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+######## heat2a.jsonl
+T0 setup (continued run): sends=[{'operationMode': 'heat', 'spHeat': 17}] reports=2
+    +0.2s heat 17 [ok,push]
+    +5.0s heat 17 [ok,push]
+    realValues after last send: last non-empty +4.1s, first empty +5.0s (57 observations)
+######## heat2.jsonl
+T0 setup (continued run): sends=[{'operationMode': 'heat', 'spHeat': 17}] reports=2
+    +0.3s heat 17 [ok,push]
+    +1.8s heat 17 [ok,push]
+    realValues after last send: last non-empty never seen, first empty +0.1s (76 observations)
+H12 pair5: sends=[{'spHeat': 17.5}, {'spHeat': 18.5}] reports=3
+    -0.5s heat 17.5 [OLD,push]
+    +4.5s heat 18.5 [ok,push]
+    +183.2s heat 18.5 [ok,push]
+    realValues after last send: last non-empty +4.1s, first empty +4.5s (82 observations)
+    check: {'target': 18.5, 'last_read': ['heat', 18.5], 'fresh': ['heat', 18.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H13 single: sends=[{'spHeat': 17}] reports=3
+    +2.1s heat 17 [ok,read]
+    +6.1s heat 17 [ok,read]
+    +183.2s heat 17 [ok,push]
+    realValues after last send: last non-empty +5.1s, first empty +6.1s (80 observations)
+    quiet: quiet after force +1.2s heat 17 [ok] rv={}
+    check: {'target': 17, 'last_read': ['heat', 17], 'fresh': ['heat', 17], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H14 pair20: sends=[{'spHeat': 16}, {'spHeat': 16.5}] reports=3
+    +1.1s heat 16.5 [ok,read]
+    +3.1s heat 16.5 [ok,read]
+    +183.2s heat 16.5 [ok,push]
+    realValues after last send: last non-empty +1.1s, first empty +2.1s (80 observations)
+    quiet: quiet after force +1.2s heat 16.5 [ok] rv={}
+    check: {'target': 16.5, 'last_read': ['heat', 16.5], 'fresh': ['heat', 16.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H15 mode: sends=[{'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5}, {'operationMode': 'heat', 'spHeat': 18.5}, {'spHeat': 18}] reports=6
+    -41.9s auto 15.5 [OLD,push]
+    -1.9s heat 18.5 [OLD,push]
+    +1.1s heat 18 [ok,read]
+    +4.1s heat 18 [ok,read]
+    +9.1s heat 18 [ok,read]
+    +183.2s heat 18 [ok,push]
+    realValues after last send: last non-empty +7.1s, first empty +8.1s (80 observations)
+    quiet: quiet after force +1.2s heat 18 [ok] rv={}
+    check: {'target': 18, 'last_read': ['heat', 18], 'fresh': ['heat', 18], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H16 pair1: sends=[{'spHeat': 17}, {'spHeat': 15.5}] reports=3
+    +5.1s heat 15.5 [ok,read]
+    +10.1s heat 15.5 [ok,read]
+    +183.3s heat 15.5 [ok,push]
+    realValues after last send: last non-empty +8.1s, first empty +9.1s (80 observations)
+    quiet: quiet after force +1.2s heat 15.5 [ok] rv={}
+    check: {'target': 15.5, 'last_read': ['heat', 15.5], 'fresh': ['heat', 15.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H17 single: sends=[{'spHeat': 17.5}] reports=2
+    +6.1s heat 17.5 [ok,read]
+    +183.2s heat 17.5 [ok,push]
+    realValues after last send: last non-empty +4.1s, first empty +5.1s (80 observations)
+    quiet: quiet after force +1.2s heat 17.5 [ok] rv={}
+    check: {'target': 17.5, 'last_read': ['heat', 17.5], 'fresh': ['heat', 17.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H18 pair10: sends=[{'spHeat': 18}, {'spHeat': 19}] reports=4
+    +1.2s heat 19 [ok,read]
+    +3.1s heat 19 [ok,read]
+    +8.1s heat 19 [ok,read]
+    +183.2s heat 19 [ok,push]
+    realValues after last send: last non-empty +6.1s, first empty +7.1s (80 observations)
+    quiet: quiet after force +1.2s heat 19 [ok] rv={}
+    check: {'target': 19, 'last_read': ['heat', 19], 'fresh': ['heat', 19], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H19 mode1: sends=[{'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5}, {'operationMode': 'heat', 'spHeat': 16}] reports=4
+    -37.3s auto 15.5 [OLD,push]
+    +2.8s heat 16 [ok,push]
+    +4.1s heat 16 [ok,read]
+    +183.3s heat 16 [ok,push]
+    realValues after last send: last non-empty +2.8s, first empty +3.1s (81 observations)
+    quiet: quiet after force +1.2s heat 16 [ok] rv={}
+    check: {'target': 16, 'last_read': ['heat', 16], 'fresh': ['heat', 16], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H20 pair5: sends=[{'spHeat': 17.5}, {'spHeat': 18.5}] reports=3
+    +1.1s heat 18.5 [ok,read]
+    +5.1s heat 18.5 [ok,read]
+    +183.2s heat 18.5 [ok,push]
+    realValues after last send: last non-empty +3.1s, first empty +4.4s (80 observations)
+    quiet: quiet after force +1.2s heat 18.5 [ok] rv={}
+    check: {'target': 18.5, 'last_read': ['heat', 18.5], 'fresh': ['heat', 18.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H21 single: sends=[{'spHeat': 17}] reports=2
+    +6.1s heat 17 [ok,read]
+    +183.2s heat 17 [ok,push]
+    realValues after last send: last non-empty +4.1s, first empty +5.1s (80 observations)
+    quiet: quiet after force +1.2s heat 17 [ok] rv={}
+    check: {'target': 17, 'last_read': ['heat', 17], 'fresh': ['heat', 17], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H22 pair5: sends=[{'spHeat': 16}, {'spHeat': 16.5}] reports=3
+    +3.1s heat 16.5 [ok,read]
+    +8.1s heat 16.5 [ok,read]
+    +183.3s heat 16.5 [ok,push]
+    realValues after last send: last non-empty +6.1s, first empty +7.1s (80 observations)
+    quiet: quiet after force +1.2s heat 16.5 [ok] rv={}
+    check: {'target': 16.5, 'last_read': ['heat', 16.5], 'fresh': ['heat', 16.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H23 single: sends=[{'spHeat': 18}] reports=3
+    +4.1s heat 18 [ok,read]
+    +9.1s heat 18 [ok,read]
+    +183.2s heat 18 [ok,push]
+    realValues after last send: last non-empty +7.1s, first empty +8.1s (80 observations)
+    quiet: quiet after force +1.2s heat 18 [ok] rv={}
+    check: {'target': 18, 'last_read': ['heat', 18], 'fresh': ['heat', 18], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+H24 pair20: sends=[{'spHeat': 17}, {'spHeat': 15.5}] reports=3
+    +1.1s heat 15.5 [ok,read]
+    +6.1s heat 15.5 [ok,read]
+    +183.2s heat 15.5 [ok,push]
+    realValues after last send: last non-empty +4.1s, first empty +5.1s (80 observations)
+    quiet: quiet after force +1.2s heat 15.5 [ok] rv={}
+    check: {'target': 15.5, 'last_read': ['heat', 15.5], 'fresh': ['heat', 15.5], 'stale_at': [], 'stale_last': False, 'fresh_ok': True} []
+restore: sends=[{'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5}] reports=2
+    +1.4s auto 15.5 [auto,push]
+    +120.5s autoHeat 15.5 [autoHeat,push]
+    realValues after last send: last non-empty +36.1s, first empty +120.5s (5 observations)

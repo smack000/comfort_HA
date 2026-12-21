@@ -1,0 +1,244 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ MD Read <run folder>\copilot-standing.md  18 lines read
+
+ MD Read CLAUDE.md 71 lines read
+
+ MD Read docs\cloud-behavior.md L1:240 (245 lines read)
+
+ MD Read <run folder>\dropbox-CLAUDE.md  144 lines read
+
+ MD Read <run folder>\dev-CLAUDE.md  9 lines read
+
+ MD Read <run folder>\night2-results-brief.md  61 lines read
+
+ ● Read <run folder>\night2-trial_end.jsonl  L1:2 (7 lines read)
+
+ ● Read <run folder>\night1-trial_end.jsonl  8 lines read
+
+ PY Read docs\evidence\2026-12-21\scripts\analyze.py L1:270 (275 lines read)
+
+ ● Read docs\evidence\2026-12-21\night2-analysis.txt L1:180 (109 lines read)
+
+ PY Read custom_components\kumo_cloud\settle.py L1:260 (238 lines read)
+
+ MD Read docs\evidence\2026-12-20\README.md 85 lines read
+
+ ● Read docs\evidence\2026-12-21\night2-analysis.txt L210:280 (57 lines read)
+
+ / Search "persistent|half_written|unstamped_change|foreign|wrong" (docs\evidence\20… 72 lines found
+
+ / Search "half_written|unstamped_change|def .*trial|def .*report|def .*t4|settled_v… 29 lines found
+
+ / Search "B1 |B2 |B9 |B10 |C3|D1|D2|send" (docs\evidence\2026-12-20\logs\probe.log) 79 lines found
+
+ / Search "E2[. ]|E3[. ]|send" (docs\evidence\2026-12-20\logs\kp.log) 27 lines found
+
+ / Search "T[345] |send" (docs\evidence\2026-12-20\logs\brk.log, docs\evidence\2026… 102 lines found
+
+ ● Read docs\evidence\2026-12-21\night2-analysis.txt L173:210 (43 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L906:987 (87 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1400:1645 (251 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1190:1385 (201 lines read)
+
+ / Search "\[E2\.5.*\] (send|trial_end)|\[E3\.1.*\] (send|trial_end)|\[E2\.7.*\] send… 7 lines found
+
+ $ Shell Check availability of read-only AWK aggregation 1 line…
+   awk 'BEGIN {print 1}'
+
+The harness resets to 18/24 and sends 17/25 first—the reverse of the brief. I’ll check the raw POSTs and reports to see which value actually came back.
+
+ / Search "foreign_write|abort|unstamped|half_written" (docs\evidence\2026-12-21\nigh… 4 lines found
+
+ / Search "T4_[ABC]|WATCH_AB|WATCH_T4|SETTLED_GAP|stamps.append|RECHECK" (docs\evide… 26 lines found
+
+ / Search ""kind": "send".*"trial": "t4\.8 5/-5( reset)?"" (docs\evidence\2026-12-21\… 3 lines found
+
+ $ Shell Count short-run raw events and detector outcomes 1 line…
+   awk '/"kind": "get"/{g++; if(!/"status": 200/) bad++} /"kind": "push"/{p++} /"kind": "send"/{s++} /"kind": "send_refused"/{r++} /"kind": "socket_down"/{d++} /"kind": "unstamped_change"/{u++} /"kind": "half_written"/{h++} /"kind": "foreign_write"/{f++} END{print g+0,bad+0,p+0,s+0,r+0,d+0,u+0,h+0,f+0}' 'docs\evidence\2026-12-21\night-20261221T045900Z-run.jsonl'
+
+ $ Shell Extract timestamped report sequences for all persistent pair losses 11 lines…
+   awk '/"loss": "persistent"/ && /"arm": "t4"/{head=$0; sub(/, "arm".*/,"",head); tail=$0; sub(/.*"end_get": /,"",tail); sub(/, "flags".*/,"",tail); timing=$0; sub(/.*"gap_got": /,"",timing); sub(/, "reports".*/,"",timing); rows=$0; sub(/.*"reports": \[/,"",rows); sub(/\], "n_reports".*/,"",rows); gsub(/"upd": "[^"]*", |"recv": [-.0-9]+, |, "mode": "[^"]*", "power": [0-9]+|, "prev_mode": ("[^"]*"|null), "date": ("[^"]*"|null), "state": \{[^}]*\}/,"",rows); gsub(/"overlay": true, /,"echo ",rows); gsub(/"overlay": false, |"rel": |"src": |"sp": |"real": \{\}/,"",rows); rest=$0; sub(/.*"first_match": /,"",rest); sub(/, "early_prior".*/,"",rest); print head,timing,"match",rest,tail,rows}' '<run folder>\night2-trial_end.jsonl'
+
+ $ Shell Count overnight raw events and detector outcomes 1 line…
+   awk '/"kind": "get"/{g++; if(!/"status": 200/) bad++} /"kind": "push"/{p++} /"kind": "send"/{s++} /"kind": "send_refused"/{r++; if(/"unit": "primary_bedroom"/) pb++} /"kind": "socket_down"/{d++} /"kind": "unstamped_change"/{u++} /"kind": "half_written"/{h++} /"kind": "foreign_write"/{f++} /"kind": "trial_skip"/ && /"arm": "t4"/{sk++} END{print FILENAME,g+0,bad+0,p+0,s+0,r+0,pb+0,d+0,u+0,h+0,f+0,sk+0}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ / Search "CHECK_DELAY|\.sent\(explicit|last_auto|add_stale\(" in *.py (custom_compo… 16 lines found
+
+ / Search "^def (watched|bounced|never_matched|lost|gap_cell)|if t\["arm"\].endswith… 11 lines found
+
+ $ Shell Inspect short-run same-stamp changes around the stop 23 lines…
+   awk 'NR>=445 && NR<=470 && /"kind": "(get|push|foreign_write|abort)"/{s=$0; if(match(s,/"rec": \{/)){h=substr(s,1,RSTART-1); sub(/, "m": [^,]*, "run": "[^"]*"/,"",h); a=s; sub(/.*"spCool": /,"",a); sub(/, "spAuto".*/,"",a); sub(/, "runTest".*/,"",a); b=s; sub(/.*"updatedAt": /,"",b); sub(/,.*/,"",b); print NR,h,a,b}else print NR,s}' 'docs\evidence\2026-12-21\night-20261221T045900Z-run.jsonl'
+
+ $ Shell Verify actual POST order and clock times from raw rows 40 lines…
+   awk '/"kind": "send"/ && /"trial": "t4\.(4|8|9|10|12|13|15|16|17|18) / && !/ reset"/{s=$0; sub(/, "send_kind": "test"/,"",s); sub(/, "status".*/,"",s); sub(/, "m": [^,]+, "run": "[^"]+", "kind": "send"/,"",s); print s}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Independently tally trial endpoints, marker fields and exclusions 17 lines…
+   awk '{line=$0; split(line,a,"\"trial\": \""); split(a[2],id,"\""); if(!/"flags": \[[^]]*("foreign_write"|"incomplete")/){c++; fm=line; sub(/.*"first_match": /,"",fm); sub(/,.*/,"",fm); if(fm!="null"){m++; fr=line; sub(/.*"reports": \[/,"",fr); gsub(/"upd": "[^"]*", "overlay": (true|false), /,"",fr); sub("^.*NO_MATCH_SENTINEL","",fr); pat="\\\"rel\\\": " fm ","; if(match(fr,pat)){fr=substr(fr,RSTART); sub(/.*^xxx/,"",fr); sub(/, "prev_mode".*/,"",fr); if(fr~/"real": \{[^}]+\}/) mr++}} b=line; sub(/.*"bounces": \[/,"",b); sub(/, "bounce_win".*/,"",b); k=gsub(/"rel": /,"",b); bc+=k; br+=gsub(/"real": \{[^}]+\}/,"",b); e=line; sub(/.*"end_get": /,"",e); sub(/, "flags".*/,"",e); if(e~/"real": \{\}/) er++; if(/"arm": "[ASDI]"/){ab++; if(/"arm": "D"/) dd++; if(k) print FILENAME,id[1],b; if(e~/"state": "wrong"/) aw++} if(/"arm": "t4"/){t4++; if(/"phase_ok": true/) phase++; if(/fewer than three idle reports/) noidle++; if(/"gap": "settled"/){s=line; sub(/.*"gap_got": /,"",s); sub(/,.*/,"",s); print id[1],s}}}else{print "excluded",FILENAME,id[1]}} END{print "clean/first/set/bounces/set/endempty/ab/D/abwrong/t4/phase/noidle",c,m,mr,bc,br+0,er,ab,dd,aw+0,t4,phase+0,noidle+0}' '<run folder>\night2-trial_end.jsonl' '<run folder>\night1-trial_end.jsonl'
+
+ PY Read custom_components\kumo_cloud\coordinator.py L365:500 (141 lines read)
+
+ / Search "def foreign|def fresh|def observe|skip.*t4|args.blocks|confirmed\(" (docs… 16 lines found
+
+ $ Shell Check actual updatedAt around short-run detector calls 12 lines…
+   awk '/"trial": "ab1.2 S"/ && /"unit": "second_floor"/ && NR>=340 && NR<=357 || /"trial": "ab1.1 S"/ && /"unit": "living_kitchen"/ && NR>=459 && NR<=464{print NR, substr($0,8,24),substr($0,index($0,"\"kind\""),24), substr($0,match($0,/"updatedAt": "[^"]*"/),RLENGTH)}' 'docs\evidence\2026-12-21\night-20261221T045900Z-run.jsonl'
+
+ $ Shell Trace a possible extra transient suppressed by stamp disagreement 5 lines…
+   awk 'NR>=380 && NR<=470 && /"unit": "primary_bedroom"/ && /"trial": "ab1.2 A"/{split($0,a,"\"updatedAt\": \""); split(a[2],b,"\""); split($0,c,"\"spCool\": "); split(c[2],d,","); split($0,e,"\"spHeat\": "); split(e[2],f,","); split($0,g,"\"realValues\": "); split(g[2],h,"}"); k=b[1] d[1] f[1] h[1]; if(k!=last || !/"kind": "get"/){print NR,substr($0,8,24),substr($0,index($0,"\"kind\""),24),f[1],d[1],b[1],h[1]; last=k}}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Cross-check pair arm counts, baseline and forced persistence 1 line…
+   awk '/"kind": "trial_end"/ && /"arm": "t4"/{s=$0; sub(/.*"gap": /,"",s); sub(/,.*/,"",s); if(/"loss": "persistent"/){if(s==5) p5++; if(s==20) p20++; if(s==65) p65++; if(/"held": \{"spHeat": 18, "spCool": 24/) baseline++; if(/"end_get": \{"state": "wrong", "echo_only": false, "sp": \[17, 25\]/ && /"recheck": \{"get": "wrong", "fresh": "wrong", "how": "forced", "sp": \[17, 25\]/) confirm++; if(/"first_match": null/) missing++} if(s==5) n5++; if(s==20) n20++; if(s==65) n65++; if(s~/settled/) sc++} END{print p5,n5,p20,n20,p65,n65,sc,baseline,confirm,missing}' '<run folder>\night2-trial_end.jsonl'
+
+ $ Shell Verify actual pre-return mode, carried setpoints and failed return 7 lines…
+   awk '/"kind": "send"/ && /"unit": "primary_bedroom"/ && /"trial": "m-cool/{s=$0; sub(/, "status".*/,"",s); print s} /"trial": "m-cool return"/ && /"unit": "primary_bedroom"/ && /"kind": "trial_end"/{s=$0; sub(/"reports".*/,"",s); print s; s=$0; sub(/.*"marker_rows":/,"marker_rows:",s); print substr(s,1,1450)}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ PY Read custom_components\kumo_cloud\coordinator.py L500:565 (71 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L875:901 (32 lines read)
+
+ / Search ""kind": "(foreign_write|socket_down)"" (docs\evidence\2026-12-21\night2-20… 8 lines found
+
+ $ Shell Distinguish old-auto pair from one-key markers across returns 6 lines…
+   awk '/"arm": "(cool|heat)-return"/{s=$0; sub(/, "arm".*/,"",s); r=$0; sub(/.*"reports": \[/,"",r); sub(/\], "n_reports".*/,"",r); k=gsub(/"sp": \[17.5, 24.5\]/,"",r); b=$0; sub(/.*"marker_rows": /,"",b); sub(/, "end_get".*/,"",b); print s,k,b}' '<run folder>\night2-trial_end.jsonl'
+
+ $ Shell Verify one unscored single-send reversion and recovery 16 lines…
+   awk '/"unit": "primary_bedroom"/ && /"trial": "ab1.2 A"/ && /"kind": "(send|get|push|trial_end)"/{s=$0; if(/"kind": "get"/ || /"kind": "push"/){match(s,/"updatedAt": "[^"]*"/); u=substr(s,RSTART,RLENGTH); match(s,/"spCool": [^,]*, "spHeat": [^,]*/); v=substr(s,RSTART,RLENGTH); n=u v; if(n!=last || /"kind": "push"/)print NR,substr(s,8,24),substr(s,index(s,"\"kind\""),15),u,v; last=n}else{ sub(/, "reports".*/,"",s); print NR,substr(s,1,650)}}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Check the first raw GET at or after 180 seconds in each pair loss 11 lines…
+   awk 'FNR==NR && /"arm": "t4"/ && /"loss": "persistent"/{split($0,a,"\"unit\": \""); split(a[2],b,"\""); split($0,c,"\"trial\": \""); split(c[2],d,"\""); wanted[b[1] d[1]]=1} FNR!=NR && /"kind": "(send|get)"/ && /"trial": "t4\./{split($0,a,"\"unit\": \""); split(a[2],b,"\""); split($0,c,"\"trial\": \""); split(c[2],d,"\""); key=b[1] d[1]; if(wanted[key]){split($0,e,"\"m\": "); split(e[2],f,","); if(/"why": "final"/) finish[key]=f[1]; delta=f[1]-finish[key]; if(/"kind": "get"/ && finish[key] && delta>=180 && !printed[key]++){match($0,/"spCool": [^,]*, "spHeat": [^,]*/); print key,delta,substr($0,RSTART,RLENGTH)}}}' '<run folder>\night2-trial_end.jsonl' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ / Search "\[E2\.5.*\] read.*spHeat|\[E3\.1.*\] read.*spCool" (docs\evidence\2026-12-… 5 lines found
+
+ / Search "IDLE_AFTER|blocks.*default|rounds.*default" (docs\evidence\2026-12-21\scri… 4 lines found
+
+ $ Shell Read raw failed mode-return sequence and verified seed 13 lines…
+   awk '/"kind": "(send|trial_end|trial_start|push|get)"/ && /"unit": "primary_bedroom"/ && /"trial": "m-cool (seed|only-cool|return)"/{if(/"kind": "send"/){utc=$0; if(/"trial": "m-cool return"/) print substr($0,1,285)} if(/"kind": "trial_end"/){s=$0; sub(/.*"end_get": /,"",s); sub(/, "flags".*/,"",s); print NR,substr($0,8,24),s} if(/"trial": "m-cool return"/ && /"kind": "(push|get)"/ && NR<=26600){match($0,/"updatedAt": "[^"]+"/); u=substr($0,RSTART,RLENGTH); match($0,/"spCool": [^,]*, "spHeat": [^,]*/); v=substr($0,RSTART,RLENGTH); if(v u!=last){print NR,substr($0,8,24),u,v; last=v u}}}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Independently count match-to-prior-to-match sequences in stamped GETs 43 lines…
+   awk 'FNR==NR && /"arm": "[ASDI]"/ && !/"flags": \[[^]]*("foreign_write"|"incomplete")/{split($0,a,"\"unit\": \""); split(a[2],b,"\""); split($0,c,"\"trial\": \""); split(c[2],d,"\""); k=b[1] ":" d[1]; split($0,a,"\"target\": "); split(a[2],b,"}"); tar=b[1]; if(match(tar,/"spHeat": [0-9.]+/))th[k]=substr(tar,RSTART+10,RLENGTH-10)+0; if(match(tar,/"spCool": [0-9.]+/))tc[k]=substr(tar,RSTART+10,RLENGTH-10)+0; split($0,a,"\"prev\": "); split(a[2],b,"}"); prev=b[1]; if(match(prev,/"spHeat": [0-9.]+/))ph[k]=substr(prev,RSTART+10,RLENGTH-10)+0; if(match(prev,/"spCool": [0-9.]+/))pc[k]=substr(prev,RSTART+10,RLENGTH-10)+0; good[k]=1} FNR!=NR && /"kind": "(send|get)"/ && /"trial": "ab/{split($0,a,"\"unit\": \""); split(a[2],b,"\""); split($0,c,"\"trial\": \""); split(c[2],d,"\""); k=b[1] ":" d[1]; if(good[k]){if(/"kind": "send"/){match($0,/"utc1": "[^"]*"/); sent[k]=substr($0,RSTART+9,24)}else if(/"realValues": \{\}/ && /"operationMode": "auto(Heat|Cool)"/ && sent[k]){match($0,/"updatedAt": "[^"]*"/); u=substr($0,RSTART+14,24); if(u>sent[k] && u>top[k]){top[k]=u; match($0,/"spHeat": [0-9.]+/); h=substr($0,RSTART+10,RLENGTH-10)+0; match($0,/"spCool": [0-9.]+/); c0=substr($0,RSTART+10,RLENGTH-10)+0; state=(!(k in th)||h==th[k])&&(!(k in tc)||c0==tc[k]); old=((k in ph)&&h==ph[k]&&(k in th)&&h!=th[k])||((k in pc)&&c0==pc[k]&&(k in tc)&&c0!=tc[k]); if(state && stale[k] && !printed[k]++){nr++;print k,first[k],stale[k],u} if(state && !first[k])first[k]=u; if(old && first[k] && !stale[k])stale[k]=u}}}} END{print "lower-bound raw sequences",nr}' '<run folder>\night2-trial_end.jsonl' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ ● Read docs\evidence\2026-12-20\logs\kp.log L192:208 (22 lines read)
+
+ / Search "verdict.result|def _settle_sent|check.sent|kept = self._take_read|check.j… 10 lines found
+
+ / Search "CHECK_DELAY|RETRY_DELAY|MAX_|def sent|def judge|def is_stale|def _add_sta… 15 lines found
+
+ $ Shell Identify the four verified settled controls 4 lines…
+   awk '/"arm": "t4"/ && /"gap": "settled"/{s=$0; sub(/, "arm".*/,"",s); print s}' '<run folder>\night2-trial_end.jsonl'
+
+**The overnight pairs lost the second command, not both commands.** In all **11 of 11** persistent `t4` losses, the final pair was **17/25, the first send**. The pre-trial baseline was **18/24**. Keep the 180 s GET-and-resend check; the run does not establish a safe hold time for a second command.
+
+## A. First-reading claims
+
+**1. Partly — no `ab` endpoint losses, but the trial count and bounce count are wrong.**  
+**DATA:** The completed run had **0 of 177** wrong end GETs and **0 of 177** persistent losses among included `ab` trials. The short run adds **0 of 2** for each endpoint, making **0 of 179** combined. Only **120 of 179** were single-POST `S/A/I` trials; **59 of 179** were `D`, which sent the *same* payload twice, 10 s apart. The scorer marked **5 of 179** trials as bouncing, with **107 of 179** unknown for that outcome. Its positive IDs were Second Floor `ab1.1 D` and Primary Bedroom `ab1.1 S` in each run, plus Primary Bedroom `ab2.12 A` in the completed run. The scored events span +12.3 to +96.0 s.
+
+A raw GET pass found **at least 42 of 177** completed-run trials with a match → immediately prior value → match sequence on increasing `updatedAt`, in an Auto stage, with empty `realValues` and no intervening POST in the sequence. These are record sequences, not a census of adapter transitions. IDs:
+
+| Unit | Completed-run `ab` IDs |
+|---|---|
+| Second Floor, **15 of 60** | `1.1 D`, `1.4 S`, `2.10 D`, `3.15 S`, `3.16 D`, `4.22 D`, `6.31 D`, `6.32 S`, `6.33 D`, `6.34 S`, `9.50 S`, `9.52 A`, `10.55 D`, `10.56 D`, `10.60 S` |
+| Primary Bedroom, **11 of 59** | `1.1 S`, `1.2 A`, `2.12 A`, `3.15 S`, `4.21 D`, `4.22 D`, `5.26 S`, `6.36 D`, `9.49 A`, `9.51 D`, `10.57 S` |
+| Living/Kitchen, **16 of 58** | `1.2 I`, `1.4 D`, `1.6 D`, `2.7 S`, `2.12 I`, `4.20 D`, `4.22 S`, `5.26 S`, `6.31 S`, `6.34 D`, `7.39 D`, `9.49 D`, `9.53 S`, `9.54 S`, `10.55 D`, `10.57 D` |
+
+**INFERENCE:** The endpoint result holds for the included trials, not the claim that singles never lose. The scored bounce rate substantially understates observable reversions. December 20’s **7 of 79** is a mixed-protocol endpoint count, not a single-send rate.
+
+**2. Partly — the gap counts are right; the rollback direction is wrong.**  
+**DATA:** Wrong end GET and wrong fresh recheck agreed for **11 of 11** losses: **1 of 12** at 5 s, **5 of 12** at 20 s, **5 of 12** at 65 s, and **0 of 4** at the verified 243.09–243.10 s gap. The loss IDs are in B. Settled controls were Second Floor `t4.2` and `t4.11`, and Living/Kitchen `t4.3` and `t4.20`. Raw POSTs and held records show `18/24` baseline → `17/25` first → `15.5/26.5` final. **11 of 11** ended at the first send, **0 of 11** at the baseline, and **0 of 11** on a mix. The scorer marked no bounce in **7 of 11**, but raw newer-stamped observations show the final target before the loss in **11 of 11**. Phase was measurable in **0 of 40**; **40 of 40** timing rows say “fewer than three idle reports.”  
+**INFERENCE:** The final send was not simply absent from the record. The phase suffixes are planned labels, not measured tick phases.
+
+**3. Partly — one mode-return loss, but 17/25 was the preceding cool pair.**  
+**DATA:** Primary Bedroom `m-cool return` was the sole persistent loss in **1 of 5** included returns; Living/Kitchen `m-cool return` was excluded. Primary Bedroom seeded Auto at **17.5/24.5**, then reached **17/25 in cool**. The combined Auto `15.5/26.5` send at 12:10:33.854 UTC was followed by `17/24.5` at +15.3 s and `17/25` at +20.2 s, still wrong on the forced recheck. The old Auto *cool key* appeared in **2 of 5** included returns: that trial and Second Floor `m-heat return` (`15.5/24.5` at +40.5 s). The full `17.5/24.5` pair appeared in **0 of 5** return watches.  
+**INFERENCE:** A return can pick up a single-mode value or mix it with an old Auto value. This is not evidence that the whole last Auto pair was restored.
+
+**4. Partly — the counts reproduce; “first match” overstates what was measured.**  
+**DATA:** Across both runs, nonempty `realValues` appeared in **0 of 19** scorer-listed bounce rows and **0 of 285** included end GETs. It appeared in **101 of 277** rows selected by the analyzer’s first-match lookup. For example, Living/Kitchen `t4.15 20/-5` shows the target at +1.0 s while `realValues` still shows `17/25`; the target has an empty `realValues` report at +6.4 s, and the trial still loses.  
+**INFERENCE:** A visible target with nonempty `realValues` is not a full adapter match. Empty `realValues` is not a commit signal either. The **101 of 277** is not a count of physical matches: `analyze.py:253–257` takes the first raw row with the scorer’s rounded `rel`, not necessarily the row the scorer chose.
+
+**5. Partly — the split observation is real; the next GET was not milliseconds later.**  
+**DATA:** The short run aborted at 05:13:24.959 UTC (23:13 CT), after **3 of 3** same-stamp changes had been labeled `foreign_write`: Second Floor `ab1.2 S` twice and Living/Kitchen `ab1.1 S` once. In Second Floor’s first case, the 05:12:08.740 GET showed changed values with the old stamp; the 05:12:09.832 GET had the new stamp, **05:12:08.735**, 5 ms before the first GET was logged. The other Second Floor change has a matching push stamped 7 ms before its first changed GET was logged. The Living/Kitchen change triggered the stop before another ordinary poll, so I would not call all the flags proven false. In the completed run, **266 of 272** `unstamped_change` events were subsequently labeled `half_written`; **6 of 272** were labeled `foreign_write`. The short run emitted neither of the new labels.  
+**INFERENCE:** The rows show values and stamp becoming visible separately. They do not measure the server-side write interval or prove that every detector label identifies an outside writer.
+
+**6. Partly — coverage totals combine both runs.**  
+**DATA:** The completed run contributed **21,783 of 22,086** GETs and **2,172 of 2,245** pushes; **0 of 22,086** GETs failed. Both drops (**2 of 2**, listener generations `1` and `2`) were in the completed run. Primary Bedroom accounted for **21 of 21** refused sends and skipped **20 of 20** planned `t4` trials when the room was 18.5 °C; the `18/24` reset was too close to room temperature.  
+**INFERENCE:** The paired result covers Second Floor and Living/Kitchen, not Primary Bedroom.
+
+## B. What the pair losses show
+
+**DATA:** POST times below are UTC, at completion. Report offsets use `updatedAt` relative to the **start** of the final POST. “Final seen” is a newer-stamped GET or push carrying `15.5/26.5`, in Auto, with empty `realValues`; it is not an assertion about internal storage. “17/25 back” is the first distinct stamp carrying the returning full pair; earlier GETs sometimes showed it under the preceding stamp.
+
+| Unit / `t4` loss | First → final POST UTC | Final seen | 17/25 back |
+|---|---|---:|---:|
+| Living/Kitchen `4 20/-5` | 09:08:07.126 → 09:08:27.131 | +6.1 s | +15.9 s |
+| Second Floor `8 5/-5` | 09:47:01.215 → 09:47:06.207 | +7.3 s | +36.0 s |
+| Second Floor `9 20/+30` | 09:57:22.149 → 09:57:42.152 | +6.3 s | +11.7 s |
+| Living/Kitchen `10 20/+30` | 10:07:11.244 → 10:07:31.250 | +1.5 s | +16.7 s |
+| Second Floor `12 65/+30` | 10:30:37.860 → 10:31:42.867 | +6.0 s | +21.2 s |
+| Living/Kitchen `13 65/-5` | 10:36:46.660 → 10:37:51.643 | +1.9 s | +17.1 s |
+| Living/Kitchen `15 20/-5` | 10:57:22.282 → 10:57:42.280 | +6.4 s | +20.5 s |
+| Second Floor `15 20/-5` | 11:00:43.258 → 11:01:03.259 | +5.1 s | +15.2 s |
+| Second Floor `16 65/-5` | 11:11:19.187 → 11:12:24.191 | +4.1 s | +19.3 s |
+| Living/Kitchen `17 65/+30` | 11:17:12.982 → 11:18:17.987 | +5.8 s | +15.6 s |
+| Living/Kitchen `18 65/+5` | 11:28:33.902 → 11:29:38.920 | +5.0 s | +24.0 s |
+
+Before the final send, the record showed first-send `17/25` in **11 of 11** loss watches, sometimes with `realValues` still populated. After the final send, the record showed `15.5/26.5` before returning to `17/25` in **11 of 11**. The full `18/24` reset was not observed as a post-send reversion in **0 of 11**; its individual values were: `18/25` before the final send in **5 of 5** 65 s losses, and `17/24` between the final target and full reversion in **8 of 11** losses.
+
+**INFERENCE:** This is evidence for a new target being reported and then overwritten by first-send values, sometimes one key at a time. It contradicts the brief’s specific **rollback to the pre-first-send pair**. It does not distinguish an adapter retaining or replaying the first command from another path that reintroduces those values. The 65 s failures show that a 65 s gap is insufficient; the **0 of 4** verified controls at about 243 s are encouraging, not an upper bound on commit time. No observed field identifies commitment, and there is no tested gap between those points.
+
+## C. December 20 losses
+
+**DATA:** On Second Floor, **7 of 7** counted wrong endpoints followed another different command within about a minute. **6 of 7** were explicitly multi-command trials; the remaining trial, `D2`, was a single combined return to Auto **after** a heat prep command. Times are local CT; `probe.log` times are HA service completions, not wire POST timestamps.
+
+| Trial / source | Preceding command → losing command |
+|---|---|
+| `B2`, `probe.log:41–50` | 13:58:05.428 `16.5/25.5` → 13:58:10.500 `18/24` |
+| `B10`, `probe.log:127–135` | 14:18:05.463 `17.5/24.5` → 14:18:25.446 `16/26` |
+| `D2`, `probe.log:195–207` | 14:34:35.493 heat prep → 14:35:35.614 combined Auto `18/24`; preceding Auto `17/25` was `D1` at 14:32:05.469 |
+| `E2.5`, `kp.log:186–208` | 15:03:24.684 `16.5/25.5` → 15:03:44.682 `17.5/24.5` |
+| `T4`, `brk1.log:32–51` | 16:42:27.899 `17/25` → 16:42:47.870 `15.5/26.5` |
+| `T4`, `brk.log:32–55` | 17:08:28.773 `17/25` → 17:08:48.789 `15.5/26.5` |
+| `T5`, `brk.log:63–86` | 17:27:51.595 heat → 17:28:31.919 Auto `18/24` → 17:28:36.700 `16.5/25.5` |
+
+Fresh reports corroborated **3 of 7**; **4 of 7** were record endpoints only. The excluded `E3.1` single at 15:09:33.027 followed `E2.7`’s different final send at 15:07:35.015; its stale report was only about 3 s before the watch ended (`kp.log:234–265`).
+
+**INFERENCE:** None of the **7 of 7** is a documented isolated send after a long quiet period. That supports testing command history, not claiming that a short gap caused all losses. In `D2`, the immediately preceding command changed **mode**, not the setpoints that later returned.
+
+## D. Integration behavior
+
+**DATA:** The first raw GET at or after +180 s still showed `17/25` in **11 of 11** `t4` losses. `settle.py:96–126` retains pre-check values and replaced explicit targets. `settle.py:156–189` classifies each key separately; `settle.py:73–76` excludes foreign or unseen keys from repair. The Primary Bedroom return’s `17/25` was also its pre-send pair. Given both explicit keys and those snapshots, these observed endpoints are recognizable stale values, not demonstrated misses.
+
+**INFERENCE:** **Keep the 180 s GET and bounded resend.** Coalesce requests that are already waiting to send, especially an Auto mode change and its intended setpoints. Do not impose a production hold or release one on the first match or empty `realValues`. The roughly 243 s verified hold is a test point; 180 s has evidence as a **detection delay**, not a safe send gap.
+
+The check would miss an older value absent from `before`, replaced targets, or `last_auto`: it drops that key as foreign (`settle.py:118–124, 141–151, 177–182`). It can also miss a revert after a correct check ends (`coordinator.py:565–588`), or end on a non-Auto report (`settle.py:166–168`). Those are limits to test, not reasons to retry every mismatch: a real outside change to a remembered value is already indistinguishable from a revert.
+
+## E. Design and scoring
+
+**DATA:** Six of **291** trial-end rows were excluded: Primary Bedroom `ab3.18 D`; Second Floor `ab4.24 D` and `t4.6 65/+5 reset`; Living/Kitchen `ab10.58 I`, `m-cool seed`, and `m-cool return`. The last exclusion was triggered by an unstamped `auto` → `autoCool` change with **unchanged setpoints**, which warrants rechecking the writer label. The detector uses a later stamp and a timing heuristic, not writer identity (`kumo_lab.py:930–968`; `analyze.py:165–167`).
+
+**INFERENCE:** Three issues change the interpretation, but not the corroborated pair endpoints:
+
+- **Transient undercount.** `kumo_lab.py:1259–1297` discards a whole stamp on conflicting content and requires a scored match before counting a bounce. It does not resolve half-written GETs first. `analyze.py:57–71` then makes a negative watch unknown if any stamp disagrees. Primary Bedroom `ab1.2 A` is a concrete miss: raw rows 346, 368 and 467 show stamped `17.5 → 16.5 → 17.5` on the heat key. Also, a scored “bounce” need not recover; a terminal reversion can qualify.
+- **The controls vary delay and verification together.** `kumo_lab.py:81–83, 1519–1573` verifies the first target only in the long-gap cell before proceeding. Short cells do not establish that it was stable before the second send. The phase fitter requires at least three eligible idle stamps (`kumo_lab.py:892–899, 1405–1425`); none of the `t4` fits met that input requirement. Neither hold time alone nor a tick effect is identified.
+- **Reporting labels overreach.** The mode marker is an `any`-key match (`kumo_lab.py:1320–1322`); the analyzer labels it as a pair (`analyze.py:229–231`). And `analyze.py:80–86, 191–193` maps a known `record_stale` to not persistent but looks for the obsolete label `persistent_by_record` in its separate record-only tally. Neither issue changes the **11 of 11** forced pair rechecks.
+
+## F. Discriminating test
+
+**DATA:** The short-gap losses all returned to the first send, the long-gap controls were few, and the mode-return loss used a different history. No test independently measured the adapter’s stored Auto pair before the second send.
+
+**INFERENCE:** Separate **which prior value wins**, **whether a second send is necessary**, and **whether delay alone prevents loss**. Keep polling and forced checks identical across arms; record the state at a fixed time before doing anything that might refresh it.
+
+## Requests
+
+- **Pair timing and command identity.** On Second Floor and Living/Kitchen, only with the room safely inside 19–23 °C, seed Auto `18/24`, verify it after 300 s, send `17/25` at `t=0`, then `15.5/26.5` at +20, +65, +90, +120, +180 or +243 s. Randomize **10 repeats per gap per unit**. Add **10 repeats per unit** at +65 s with baseline `17/25` and first send `18/24`, and **10 repeats per unit** with `17/25` only, no final send. A loss that follows the swapped **first** pair favors first-command replay or retention; one that follows the swapped **baseline** favors pre-first rollback. Losses in the no-second arm show the overlap is not necessary. At each gap, send on schedule even if the first target looks wrong, and stratify afterward by its pre-final state.
+- **Mode return and repair.** On Primary Bedroom, when the same room-margin checks pass, run **10 repeats per arm**: seed Auto `17.5/24.5`; after 180 s enter cool at `17/25`; return with one combined Auto `15.5/26.5` after either 60 or 300 s. Add **10 matched repeats** from already-settled Auto `17/25`, sending `15.5/26.5` once. This separates mode history from an isolated setpoint send. For either experiment, GET at +180 s; on a reproducible stale result, alternate immediate resend of the final pair versus no resend until +600 s, then compare fresh reports.
+- **Capture and reconciliation.** Log request/response times, raw GET and push values, `updatedAt`, push `date`, mode, and `realValues`; read at 1 Hz through +120 s where rate limits allow, then every 5 s through +300 s. Take an ordinary GET before the fresh forced check, and retain a +600 s endpoint before restoring. If available, capture adapter-side Auto state separately from cloud data. Request Fable’s **`fable-night2.md`**, especially its per-loss timeline, treatment of same-stamp changes, and any HA or adapter-side evidence for the short-run writer flags.
+
+
+
+
+Changes    +0 -0
+AI Credits 54.64 (3m 29s)
+Tokens     ↑ 969.7k (841.7k cached, 127.9k written) • ↓ 14.2k (2.1k reasoning)
+Resume     copilot --resume=<session-id>

@@ -1,0 +1,161 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ MD Read <run folder>\copilot-standing.md  18 lines read
+
+ MD Read CLAUDE.md 71 lines read
+
+ MD Read <run folder>\dev-CLAUDE.md  9 lines read
+
+ MD Read <run folder>\dropbox-CLAUDE.md  144 lines read
+
+ MD Read docs\cloud-behavior.md L1:220 (225 lines read)
+
+ ● Read <run folder>\copilot-night2.txt  too large, not read
+
+ MD Read docs\cloud-behavior.md L221:end (162 lines read)
+
+ MD Read <run folder>\proposal-smart-hold.md  52 lines read
+
+ MD Read <run folder>\fable-night2.md  234 lines read
+
+ MD Read <run folder>\night2-results-brief.md  63 lines read
+
+ ● Read <run folder>\fable-night2-scripts\out-t4-state.txt  72 lines read
+
+ ● Read <run folder>\fable-night2-scripts\out-gaps.txt  39 lines read
+
+ PY Read <run folder>\fable-night2-scripts\t4state.py  64 lines read
+
+ PY Read <run folder>\fable-night2-scripts\load.py  44 lines read
+
+ ● Read <run folder>\fable-night2-scripts\out-t4-timelines.txt  L1:130 (125 lines read)
+
+ ● Read <run folder>\copilot-night2.txt  L1:95 (100 lines read)
+
+I’ll check the raw GET and send rows separately from Fable’s timelines so the retrospective marker count doesn’t get mistaken for a live detector hit rate.
+
+ PY Read <run folder>\fable-night2-scripts\gaps.py  70 lines read
+
+ PY Read <run folder>\fable-night2-scripts\ticks.py  L1:63 (51 lines read)
+
+ MD Read docs\evidence\2026-12-21\scripts\README.md L1:175 (180 lines read)
+
+ / Search ""kind": "(send|get|push)".*"trial": "t4\.3 65/-5"" (docs\evidence\2026-12-… 5 lines found
+
+ $ Shell Check read-only AWK availability 1 line…
+   awk 'BEGIN {print 1}'
+
+ / Search "CHECK_DELAY|RETRY|_settle|T4_WATCH|WATCH_T4|await.*gather|MIN_COMMAND|roo… 45 lines found
+
+ $ Shell Recount causal GET markers and post-Y full matches 54 lines…
+   awk 'function v(k, a,b){a=index($0,"\"" k "\": "); if(!a)return ""; b=substr($0,a+length(k)+4); if(substr(b,1,1)=="\""){b=substr(b,2); return substr(b,1,index(b,"\"")-1)} sub(/[,}].*/,"",b); return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} v("trial") ~ /^t4\./ && v("trial") !~ /reset$/ {u=v("unit"); n=v("trial"); k=v("kind"); w=v("why"); if(k=="send" && w=="first"){x[u]=sec(v("utc0")); delete y[u]; delete first[u]; delete mixed[u]; delete fire[u]; delete hit[u]; delete matchY[u]; delete p[u]; delete exact[u]; last[u]=""} if(k=="send" && w=="final"){y[u]=sec(v("utc0")); printf "PRE %s %s %.1f",u,n,y[u]-x[u]; if(fire[u])printf " HIT %.3f seen %.3f",fire[u]-x[u],seen[u]-x[u]; print ""} if(k=="get" && v("status")==200 && n==pname[u] && x[u]){s=v("updatedAt"); z=sec(s); h=v("spHeat"); c=v("spCool"); empty=($0 ~ /\"realValues\": \{\}/); if(s!="" && s>last[u] && z>x[u] && v("operationMode") ~ /^auto/){last[u]=s; if(!y[u] && empty){d=z-x[u]; if(h==17 && c==25){if(first[u] && mixed[u] && z-mixed[u]>=3 && z-mixed[u]<=8 && !fire[u]){fire[u]=z; seen[u]=sec(v("t"))} first[u]=1; delete mixed[u]} else {delete mixed[u]; if(first[u] && h==17 && c==24 && d>=19 && d<=97)mixed[u]=z}} if(y[u] && z>y[u]){d=z-y[u]; if(h==15.5 && c==26.5)matchY[u]=1; if(matchY[u] && d>=9.8 && d<=40 && h==17){if(!p[u])p[u]=sprintf(" %.3f:%s/%s",d,h,c); if(c==25 && !exact[u])exact[u]=sprintf(" %.3f",d)}} }} if(k=="trial_end") {e=$0; sub(/.*\"end_get\": /,"",e); sub(/, \"flags\".*/,"",e); if(p[u] || exact[u]) print "POST",u,n,p[u],"full",exact[u],substr(e,1,75)} if(k=="send" && w=="first")pname[u]=n}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Independently count isolated sends from raw stream 15 lines…                             6s
+   awk 'function v(k, a,b){a=index($0,"\"" k "\": "); if(!a)return ""; b=substr($0,a+length(k)+4); if(substr(b,1,1)=="\""){b=substr(b,2); return substr(b,1,index(b,"\"")-1)} sub(/[,}].*/,"",b); return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} function finish(u,nexts, b,key){if(t[u] && gap[u]>=150 && nexts-t[u]>=100 && !same[u] && !modeish[u]){b=(gap[u]<200?"156-199":(gap[u]<300?"200-299":"300+")); bin[b]++; units[u]++; n++; if(!st[u] || obs[u]!=want[u]){bad++; print "WRONG OR UNKNOWN",u,id[u],gap[u],st[u],obs[u],want[u]} if(laststale[u]){stales++; if (!fixed[u] || fixed[u]>=95) print "LATE",u,id[u],laststale[u],fixed[u]; if(fixed[u]>latest)latest=fixed[u]} if(gap[u]<min || !min){min=gap[u]; print "MIN",u,id[u],min} key=u " " id[u]; if(id[u] ~ /^ab/)ab++; else if(id[u] ~ / reset$/)reset++; else if(id[u]~/^t4/)pair++; else other++}} {k=v("kind"); if(k!="send" && k!="get" && k!="push")next; u=v("unit"); if(k=="send" && v("status")==200){s=sec(v("utc0")); finish(u,s); gap[u]=t[u]?s-t[u]:0; t[u]=s; id[u]=v("trial"); a=v("spHeat"); b=v("spCool"); m=v("operationMode"); old=want[u]; if(a!="")H[u]=a; if(b!="")C[u]=b; if(m!="")M[u]=m; want[u]=H[u] "/" C[u]; same[u]=(want[u]==old && m==""); modeish[u]=(m!="" || (M[u]!="" && M[u]!="auto")); delete st[u]; delete obs[u]; delete laststale[u]; delete fixed[u]} else if(k!="send" && t[u] && (k=="push" || v("status")==200)){s=v("updatedAt"); if(s=="" || s<=st[u] || sec(s)<=t[u])next; a=v("spHeat"); b=v("spCool"); if(a=="" || b=="")next; st[u]=s; obs[u]=a "/" b; d=sec(s)-t[u]; if(obs[u]!=want[u]){laststale[u]=d; delete fixed[u]} else if(laststale[u] && !fixed[u])fixed[u]=d}} END{finish("second_floor",1e6);finish("living_kitchen",1e6);finish("primary_bedroom",1e6);print "TOTAL",bad+0,n, "STALES",stales,"LATEST FIX",latest,"minimum",min; print "units",units["second_floor"],units["living_kitchen"],units["primary_bedroom"]; print "bins",bin["156-199"],bin["200-299"],bin["300+"];print "groups",ab,reset,pair,other}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ PY Read custom_components\kumo_cloud\coordinator.py L370:430 (66 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1520:1578 (64 lines read)
+
+ $ Shell Trace the latest raw recovery candidate 15 lines…
+   awk 'function v(k, a,b){a=index($0,"\"" k "\": ");if(!a)return "";b=substr($0,a+length(k)+4);if(substr(b,1,1)=="\""){b=substr(b,2);return substr(b,1,index(b,"\"")-1)}sub(/[,}].*/,"",b);return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} v("unit")=="primary_bedroom" && v("trial")=="ab10.57 S" {k=v("kind"); if(k=="send"){x=sec(v("utc0"));print NR,k,v("utc0"),v("spHeat"),v("spCool")} if(k=="get" || k=="push"){s=v("updatedAt"); pair=v("spHeat") "/" v("spCool"); key=s ":" pair; if(key!=last || k=="push") print NR,k,v("t"),s,sec(s)-x,pair,substr($0,index($0,"realValues"),36); last=key}}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Compare raw GET and push marker observability 24 lines…
+   awk 'function v(k, a,b){a=index($0,"\"" k "\": ");if(!a)return ""; b=substr($0,a+length(k)+4); if(substr(b,1,1)=="\""){b=substr(b,2);return substr(b,1,index(b,"\"")-1)} sub(/[,}].*/,"",b);return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} v("trial") ~ /^t4\./ && v("trial") !~ /reset$/ {u=v("unit"); n=v("trial"); k=v("kind"); w=v("why"); if(k=="send" && w=="first"){x[u]=sec(v("utc0")); delete y[u]; delete lastg[u]; delete lasta[u]; delete cg[u]; delete ca[u]; delete cand[u]; delete ag[u]; delete aa[u]; delete strict[u]; delete falls[u]} if(k=="send" && w=="final"){y[u]=sec(v("utc0")); if(ag[u] || aa[u] || cand[u])printf "%s %s any %.3f seen %.3f GET %.3f seen %.3f mixed GET %.3f pair-delta %.3f strict %s\n",u,n,aa[u]?aa[u]-x[u]:0,ar[u]?ar[u]-x[u]:0,ag[u]?ag[u]-x[u]:0,gr[u]?gr[u]-x[u]:0,cand[u]?cand[u]-x[u]:0,gd[u],strict[u]; delete ar[u]; delete gr[u]; delete gd[u]} if((k=="get" || k=="push") && x[u] && !y[u]){s=v("updatedAt"); z=sec(s); h=v("spHeat"); c=v("spCool"); d=z-x[u]; if(s=="" || z<=x[u] || v("operationMode") !~ /^auto/)next; if(s>lasta[u]){lasta[u]=s; if(h==17 && c==24)ca[u]=z; else if(h==17 && c==25 && ca[u] && !aa[u]){aa[u]=z; ar[u]=sec(v("t"))}} if(k=="get" && s>lastg[u]){lastg[u]=s; if(h==17 && c==24){cg[u]=z; if(!cand[u])cand[u]=z} else if(h==17 && c==25 && cg[u] && !ag[u]){ag[u]=z; gr[u]=sec(v("t")); gd[u]=z-cg[u]} if(n ~ /settled|65\// && d>=18 && d<105 && (h==17 && c==24 || h==17 && c==25))print "TRACE",u,n,d,sec(v("t"))-x[u],h,c,($0 ~ /"realValues": \{\}/)}}}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ ● Read <run folder>\copilot-night2.txt  L155:235 (86 lines read)
+
+ / Search "mode|17.5|107|phase" (docs\evidence\2026-12-21\night2-analysis.txt, docs\… 33 lines found
+
+ $ Shell Verify experimental detector and exact resend signal counts 18 lines…
+   awk 'function v(k, a,b){a=index($0,"\"" k "\": ");if(!a)return ""; b=substr($0,a+length(k)+4); if(substr(b,1,1)=="\""){b=substr(b,2);return substr(b,1,index(b,"\"")-1)} sub(/[,}].*/,"",b);return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} v("trial") ~ /^t4\./ && v("trial") !~ /reset$/ {u=v("unit"); n=v("trial"); k=v("kind"); w=v("why"); if(k=="send" && w=="first"){x[u]=sec(v("utc0")); delete y[u]; delete init[u]; delete mixed[u]; delete l[u]; delete fired[u]; delete full[u]; delete matchY[u]; delete hx[u]} if(k=="send" && w=="final"){y[u]=sec(v("utc0")); g=int(y[u]-x[u]+.5); gap[u]=g; all[g]++; if(fired[u]){hits[g]++; print "GET marker",u,n,fired[u]-x[u]}} if(k=="get" && x[u] && !y[u] && v("status")==200){s=v("updatedAt"); z=sec(s); h=v("spHeat"); c=v("spCool"); d=z-x[u]; if(s=="" || z<=x[u] || (u in l && s<=l[u]) || v("operationMode") !~ /^auto(Heat|Cool)$/)next; l[u]=s; e=($0 ~ /"realValues": \{\}/); if(e && h==17 && c==25){if(init[u] && mixed[u] && z-mixed[u]>=3 && z-mixed[u]<=11 && !fired[u] && sec(v("t"))-x[u]<100)fired[u]=sec(v("t")); init[u]=1} if(e && init[u] && h==17 && c==24 && d>=19 && d<=97)mixed[u]=z; else delete mixed[u]} if((k=="get" || k=="push") && y[u]){s=v("updatedAt"); z=sec(s); if(s=="" || z<=y[u])next; h=v("spHeat"); c=v("spCool"); d=z-y[u]; if(h==15.5 && c==26.5)matchY[u]=1; if(matchY[u] && d>=10 && d<=31 && h==17 && c==25 && !full[u])full[u]=d; if(matchY[u] && d>=9.9 && d<=31 && h==17 && c==26.5 && !hx[u])hx[u]=d} if(k=="trial_end"){g=gap[u]; e=$0; sub(/.*"end_get": /,"",e); bad=(e~/^\{"state": "wrong"/); if(bad){loss[g]++; if(full[u])sig++;} else {ok++; if(full[u])falsehit++} if(full[u] || hx[u])print "POST",u,n,bad,"full",full[u],"heat only",hx[u]}} END{print "detector 5/20/65/243",hits[5]+0,all[5],hits[20]+0,all[20],hits[65]+0,all[65],hits[243]+0,all[243]; print "losses",loss[5],loss[20],loss[65],loss[243]+0; print "full signal",sig,"successful with signal",falsehit+0,ok}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ / Search ""kind": "send".*"unit": "primary_bedroom".*"trial": "m-(cool|heat)" (docs\… 7 lines found
+
+ $ Shell Identify raw isolated-send cohorts and the 160-second subset 10 lines…
+   awk 'function v(k,a,b){a=index($0,"\"" k "\": ");if(!a)return "";b=substr($0,a+length(k)+4);if(substr(b,1,1)=="\""){b=substr(b,2);return substr(b,1,index(b,"\"")-1)}sub(/[,}].*/,"",b);return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} function finish(u,nexts){if(t[u] && gap[u]>=150 && nexts-t[u]>=100 && !same[u] && !modeish[u]){n++; if(gap[u]>=160)n160++; if(id[u]~/^ab/){arm=substr(id[u],length(id[u])); armc[arm]++} else if(id[u]!~/ reset$/)print "LONG NON-RESET",u,id[u],why[u],gap[u]; else if(gap[u]<200)print "SHORT RESET",u,id[u],gap[u];}} v("kind")=="send" && v("status")==200 {u=v("unit");s=sec(v("utc0"));finish(u,s);gap[u]=t[u]?s-t[u]:0;t[u]=s;id[u]=v("trial");why[u]=v("why");a=v("spHeat");b=v("spCool");m=v("operationMode");old=want[u];if(a!="")H[u]=a;if(b!="")C[u]=b;if(m!="")M[u]=m;want[u]=H[u] "/" C[u];same[u]=(want[u]==old && m=="");modeish[u]=(m!="" || (M[u]!="" && M[u]!="auto"))} END{finish("second_floor",1e6);finish("living_kitchen",1e6);finish("primary_bedroom",1e6);print "A I S",armc["A"],armc["I"],armc["S"],"at least 160",n160,"total",n}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Separate exact fresh full-X reports from conflicting stamps 6 lines…
+   awk 'function v(k, a,b){a=index($0,"\"" k "\": ");if(!a)return ""; b=substr($0,a+length(k)+4); if(substr(b,1,1)=="\""){b=substr(b,2); return substr(b,1,index(b,"\"")-1)} sub(/[,}].*/,"",b); return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} v("trial") ~ /^t4\./ && v("trial") !~ /reset$/ {u=v("unit"); n=v("trial"); k=v("kind"); if(k=="send" && v("why")=="final")y[u,n]=sec(v("utc0")); if((k=="get" || k=="push") && y[u,n]){s=v("updatedAt"); z=sec(s)-y[u,n]; if(z>0 && z<=45 && v("spHeat")!="" && v("spCool")!=""){p=v("spHeat") "/" v("spCool"); a=u SUBSEP n SUBSEP s; idx[u,n]=1; if(a in pair && pair[a]!=p)conflict[a]=1; if(!(a in pair))pair[a]=p; if(p=="17/25")full[a]=z; if(p=="15.5/26.5" && $0~/"realValues": \{\}/)yy[a]=z }} if(k=="trial_end"){e=$0; sub(/.*"end_get": /,"",e); bad[u,n]=(e~/^\{"state": "wrong"/);}} END{for(a in yy){split(a,f,SUBSEP); z=yy[a]; if(!conflict[a] && (!(f[1] SUBSEP f[2] in okY) || z<okY[f[1],f[2]]))okY[f[1],f[2]]=z} for(a in full){split(a,f,SUBSEP); u=f[1]; n=f[2]; z=full[a]; if(!okY[u,n] || z<=okY[u,n])continue; if(!conflict[a] && (!(u SUBSEP n in earliest) || z<earliest[u,n]))earliest[u,n]=z; if(conflict[a] && (!(u SUBSEP n in torn) || z<torn[u,n]))torn[u,n]=z} for(a in idx){split(a,f,SUBSEP);u=f[1];n=f[2]; if(earliest[a] || torn[a])print u,n,"loss",bad[a],"first uncontested",earliest[a],"first contested",torn[a]; if(bad[a] && earliest[a]>=10 && earliest[a]<=31)l++; if(!bad[a] && earliest[a]>=10 && earliest[a]<=31)fpos++} print "uncontested window losses",l,"successes",fpos+0}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ / Search "POLL|poll_s|fast_until|room_safe|async def sampler|async def sample" (docs… 3 lines found
+
+ $ Shell Identify the excluded S-arm send 1 line…
+   awk 'function v(k,a,b){a=index($0,"\"" k "\": ");if(!a)return "";b=substr($0,a+length(k)+4);if(substr(b,1,1)=="\""){b=substr(b,2);return substr(b,1,index(b,"\"")-1)}sub(/[,}].*/,"",b);return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} function stop(u,nexts){if(id[u] ~ / S$/ && !(t[u] && gap[u]>=150 && nexts-t[u]>=100 && !same[u] && !modeish[u]))print u,id[u],gap[u],nexts-t[u],same[u],modeish[u]} v("kind")=="send" && v("status")==200 {u=v("unit");s=sec(v("utc0"));stop(u,s);gap[u]=t[u]?s-t[u]:0;t[u]=s;id[u]=v("trial");a=v("spHeat");b=v("spCool");m=v("operationMode");old=want[u];if(a!="")H[u]=a;if(b!="")C[u]=b;if(m!="")M[u]=m;want[u]=H[u] "/" C[u];same[u]=(want[u]==old && m=="");modeish[u]=(m!="" || (M[u]!="" && M[u]!="auto"));}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+ $ Shell Verify sustained full-X timestamps in loss rows 22 lines…
+   awk 'function v(k,a,b){a=index($0,"\"" k "\": ");if(!a)return "";b=substr($0,a+length(k)+4);if(substr(b,1,1)=="\""){b=substr(b,2);return substr(b,1,index(b,"\"")-1)}sub(/[,}].*/,"",b);return b} function sec(s){return substr(s,12,2)*3600+substr(s,15,2)*60+substr(s,18,6)} v("trial") ~ /^t4\./ && v("trial") !~ /reset$/ {u=v("unit"); n=v("trial"); k=v("kind"); if(k=="send" && v("why")=="final")y[u,n]=sec(v("utc0")); if((k=="get" || k=="push") && y[u,n]){s=v("updatedAt"); z=sec(s)-y[u,n]; if(z>0 && z<=45 && v("spHeat")==17 && v("spCool")==25){a=u SUBSEP n SUBSEP s; g[a]+=k=="get"; p[a]+=k=="push"; ts[a]=z}} if(k=="trial_end"){e=$0; sub(/.*"end_get": /,"",e); bad[u,n]=(e~/^\{"state": "wrong"/);}} END{for(a in ts){split(a,f,SUBSEP);u=f[1];n=f[2];if(bad[u,n])print u,n,ts[a],"GET",g[a],"push",p[a];else if(ts[a]>=10 && ts[a]<=31)print "SUCCESS FULL",u,n,ts[a],g[a],p[a]}}' 'docs\evidence\2026-12-21\night2-20261221T053151Z-run.jsonl'
+
+**I concur with coalescing newer setpoint requests and keeping the 180 s settle check. I would not ship the smart hold or its 100 s cap yet.** The raw rows reproduce Fable’s retrospective split, but the proposed GET detector saw the release sequence in only **2 of 40** pair trials at Night 2’s actual polling cadence. Test it against fixed waits before making it a production send rule.
+
+### 1. Do I concur?
+
+**DATA:** `P = 18/24` was the reset, `X = 17/25` the first send, and `Y = 15.5/26.5` the final send. All **11 of 11** pair losses ended on **X**, not P; the end GET and forced read agreed. `SF` is Second Floor; `LK` is Living/Kitchen. All numbered IDs below are `t4` trials.
+
+| X → Y gap | Losses | Loss IDs |
+|---|---:|---|
+| 5 s | **1 of 12** | SF `.8` |
+| 20 s | **5 of 12** | SF `.9`, `.15`; LK `.4`, `.10`, `.15` |
+| 65 s | **5 of 12** | SF `.12`, `.16`; LK `.13`, `.17`, `.18` |
+| ~243 s | **0 of 4** | Controls: SF `.2`, `.11`; LK `.3`, `.20` |
+
+Using raw GET **and** push rows, I reproduce **0 of 8** losses with the two-step sequence visible before Y and **11 of 28** without it **among the short-gap trials**. The eight are listed in question 2. That denominator is easy to misread: the short-gap comparison is **0 of 4** versus **11 of 28**; the all-gap comparison is **0 of 8** versus **11 of 32**. At 65 s, the five losses above were exactly the **5 of 5** trials still showing `18/25` before Y; the other **0 of 7** lost.
+
+I also reproduce **0 of 167** wrong endpoints for different, setpoint-only Auto sends with a preceding accepted send at least 156.444 s earlier and no next send for at least 100 s. My raw cohort is **119 of 167** A/I/S sends, **40 of 167** `t4` resets, and **8 of 167** first/final sends in the four named settled controls. That differs from Fable’s listed membership, not its total. In particular, PB `ab1.1 S` has no preceding accepted send in the file; I did not treat that unknown gap as measured. Separately, PB `m-cool return` was **1 of 5** evaluable mode returns that lost: it settled on the preceding cool-mode `17/25`, not its earlier Auto `17.5/24.5`.
+
+**INFERENCE:** The rows support a delayed return of the first command’s values; they do not prove an internal commit or replay mechanism. Keep the 180 s GET and bounded repair, timed from the actual send. Prefer a combined mode-and-setpoint call where possible. If prevention is needed before another night of data, a **fixed 160 s trial hold** for different Auto setpoint requests is better supported than a smart release at 100 s, but it is not a proven safe threshold or a reason to delay power-off or mode changes.
+
+### 2. What exact detector would I use?
+
+**DATA:** These are pre-Y counts using actual row receipt order, not a reconstruction that lets a late push authorize an earlier send.
+
+| Gap | Two-step visible in GET or push | Experimental GET-only rule fires before actual Y |
+|---|---:|---:|
+| 5 s | **0 of 12** | **0 of 12** |
+| 20 s | **0 of 12** | **0 of 12** |
+| 65 s | **4 of 12**: SF `.3`, `.5`; LK `.1`, `.6` | **1 of 12**: SF `.3`, observed at X +40.698 s |
+| ~243 s | **4 of 4**: SF `.2`, `.11`; LK `.3`, `.20` | **1 of 4**: LK `.20`, observed at X +35.590 s |
+
+The GETs missed the mixed step in **6 of 8** visible sequences. For example, LK `.1` had `17/24` on push, but the GET already read `17/25` under the mixed step’s stamp. LK `.20` saw the two relevant GET stamps 9.417 s apart; a rule insisting on one approximately 5 s interval would count **0 of 4** settled controls and **1 of 40** pairs overall.
+
+**INFERENCE — rule to test, not a commit detector:** Capture the last fresh pre-X pair P. Arm only for an accepted same-unit Auto X that changes **both** setpoints. In successful GETs received after X, use strictly increasing `updatedAt` values newer than the pre-X stamp; never advance on a same-stamp value change. Require, in order:
+
+1. Full X with `realValues: {}`.
+2. `(X.spHeat, P.spCool)` with `realValues: {}`, stamped **19–97 s after X**.
+3. Full X with `realValues: {}` on the next distinct usable stamp, **3–11 s** after the mixed stamp. Fire on receipt, not at the stamp time, and only before the cap.
+
+Those windows are fitted, not validated; 11 s allows one missed report. Missing fields or an unexpected intervening report mean no release on that sequence. A newer actual send, mode/power change, reconnect, or known outside write invalidates the candidate. Start tracking at X in the live test: if polling starts only when Y arrives, the mixed step may already be gone. The table measures what the recorded cadence could see before the *actual* Y; the 5 s and 20 s trials were cut off by Y and cannot tell us what a hold would have seen later.
+
+**Additional weaknesses:** The marker is confounded with elapsed time and the settled controls were preverified. All pairs used one value order, two units, and Auto heating; the marker may not transfer to Auto cooling or mode-carried setpoints. A GET can see new values under an old stamp; the record is not an atomic acknowledgement. A hold also creates a window for newer user intent, manual cloud changes, and a settle repair to race it. Merge explicit keys without reviving an obsolete target, revalidate at dispatch, and do not let an old repair go ahead of a held newer request. The proposal’s 160 s lookback and 100 s release also need an explicit rule: a Y arriving after the cap is already due; replacing a held Y must not restart X’s timer.
+
+### 3. Is 100 s the right cap?
+
+**DATA:** There are **0 of 40** controlled pairs at 100, 120, or 160 s. In the isolated-send cohort, **99 of 167** showed an off-target report and **68 of 167** did not. I find **2 of 99** with the first fresh recovery stamp after 100 s: LK `t4.9 5/+30 reset` at **101.728 s**, and PB `ab10.57 S` at **102.359 s**. In the latter, the GET at +102.383 s already carried the recovered pair under the previous stale stamp; the next GET carried the fresh stamp. So I differ from Fable’s **101.7 s** maximum for *fresh-stamped* recovery. Austin’s older log also records a stale report at about +107 s. At measured gaps of at least 160 s, **0 of 125** isolated sends ended wrong; that is a mixed cohort, not 125 randomized pairs at exactly 160 s.
+
+**INFERENCE:** **100 s cuts through the observed recovery tail. 120 s is a reasonable experimental cap, not a measured safe gap. 160 s is the more conservative interim choice.** A late recovery does not itself prove a Y sent at 100 s would lose, and a correct record does not prove that no delayed work remains. The fixed-gap arms need to answer that directly.
+
+### 4. Is the proposed test sufficient?
+
+**DATA:** Night 2 has a useful positive control at 20 s: **5 of 12** losses (IDs in question 1). Its only long controlled comparison is **0 of 4** at ~243 s (SF `.2`, `.11`; LK `.3`, `.20`). Neither separates the benefit of the detector from the benefit of waiting. There is also no Night 2 resend experiment on the **11 of 11** confirmed pair losses.
+
+**INFERENCE:** The three proposed arms can screen for a latency benefit, but cannot select a production cap or establish a low loss rate. Randomize **within unit**, use the same polling and endpoint checks in every arm, and compare the smart arm with **flat +100 s**, not with just +20 s. Report early releases and cap expirations separately, but compare losses across all assigned trials. Score the +180 s GET before any force or repair, and keep a later endpoint. Twelve clean results in a cell would still leave substantial uncertainty; treat one night as a screen, not proof of safety. The schedule below preserves the cap comparison and fits the available window.
+
+### 5. Does any successful pair show full X at Y +10–31 s and then recover?
+
+**DATA:** **No: 0 of 29** successful pairs showed full `17/25` in that window after Y had been reported. Two near-misses showed **heat only**, `17/26.5`, and recovered: LK `.1` at +9.957 s and SF `.11` at +10.654 s. Using the corroborated **full-pair** stamp rather than a mixed step or a same-stamp GET change, **10 of 11** losses had full X in the window: SF `.9`, `.12`, `.15`, `.16`; LK `.4`, `.10`, `.13`, `.15`, `.17`, `.18`. The exception was SF `.8`: `17/24` at +30.975 s, full `17/25` at **+36.069 s**. Thus Fable’s 10–31 s onset range is not the full-X range.
+
+**INFERENCE:** Full X after a fresh Y match is a stronger warning than old heat alone, but **0 of 29** is not enough to authorize an early resend. It could also be a deliberate outside change to X, and a resend inside the unsettled window could itself overlap delayed work. Keep it as a logged signal for now; retain the 180 s repair.
+
+### Requests
+
+- **Timing and smart release — SF and LK, run concurrently under Night 2’s safety rules.** Per unit, randomize **6 trials per arm**: verify Auto `18/24` after 180 s, send X `17/25`, then send Y `15.5/26.5` at fixed **+20, +80, +100, +120, or +150 s**, or use the question 2 detector with a **+100 s cap**. In the smart arm, make Y due at +20 s; monitor from X in every arm. Use the same ~5 s decision GETs across arms and log pushes separately. Record the ordinary GET at Y +180 s and the fresh check at +240 s on unrepaired trials. Fixed-arm losses locate the risk window; a smart-arm loss after a marker falsifies its use as a safe release signal. If the smart arm rarely fires or saves little time versus flat +100, the extra polling earns little.
+- **Command identity, isolated X, and repair — same two units.** Add **3 trials per unit** with `P=17/25`, wait 180 s, `X=18/24`, then `Y=15.5/26.5` at +20 s; add **3 per unit** with normal P and X but **no Y**, checking X at +180 and +240 s. A loss that follows swapped X favors first-command replay; one that follows P favors rollback. An X-only loss shows a second send is not necessary in steady Auto. On confirmed full-X losses in the +20 s arm, alternate **resend Y at +180 s** versus **no resend until +480 s**, with an ordinary GET and then a fresh check at +480 s in both groups. That gives the resend a 300 s watch and distinguishes repair from spontaneous recovery. Budget 36 main slots and six extra slots of at most 10 minutes per unit, leaving **30 minutes** of the 7.5 h for extended loss watches. If time runs short, drop the swapped repeats first, then reduce X-only repeats; keep the fixed +100/+120 comparison and the no-resend controls.
+- **Mode return — PB in parallel, only if the room-margin checks pass.** Run **4 trials per arm**: seed Auto `17.5/24.5`, wait 180 s, enter cool with `17/25`, then return in one combined Auto `15.5/26.5` POST after either **60 or 300 s**. Use **4 matched controls** from verified, settled Auto `17/25` with just the `15.5/26.5` setpoint send. If safe and time permits, add **2 exact replays** of PB `m-cool return`: after the seed, send cool `18/24` at +180 s, heat-only `17` another 180 s later, cool-only `25` another 150 s later, then combined Auto `15.5/26.5` another 150 s later. Losses after the long cool dwell but not in matched Auto controls implicate mode history, not just close sends. Defer split-return and early-resend experiments to a later night.
+- **Data:** Return raw POST start/finish and status, every GET’s start/receipt time and full relevant record, all raw pushes with receipt time, detector transitions and rejection reasons, cap decisions, forced-read outcomes, and per-unit missed polls or rate limits. Include Home Assistant and Comfort app write history for these windows. If independent indoor-unit target telemetry is available, include it; cloud rows alone cannot say whether the unit physically followed the stale pair.
+
+
+
+
+Changes    +0 -0
+AI Credits 40.52 (3m 5s)
+Tokens     ↑ 699.7k (611.0k cached, 88.6k written) • ↓ 12.2k (1.7k reasoning)
+Resume     copilot --resume=<session-id>

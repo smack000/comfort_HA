@@ -1,0 +1,103 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ MD Read <run folder>\copilot-standing.md  18 lines read
+
+ MD Read CLAUDE.md 74 lines read
+
+ MD Read <run folder>\dev-CLAUDE.md  9 lines read
+
+ MD Read <run folder>\dropbox-CLAUDE.md  144 lines read
+
+ MD Read docs\cloud-behavior.md L1:260 (265 lines read)
+
+ ● Read <run folder>\copilot-holdplan.txt  too large, not read
+
+ MD Read <run folder>\merged-plan.md  51 lines read
+
+ MD Read <run folder>\hold-results-brief.md  93 lines read
+
+ MD Read <run folder>\fable-holdplan.md  453 lines read
+
+ MD Read docs\cloud-behavior.md L261:end (226 lines read)
+
+ ● Read <run folder>\copilot-holdplan.txt  L1:220 (194 lines read)
+
+ ● Read <run folder>\copilot-holdplan.txt  L221:end (10 lines read)
+
+ PY Read custom_components\kumo_cloud\reconnect.py L1:280 (285 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L850:1210 (366 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L320:650 (336 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1687:1769 (88 lines read)
+
+ / Search "_drop_pending|_wait_for_delivery|_window|restore|preserve_keys" in *.py (… 45 lines found
+
+ PY Read custom_components\kumo_cloud\pending.py 109 lines read
+
+ ● Read <run folder>\copilot-holdplan.txt  L188:226 (43 lines read)
+
+ PY Read custom_components\kumo_cloud\reconnect.py L281:380 (103 lines read)
+
+ PY Read custom_components\kumo_cloud\climate.py L484:640 (162 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L267:331 (70 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L703:860 (163 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1205:1308 (109 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1614:1645 (37 lines read)
+
+ / Search "^async def test_|^def test_" (tests\test_send_queue.py, tests\test_settl… 141 lines found
+
+ PY Read custom_components\kumo_cloud\settle.py L40:238 (199 lines read)
+
+ PY Read custom_components\kumo_cloud\api.py L220:410 (169 lines read)
+
+ PY Read custom_components\kumo_cloud\diagnostics.py L105:168 (56 lines read)
+
+ ● Read docs\evidence\2026-12-21\hold-analysis.txt L1:45 (49 lines read)
+
+ / Search "x_epoch|x_mono|def async_refresh_device|PENDING_WINDOW|_GUARDED_KEYS|_las… 24 lines found
+
+ PY Read custom_components\kumo_cloud\climate.py L630:666 (42 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1659:1704 (51 lines read)
+
+ PY Read tests\test_send_queue.py L1190:1234 (50 lines read)
+
+ / Search "HoldDetector\(|HOLD_DUE|HOLD_SKEW_ERR|def sp\(" (docs\evidence\2026-12-21… 10 lines found
+
+**D. Verdict: implement with the changes below.**
+
+### A. The five calls
+
+1. **AGREE.** Use the smart rule for one-key X too. Don’t assume the wire always carries both keys: an unknown preserved value is omitted.
+2. **OBJECT as written.** Keep immediate acknowledgment, but don’t treat it as acceptance. Last remembered HA mode is Cool; the app switches to Auto. At +5 s an HA Auto-with-range call is held, returns success, and records Auto (`climate.py:612–615`). The POST is refused at +110 s. After Off, Turn On now sends Auto instead of Cool. Update remembered mode only on actual acceptance; leave the refusal warning.
+3. **AGREE.** Fold in still-unsent setpoints; explicit values in the newer call win.
+4. **OBJECT to unconditional bypass.** X at 0; Y at +5 s requests 15.5/26.5 **and fan low**; fan high at +10 s bypasses; Y releases at +80 s and leaves the fan **low**. Bypass only when the fan/vane keys are disjoint from the held batch. For a disjoint bypass, keep X’s deadline but use the cap rather than treating a report elicited by the fan POST as evidence that X finished. That interleaving wasn’t tested.
+5. **AGREE.** Starting at +20 s can miss an earlier mismatch overwritten by a nonqualifying match before the first GET. That changes which cap applies, but there’s no demonstrated loss from it; the +120 s branch wasn’t exercised.
+
+### B. Defects to fix
+
+| Where / severity | Failing sequence and smallest correction |
+|---|---|
+| **B3 / High — dispatch race** | At +80 s X’s detector releases Y, but a caller holding the lock sends merged Z first and installs a new mark. W queues before the old loop gets the lock; “something held” can send W against X’s release, not Z’s. Rebuild and reclassify under the lock **after** delivery/gap waits; verify mark identity. No stale owner or release verdict. |
+| **B3 / Medium — GET lifecycle** | A GET begun at +108 s stalls, so the “110 s” cap slips to +118 s. Or a GET returns after Off or device removal and publishes stale data. Bound the GET by the next decision deadline; check shutdown, zone membership and mark identity before publishing or feeding. Port the lab’s first-record-as-baseline behavior when `pre_stamp` is missing; don’t let a future-stamped record poison the watermark. |
+| **B4–B5; `coordinator.py:716–833` / High — queue and windows** | X at 0, Y held at +5 s, fan POST at +10 s: `[X SENT, Y QUEUED, fan SENT]` blocks fan confirmation at Y. Maintain a sent prefix in actual dispatch order. Held entries stay `QUEUED`, with no acceptance window; `_drop_pending` and window expiry remove only named entries. If Y starts POSTing at +80 s and Off arrives at +81 s, don’t cancel that delivery, re-merge Y, or let hold-task cleanup remove Off. Wait for Y’s outcome, then send Off once after the normal gap. |
+| **B4–B5; `coordinator.py:982–1005` / High — preserved keys** | X sends 17/25; Y asks for heat 16; the app changes cool to 26; HA changes heat back to 17. Explicit-only comparison says “same as X,” but the wire sends **17/26** inside X’s window. Compare the effective payload, including preserved values, resolved once just before dispatch. Don’t write resolved keys into held entries before dispatch; never carry values from refused or uncertain commands. |
+| **Table e; `coordinator.py:274–333`, `reconnect.py:346–372` / High — reconnect** | X sends 17/25; Y holds heat 16; a drop starts a watch; first reconnect report is Auto 17/24. The restore can enqueue **16/25** as a newer explicit batch: it promotes unsent heat and can overwrite newer intent. Keep unsent values out of the durable watch target; suppress restore keys owned by pending user intent. Restore the remaining keys without flushing Y, and revalidate the hold after reconnect. |
+| **Table b/f/g; `coordinator.py:382–427, 519–586` / High — settle** | Cool 17/25 can be lost from history when a later mode-only request replaces `_carried` before Auto ends on 17/25. Keep last non-Auto transmitted values per key separately from Auto carries. At +180 s a fresh stamp can still carry pending `realValues`; or a Comfort edit can land after LOST but before repair dispatch. Require a usable Auto-stage report with no relevant pending values; rejudge if the relevant observation changes before POST. End on a confirmed departure from Auto, rather than retrying it as WAIT. |
+
+### C. What I changed my mind about
+
+Fable separated **repeated wrong reports from actual bounces**: the late mode-return reports didn’t alternate back to target, and +60 s classified all 39 scored returns. I accept that correction and withdraw the bounce-based argument against an earlier **read**; an earlier **resend** is still unproven. Fable also found the seed in all four replay bursts, not just h44. I accept that correction without changing the published scored denominator. No headline count changed; the one-key switch is a policy change, not a revised result.
+
+
+
+
+Changes    +0 -0
+AI Credits 25.93 (1m 16s)
+Tokens     ↑ 477.8k (406.3k cached, 71.5k written) • ↓ 4.0k (1.1k reasoning)
+Resume     copilot --resume=<session-id>

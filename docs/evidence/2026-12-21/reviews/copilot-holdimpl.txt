@@ -1,0 +1,124 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ MD Read <run folder>\copilot-standing.md  18 lines read
+
+ ● Read <run folder>\hold-impl.diff  L1:260 (265 lines read)
+
+ ● Read <run folder>\hold-impl.diff  L536:810 (280 lines read)
+
+ ● Read <run folder>\hold-impl.diff  L261:535 (280 lines read)
+
+ ● Read <run folder>\hold-impl.diff  L811:end (489 lines read)
+
+ ● Read <run folder>\hold-impl.diff  L1295:1615 (326 lines read)
+
+ ● Read <run folder>\hold-impl.diff  L1616:1947 (336 lines read)
+
+ MD Read CLAUDE.md 74 lines read
+
+ MD Read <run folder>\dev-CLAUDE.md  9 lines read
+
+ MD Read <run folder>\dropbox-CLAUDE.md  144 lines read
+
+ MD Read docs\cloud-behavior.md L1:250 (255 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L277:650 (379 lines read)
+
+ MD Read <run folder>\merged-plan.md  51 lines read
+
+ PY Read custom_components\kumo_cloud\coordinator.py L848:1205 (363 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1206:1530 (330 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L1687:1775 (94 lines read)
+
+ PY Read custom_components\kumo_cloud\hold.py 176 lines read
+
+ PY Read custom_components\kumo_cloud\settle.py 245 lines read
+
+ PY Read custom_components\kumo_cloud\pending.py 112 lines read
+
+ PY Read custom_components\kumo_cloud\api.py L165:365 (206 lines read)
+
+ PY Read custom_components\kumo_cloud\reconnect.py 383 lines read
+
+ PY Read custom_components\kumo_cloud\diagnostics.py 164 lines read
+
+ PY Read custom_components\kumo_cloud\climate.py L430:650 (226 lines read)
+
+ ● Read <run folder>\copilot-crossreview.txt  108 lines read
+
+ MD Read <run folder>\fable-crossreview.md  86 lines read
+
+ MD Read <run folder>\fable-holdplan.md  L1:220 (225 lines read)
+
+The queue review surfaced a reconnect path that can turn a held command into a second, independent request. I’m tracing that alongside the read and timeout races to separate rollout blockers from coverage gaps.
+
+ MD Read docs\cloud-behavior.md L250:end (237 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L650:848 (204 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1522:1645 (129 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1887:1998 (117 lines read)
+
+ / Search "def (_take_read|_accept_read|_clear_shown|_not_held|_run_hold|_hold_read|… 59 lines found
+
+ PY Read tests\test_hold.py L240:574 (340 lines read)
+
+ PY Read tests\test_settle.py L490:550 (66 lines read)
+
+ PY Read tests\test_settle.py L692:end (69 lines read)
+
+ PY Read tests\test_api.py L268:end (62 lines read)
+
+ PY Read tests\conftest.py L125:162 (43 lines read)
+
+ PY Read tests\test_send_queue.py L1360:1410 (56 lines read)
+
+ PY Read tests\test_send_queue.py L1728:end (30 lines read)
+
+ PY Read docs\evidence\2026-12-21\scripts\kumo_lab.py L110:195 (91 lines read)
+
+ / Search "correct|self\.stale|self\._take_read\(device_serial, raw|self\._other_mod… 40 lines found
+
+ PY Read custom_components\kumo_cloud\coordinator.py L86:190 (110 lines read)
+
+ / Search "^async def test_(a_release|reads_start|a_reconnect|a_kept|setpoints_sent|… 17 lines found
+
+ / Search "def _send_queued|def _deliver|def _hold_read|def async_refresh_device|def… 49 lines found
+
+ / Search "def _superseded_repairs|def _deliver|async def _read_back|def _start_hold… 37 lines found
+
+**Fix first.** The basic hold-and-release path works, but an older GET can still release a command, a reconnect restore can turn unsent intent into a separate write, and the two-minute cap does not bound the wait.
+
+### Findings
+
+| Severity | Location | Failing sequence and suggested correction |
+|---|---|---|
+| **High** | `coordinator.py:1349–1358` | **A GET the coordinator rejects as stale can still release the hold.** A GET captures a late match for X. While its response is in flight, a newer push shows X off target. `_hold_read` feeds the match before `_take_read` resolves that conflict, so Y can go out even though the coordinator retains the newer off-target state. Feed only raw GETs that win on the relevant fields; a push may veto a GET without qualifying as confirmation itself. Also discard a hold GET that returns after its hold has been replaced, rather than passing it through reconnect and publication. |
+| **High** | `coordinator.py:291–304, 350–352, 944–949`; `reconnect.py:359–372` | **A same-mode reconnect restore can overwrite a preserved app change.** X sent 17/25; Y holds heat 16 and preserves cool. After a drop, the first Auto report shows 17/27, with 27 set in the app. The watch already owns unsent heat 16 and still targets cool 25, so it queues a new explicit 16/25 restore. At release, that restore defeats Y’s preservation rule. Keep waiting intent separate from the restore target. For a same-mode restore, exclude keys owned or preserved by waiting callers; for a genuine mode restore, merge the waiting commands once and resolve preserved values at dispatch. |
+| **High** | `coordinator.py:1216–1234, 1306–1341`; `api.py:267–278` | **The cap can slip or be postponed indefinitely.** At +105 s, a hold GET can spend 30 s refreshing a token *before* its nominal five-second timeout starts; waiting for the refresh lock is outside that timeout too. Separately, recurring disjoint fan/vane sends reset the deadline every time, so one acknowledged Y can remain queued indefinitely. Put an outer monotonic deadline around the entire hold read, including auth, and give waiting intent a separate absolute age limit. Fan/vane can still reset the detector without resetting that limit. |
+| **Medium** | `coordinator.py:1248–1272` | **Disjointness is checked against temperature/mode commands, not everything held.** Y carries fan high; a later fan-low/vane-up batch is held because it overlaps Y; a newer vane-down call bypasses both, then the held batch puts the vane back up. Include all deferred entries, including chained overlaps and preserved keys, when deciding what can overtake. |
+| **Medium** | `hold.py:77–88`; `coordinator.py:1225–1226, 1357, 1594–1626` | **A future timestamp can still poison the watermark.** With no baseline, the first future-stamped read is saved before the skew check. With a baseline, `feed` rejects it, but `_take_read` can still install it in coordinator state; a subsequent send can seed its new detector from that stamp. Validate before establishing a baseline or publishing that read. Add a test that follows a future-stamped GET with a valid report *across a new send*. |
+| **Medium** | `coordinator.py:418–452, 1228–1233`; `hold.py:133–159` | **Stale history is both too short-lived and too long-lived.** Cool’s unreported 17/25 can move from `_other_mode` into `_carried` on return to Auto, then be discarded by a second mode-only Auto send. A following explicit range that reverts to 17/25 can be judged foreign and never repaired. Conversely, every nearby send copies the entire hold stale list into a fresh 180-second window. A genuine app selection of a long-ago value can then be overwritten by a heat-only HA call preserving cool, even after the original settle check ended. Keep return history through the first eligible check, but age stale candidates individually and bound the list. An app choice equal to a *recent* stale candidate remains inherently ambiguous. |
+| **Medium** | `coordinator.py:361–385, 586–615`; `settle.py:156–181` | **The repair can outrun newer evidence.** The GET says heat was lost, so a repair queues; a newer push changes that same heat setting before dispatch. The check generation is unchanged, so the repair can overwrite it. This was a pre-existing gap the plan review called out; omitting foreign keys does not fix a key that becomes foreign after judging. Invalidate or rejudge the repair if relevant observations change before dispatch. Also make the planned policy for disconnected or invalid-power Auto-stage records explicit; the new `judge` guard checks stage and `realValues`, not connectivity or exactly `power == 1`. |
+| **Medium** | `api.py:267–278, 308–333`; `coordinator.py:1160–1181, 1361–1371, 1903–1916`; `diagnostics.py:66–72, 116–118` | **Shutdown and removal checks leave gaps after an await.** A retry can pass `closed` after backoff, wait for token refresh, then send after shutdown. Also, removing a unit cancels the hold dispatcher, not a released POST already in flight; a late success carrying `operationMode: auto` can recreate `_holds` for the removed serial, which the diagnostics identifier map no longer covers. Check `closed` again after auth, and prevent an old unit lifecycle’s delivery from installing hold/check/read-back state after removal. Redact hold-map keys independently as a backstop. |
+| **Low** | `coordinator.py:961–962, 1024–1029, 1179–1181`; `climate.py:612–615` | **Caller completion is not tied to its own send.** A rider from batch A can wait on batch B’s read-back if B replaces the per-unit task before the rider gets the lock. A held owner can also wait for a slow disjoint POST that happened to share its batch. Bind read-back to the actual delivery and acknowledge a held owner once classified. I disagree that remembered mode is unchanged behavior: last HA mode Cool → app switches to Auto → HA asks for Auto plus a range → held call returns → POST is refused → Off/Turn On now restores Auto. A same-mode no-op already remembered Auto, but a failed explicit range previously did not. If “remember on intent” is deliberate, document and test that sequence; otherwise remember on acceptance. |
+
+### Coverage and confirmed behavior
+
+`tests/test_hold.py:429` tests a **sequential** X/Y/Z chain, not its docstring’s Off/On sequence or a release competing for the send lock. The cadence test at `:277` stops before the cap and does not prove reads end. The reconnect test at `:565` covers a different-mode restore, not a same-mode restore racing a preserved app value. The slow-read test at `:537` proves Off’s **POST** is not blocked, not that each caller waits on its own read-back. The important missing cases are a gated GET losing to a newer push, auth or repeated fan traffic at the cap, and shutdown/removal with a released POST in flight.
+
+**Confirmed:** Dispatch rebuilds and reclassifies the batch under the lock after delivery and gap waits; I found no path where a **replaced hold object’s cached decision** directly sends a newer batch. Held entries stay queued without an acceptance window, ordinary fan/vane bypass preserves the sent prefix, and hold-task failure, removal, and shutdown refuse entries still queued. `_unlearn` correctly restores a surviving queued caller’s value in the tested cancellation case. Repairs omit keys already judged foreign. Reads marked `once` do not back off on GET timeout/429, and the Date-header median matches the planned estimator.
+
+`Hold.feed/decide` follows the lab’s core transitions, but is not an exact port: it uses setpoint tolerance rather than exact equality, unrounded elapsed time rather than the lab’s tenth-second rounding, and enforces the lab’s 20-second due time through read scheduling rather than `decide`. None of those explains the release race above. For `CLAUDE.md`, the implementation keeps GET-based verification, the 180-second settle check, the two-resend limit, and no replay after an ambiguous POST. The release workflow is out of scope; the in-progress documentation is not a finding.
+
+**Verdict: fix first, then roll out with monitoring.** Make the release evidence, reconnect handling, and wait bound reliable before deploying.
+
+
+
+
+Changes    +0 -0
+AI Credits 42.31 (2m 17s)
+Tokens     ↑ 774.4k (661.1k cached, 113.3k written) • ↓ 7.4k (2.7k reasoning)
+Resume     copilot --resume=<session-id>

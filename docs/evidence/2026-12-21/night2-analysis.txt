@@ -1,0 +1,261 @@
+28193 lines from 2 run(s); malformed lines: 0
+   {'run': '20261221T053151Z-run', 'kind': 'start', 'unit': '-', 'mode': 'run', 'units': ['second_floor', 'primary_bedroom'], 'optional': ['living_kitchen'], 'seed': 20261221, 'minutes': 540, 'apply': True, 'phases': ['ab', 't4', 'modes']}
+   {'run': '20261221T053151Z-run', 'kind': 'eligible', 'unit': 'second_floor', 'ok': True, 'why': None, 'optional': False, 'room': 21}
+   {'run': '20261221T053151Z-run', 'kind': 'eligible', 'unit': 'primary_bedroom', 'ok': True, 'why': None, 'optional': False, 'room': 18.5}
+   {'run': '20261221T053151Z-run', 'kind': 'eligible', 'unit': 'living_kitchen', 'ok': True, 'why': None, 'optional': True, 'room': 20}
+   {'run': '20261221T053151Z-run', 'kind': 'eligible', 'unit': 'second_floor', 'ok': True, 'why': None, 'optional': False, 'room': 21}
+   {'run': '20261221T053151Z-run', 'kind': 'eligible', 'unit': 'primary_bedroom', 'ok': True, 'why': None, 'optional': False, 'room': 18.5}
+   {'run': '20261221T053151Z-run', 'kind': 'eligible', 'unit': 'living_kitchen', 'ok': True, 'why': None, 'optional': True, 'room': 20}
+   {'run': '20261221T053151Z-run', 'kind': 'end', 'unit': '-', 'rc': 0, 'stopped': None, 'not_verified': [], 'restored': {'second_floor': True, 'primary_bedroom': True, 'living_kitchen': True}, 'leaks': 0}
+   {'run': '20261221T045900Z-run', 'kind': 'start', 'unit': '-', 'mode': 'run', 'units': ['second_floor', 'primary_bedroom'], 'optional': ['living_kitchen'], 'seed': 20261221, 'minutes': 540, 'apply': True, 'phases': ['ab', 't4', 'modes']}
+   {'run': '20261221T045900Z-run', 'kind': 'eligible', 'unit': 'second_floor', 'ok': True, 'why': None, 'optional': False, 'room': 21}
+   {'run': '20261221T045900Z-run', 'kind': 'eligible', 'unit': 'primary_bedroom', 'ok': True, 'why': None, 'optional': False, 'room': 18.5}
+   {'run': '20261221T045900Z-run', 'kind': 'eligible', 'unit': 'living_kitchen', 'ok': True, 'why': None, 'optional': True, 'room': 20}
+   {'run': '20261221T045900Z-run', 'kind': 'eligible', 'unit': 'second_floor', 'ok': True, 'why': None, 'optional': False, 'room': 21}
+   {'run': '20261221T045900Z-run', 'kind': 'eligible', 'unit': 'primary_bedroom', 'ok': True, 'why': None, 'optional': False, 'room': 18.5}
+   {'run': '20261221T045900Z-run', 'kind': 'eligible', 'unit': 'living_kitchen', 'ok': True, 'why': None, 'optional': True, 'room': 20}
+   {'run': '20261221T045900Z-run', 'kind': 'abort', 'unit': '-', 'why': 'living_kitchen: 3 commands from another writer during the run'}
+   {'run': '20261221T045900Z-run', 'kind': 'end', 'unit': '-', 'rc': 2, 'stopped': 'living_kitchen: 3 commands from another writer during the run', 'not_verified': [], 'restored': {'second_floor': True, 'primary_bedroom': True, 'living_kitchen': True}, 'leaks': 0}
+
+== coverage, per unit ==
+living_kitchen: GET 7758 (failed 0), push 842, HA samples 0, sends 155, refused 0, 429 0, other writers 4, trials 112, skipped 0
+primary_bedroom: GET 6609 (failed 0), push 575, HA samples 0, sends 91, refused 21, 429 0, other writers 1, trials 68, skipped 41
+second_floor: GET 7719 (failed 0), push 828, HA samples 0, sends 155, refused 0, 429 0, other writers 4, trials 111, skipped 0
+socket: connects 248 drops 2 silent 2 logins 46 401 retries 0
+  skipped 1: ('primary_bedroom', 'mode-enter', 'spHeat 18 is within 1.0 of the room (18.5)')
+  skipped 20: ('primary_bedroom', 't4', 'the room is outside 19-23 C: 18/24 could run the unit')
+  skipped 20: ('primary_bedroom', 't4-reset', 'spHeat 18 is within 1.0 of the room (18.5)')
+
+trials: 291; left out (another writer, or incomplete): 6 {('primary_bedroom', 'D'): 1, ('second_floor', 'D'): 1, ('living_kitchen', 'I'): 1, ('second_floor', 't4-reset'): 1, ('living_kitchen', 'mode-seed'): 1, ('living_kitchen', 'cool-return'): 1}
+other flags (kept): {'sources_disagree': 187, 'report_content_unknown': 9, 'socket_gap': 6}
+forced reads: {'forced': 230}
+
+== ab by unit and arm ==
+('living_kitchen', 'A'): n 10 | never matched 0/10 | bounce 0/10, in window 0/10 | last report correct 10 | end GET correct 10 | forced correct 10 | persistent loss 0/10, by the record only 0 | other field changed 0/10 | stage flip 0/10
+('living_kitchen', 'D'): n 20 | never matched 0/6 ?14 | bounce 0/6 ?14, in window 0/6 ?14 | last report correct 20 | end GET correct 20 | forced correct 20 | persistent loss 0/20, by the record only 0 | other field changed 0/20 | stage flip 0/20
+('living_kitchen', 'I'): n 9 | never matched 0/1 ?8 | bounce 0/1 ?8, in window 0/1 ?8 | last report correct 9 | end GET correct 9 | forced correct 9 | persistent loss 0/9, by the record only 0 | other field changed 0/9 | stage flip 0/9
+('living_kitchen', 'S'): n 20 | never matched 0/5 ?15 | bounce 0/5 ?15, in window 0/5 ?15 | last report correct 20 | end GET correct 20 | forced correct 20 | persistent loss 0/20, by the record only 0 | other field changed 0/20 | stage flip 0/20
+('primary_bedroom', 'A'): n 10 | never matched 0/7 ?3 | bounce 1/8 ?2, in window 1/8 ?2 | last report correct 10 | end GET correct 10 | forced correct 10 | persistent loss 0/10, by the record only 0 | other field changed 0/10 | stage flip 0/10
+('primary_bedroom', 'D'): n 19 | never matched 0/4 ?15 | bounce 0/4 ?15, in window 0/4 ?15 | last report correct 19 | end GET correct 19 | forced correct 19 | persistent loss 0/19, by the record only 0 | other field changed 0/19 | stage flip 0/19
+('primary_bedroom', 'I'): n 10 | never matched 0/3 ?7 | bounce 0/3 ?7, in window 0/3 ?7 | last report correct 10 | end GET correct 10 | forced correct 10 | persistent loss 0/10, by the record only 0 | other field changed 0/10 | stage flip 0/10
+('primary_bedroom', 'S'): n 21 | never matched 0/10 ?11 | bounce 2/10 ?11, in window 2/10 ?11 | last report correct 21 | end GET correct 21 | forced correct 21 | persistent loss 0/21, by the record only 0 | other field changed 0/21 | stage flip 0/21
+('second_floor', 'A'): n 10 | never matched 0/9 ?1 | bounce 0/9 ?1, in window 0/9 ?1 | last report correct 10 | end GET correct 10 | forced correct 10 | persistent loss 0/10, by the record only 0 | other field changed 0/10 | stage flip 0/10
+('second_floor', 'D'): n 20 | never matched 0/6 ?14 | bounce 2/6 ?14, in window 2/6 ?14 | last report correct 20 | end GET correct 20 | forced correct 20 | persistent loss 0/20, by the record only 0 | other field changed 0/20 | stage flip 0/20
+('second_floor', 'I'): n 10 | never matched 0/4 ?6 | bounce 0/4 ?6, in window 0/4 ?6 | last report correct 10 | end GET correct 10 | forced correct 10 | persistent loss 0/10, by the record only 0 | other field changed 0/10 | stage flip 0/10
+('second_floor', 'S'): n 20 | never matched 0/6 ?14 | bounce 0/6 ?14, in window 0/6 ?14 | last report correct 20 | end GET correct 20 | forced correct 20 | persistent loss 0/20, by the record only 0 | other field changed 0/20 | stage flip 0/20
+
+== ab by unit, block and arm ==
+('living_kitchen', 1, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 1, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 1, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 1, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 10, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 10, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 10, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 2, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 2, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 2, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 2, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 3, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 3, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 3, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 3, 'S'): n 2 | never matched 0/2 | bounce 0/2, in window 0/2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 4, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 4, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 4, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 4, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 5, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 5, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 5, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 5, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 6, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 6, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 6, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 6, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 7, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 7, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 7, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 7, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 8, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 8, 'D'): n 2 | never matched 0/2 | bounce 0/2, in window 0/2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 8, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 8, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 9, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 9, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 9, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 9, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 1, 'A'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 1, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 1, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 1, 'S'): n 3 | never matched 0/3 | bounce 2/3, in window 2/3 | last report correct 3 | end GET correct 3 | forced correct 3 | persistent loss 0/3, by the record only 0 | other field changed 0/3 | stage flip 0/3
+('primary_bedroom', 10, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 10, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 10, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 10, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 2, 'A'): n 1 | never matched 0/0 ?1 | bounce 1/1, in window 1/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 2, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 2, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 2, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 3, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 3, 'D'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 3, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 3, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 4, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 4, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 4, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 4, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 5, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 5, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 5, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 5, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 6, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 6, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 6, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 6, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 7, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 7, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 7, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 7, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 8, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 8, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 8, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 8, 'S'): n 2 | never matched 0/2 | bounce 0/2, in window 0/2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 9, 'A'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 9, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('primary_bedroom', 9, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 9, 'S'): n 2 | never matched 0/2 | bounce 0/2, in window 0/2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 1, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 1, 'D'): n 3 | never matched 0/3 | bounce 2/3, in window 2/3 | last report correct 3 | end GET correct 3 | forced correct 3 | persistent loss 0/3, by the record only 0 | other field changed 0/3 | stage flip 0/3
+('second_floor', 1, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 1, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 10, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 10, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 10, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 10, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 2, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 2, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 2, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 2, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 3, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 3, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 3, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 3, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 4, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 4, 'D'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 4, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 4, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 5, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 5, 'D'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 5, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 5, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 6, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 6, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 6, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 6, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 7, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 7, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 7, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 7, 'S'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 8, 'A'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 8, 'D'): n 2 | never matched 0/2 | bounce 0/2, in window 0/2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 8, 'I'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 8, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 9, 'A'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 9, 'D'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 9, 'I'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 9, 'S'): n 2 | never matched 0/1 ?1 | bounce 0/1 ?1, in window 0/1 ?1 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+
+== ab by stage and arm ==
+('autoHeat', 'A'): n 30 | never matched 0/26 ?4 | bounce 1/27 ?3, in window 1/27 ?3 | last report correct 30 | end GET correct 30 | forced correct 30 | persistent loss 0/30, by the record only 0 | other field changed 0/30 | stage flip 0/30
+('autoHeat', 'D'): n 59 | never matched 0/16 ?43 | bounce 2/16 ?43, in window 2/16 ?43 | last report correct 59 | end GET correct 59 | forced correct 59 | persistent loss 0/59, by the record only 0 | other field changed 0/59 | stage flip 0/59
+('autoHeat', 'I'): n 29 | never matched 0/8 ?21 | bounce 0/8 ?21, in window 0/8 ?21 | last report correct 29 | end GET correct 29 | forced correct 29 | persistent loss 0/29, by the record only 0 | other field changed 0/29 | stage flip 0/29
+('autoHeat', 'S'): n 61 | never matched 0/21 ?40 | bounce 2/21 ?40, in window 2/21 ?40 | last report correct 61 | end GET correct 61 | forced correct 61 | persistent loss 0/61, by the record only 0 | other field changed 0/61 | stage flip 0/61
+
+== S against D (main units; +10 to +160 s from the first POST) ==
+bounce in the window: S 2/16 ?25, D 2/10 ?29; D - S = +0.011 over 7 run-unit-blocks, permutation p (D lower) = 0.7761; pooled Fisher p = 0.8575 (descriptive)
+ended wrong (end GET or forced read): S 0/41, D 0/39; D - S = +0.000 over 20 run-unit-blocks, permutation p (D lower) = 1.0000; pooled Fisher p = 1.0000 (descriptive)
+persistent loss (the adapter reports it wrong 60 s later): S 0/41, D 0/39; D - S = +0.000 over 20 run-unit-blocks, permutation p (D lower) = 1.0000; pooled Fisher p = 1.0000 (descriptive)
+
+t4: 40 trials; 0 left out of every cell (the gap sent was over 1 s off the plan, or the settled 17/25 was not verified); phase on target (within 3 s) in 0; the rest count for the gap only
+
+== t4 by gap (gap as planned) ==
+('living_kitchen', 'settled'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('living_kitchen', 20): n 6 | never matched 0/0 ?6 | bounce 1/1 ?5, in window 1/1 ?5 | last report wrong 3 / correct 3 | end GET wrong 3 / correct 3 | forced wrong 3 / correct 3 | persistent loss 3/6, by the record only 0 | other field changed 0/6 | stage flip 0/6
+('living_kitchen', 5): n 6 | never matched 0/1 ?5 | bounce 0/1 ?5, in window 0/1 ?5 | last report correct 6 | end GET correct 6 | forced correct 6 | persistent loss 0/6, by the record only 0 | other field changed 0/6 | stage flip 0/6
+('living_kitchen', 65): n 6 | never matched 0/0 ?6 | bounce 0/0 ?6, in window 0/0 ?6 | last report wrong 3 / correct 3 | end GET wrong 3 / correct 3 | forced wrong 3 / correct 3 | persistent loss 3/6, by the record only 0 | other field changed 0/6 | stage flip 0/6
+('second_floor', 'settled'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced correct 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 20): n 6 | never matched 0/0 ?6 | bounce 1/1 ?5, in window 1/1 ?5 | last report wrong 2 / correct 4 | end GET wrong 2 / correct 4 | forced wrong 2 / correct 4 | persistent loss 2/6, by the record only 0 | other field changed 0/6 | stage flip 0/6
+('second_floor', 5): n 6 | never matched 0/1 ?5 | bounce 1/2 ?4, in window 1/2 ?4 | last report wrong 1 / correct 5 | end GET wrong 1 / correct 5 | forced wrong 1 / correct 5 | persistent loss 1/6, by the record only 0 | other field changed 0/6 | stage flip 0/6
+('second_floor', 65): n 6 | never matched 0/0 ?6 | bounce 1/1 ?5, in window 1/1 ?5 | last report wrong 2 / correct 4 | end GET wrong 2 / correct 4 | forced wrong 2 / correct 4 | persistent loss 2/6, by the record only 0 | other field changed 0/6 | stage flip 0/6
+
+== t4 by phase (phase on target only) ==
+
+== t4 by gap and phase (phase on target only, units pooled) ==
+
+== t4 resets ==
+living_kitchen: n 20 | never matched 0/4 ?16 | bounce 0/4 ?16, in window 0/4 ?16 | last report correct 20 | end GET correct 20 | forced unknown 20 | persistent loss 0/20, by the record only 0 | other field changed 0/20 | stage flip 0/20
+second_floor: n 19 | never matched 0/4 ?15 | bounce 0/4 ?15, in window 0/4 ?15 | last report correct 19 | end GET correct 19 | forced unknown 19 | persistent loss 0/19, by the record only 0 | other field changed 0/19 | stage flip 0/19
+
+== Home Assistant sends, lab socket off / on ==
+
+== mode controls ==
+('living_kitchen', 'cool-only-cool'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 'cool-only-heat'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 'heat-only-cool'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 'heat-only-heat'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('living_kitchen', 'heat-return'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report unknown 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 1/1
+('living_kitchen', 'mode-enter'): n 2 | never matched 0/2 | bounce 0/2, in window 0/2 | last report correct 2 | end GET correct 2 | forced unknown 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 2/2
+('living_kitchen', 'mode-seed'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 'cool-only-cool'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 'cool-only-heat'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 'cool-return'): n 1 | never matched 0/0 ?1 | bounce 1/1, in window 1/1 | last report wrong 1 | end GET wrong 1 | forced wrong 1 | persistent loss 1/1, by the record only 0 | other field changed 0/1 | stage flip 1/1
+('primary_bedroom', 'heat-return'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('primary_bedroom', 'mode-enter'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 1/1
+('primary_bedroom', 'mode-seed'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced unknown 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+('second_floor', 'cool-only-cool'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 'cool-only-heat'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 'cool-return'): n 1 | never matched 0/0 ?1 | bounce 0/0 ?1, in window 0/0 ?1 | last report unknown 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 'heat-only-cool'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 'heat-only-heat'): n 1 | never matched 0/1 | bounce 0/1, in window 0/1 | last report correct 1 | end GET correct 1 | forced unknown 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 0/1
+('second_floor', 'heat-return'): n 1 | never matched 0/0 ?1 | bounce 1/1, in window 1/1 | last report correct 1 | end GET correct 1 | forced correct 1 | persistent loss 0/1, by the record only 0 | other field changed 0/1 | stage flip 1/1
+('second_floor', 'mode-enter'): n 2 | never matched 0/2 | bounce 0/2, in window 0/2 | last report correct 2 | end GET correct 2 | forced unknown 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 2/2
+('second_floor', 'mode-seed'): n 2 | never matched 0/0 ?2 | bounce 0/0 ?2, in window 0/0 ?2 | last report correct 2 | end GET correct 2 | forced unknown 2 | persistent loss 0/2, by the record only 0 | other field changed 0/2 | stage flip 0/2
+  second_floor heat-return: old-auto marker 17.5/24.5 seen at [40.5]; reports [[15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 24.5], [15.5, 24.5], [15.5, 26.5], [15.5, 26.5]]
+  primary_bedroom cool-return: old-auto marker 17.5/24.5 seen at [15.3]; reports [[15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [17, 24.5], [17, 24.5], [17, 25], [17, 25], [17, 25], [17, 25], [17, 25]]
+  primary_bedroom heat-return: old-auto marker 17.5/24.5 seen at never; reports [[15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 24.5], [15.5, 24.5], [15.5, 24.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5]]
+  second_floor cool-return: old-auto marker 17.5/24.5 seen at never; reports [[15.5, 26.5], [15.5, 26.5], [15.5, 26.5]]
+  living_kitchen heat-return: old-auto marker 17.5/24.5 seen at never; reports [[15.5, 26.5], [15.5, 26.5], [15.5, 26.5], [15.5, 26.5]]
+
+living_kitchen probe: first match 2.2, bounces [(52.2, [16, 26.5])], end GET {'state': 'correct', 'echo_only': False, 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'upd': '2026-12-21T05:43:17.232Z', 'newer': True}, forced {'how': 'forced', 'sp': [16, 26], 'state': 'correct', 'real': {}, 'followup': 'correct', 'candidates': [{'how': 'snapshot', 'upd': '2026-12-21T05:43:17.232Z', 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'recv': 0.45}, {'how': 'snapshot', 'upd': '2026-12-21T05:43:17.232Z', 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'recv': 0.46}, {'how': 'forced', 'upd': '2026-12-21T05:45:20.962Z', 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'recv': 0.98}]}
+
+living_kitchen probe: first match 4.4, bounces [(34.4, [16, 26.5])], end GET {'state': 'correct', 'echo_only': False, 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'upd': '2026-12-21T05:10:07.190Z', 'newer': True}, forced {'how': 'forced', 'sp': [16, 26], 'state': 'correct', 'real': {}, 'followup': 'correct', 'candidates': [{'how': 'snapshot', 'upd': '2026-12-21T05:10:07.190Z', 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'recv': 0.41}, {'how': 'snapshot', 'upd': '2026-12-21T05:10:07.190Z', 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'recv': 0.42}, {'how': 'forced', 'upd': '2026-12-21T05:12:28.740Z', 'sp': [16, 26], 'mode': 'autoHeat', 'real': {}, 'recv': 0.94}]}
+
+== when the losses and bounces came (trial order, session age) ==
+  second_floor ab1.1 D: age 609 s, bounce at [57.5], loss None, realValues at the bounces [{}]
+  primary_bedroom ab1.1 S: age 619 s, bounce at [39.1], loss None, realValues at the bounces [{}]
+  living_kitchen probe: age 628 s, bounce at [52.2], loss None, realValues at the bounces [{}]
+  primary_bedroom ab2.12 A: age 2450 s, bounce at [12.3], loss None, realValues at the bounces [{}]
+  living_kitchen t4.4 20/-5: age 12973 s, bounce at [], loss persistent, realValues at the bounces []
+  second_floor t4.8 5/-5: age 15307 s, bounce at [36.0], loss persistent, realValues at the bounces [{}]
+  second_floor t4.9 20/+30: age 15928 s, bounce at [11.7], loss persistent, realValues at the bounces [{}]
+  living_kitchen t4.10 20/+30: age 16517 s, bounce at [], loss persistent, realValues at the bounces []
+  second_floor t4.12 65/+30: age 17924 s, bounce at [21.2], loss persistent, realValues at the bounces [{}]
+  living_kitchen t4.13 65/-5: age 18292 s, bounce at [], loss persistent, realValues at the bounces []
+  living_kitchen t4.15 20/-5: age 19528 s, bounce at [20.5], loss persistent, realValues at the bounces [{}]
+  second_floor t4.15 20/-5: age 19729 s, bounce at [], loss persistent, realValues at the bounces []
+  second_floor t4.16 65/-5: age 20365 s, bounce at [], loss persistent, realValues at the bounces []
+  living_kitchen t4.17 65/+30: age 20719 s, bounce at [], loss persistent, realValues at the bounces []
+  living_kitchen t4.18 65/+5: age 21400 s, bounce at [], loss persistent, realValues at the bounces []
+  second_floor m-heat return: age 23907 s, bounce at [40.5], loss None, realValues at the bounces [{}]
+  primary_bedroom m-cool return: age 23922 s, bounce at [15.3, 20.2, 60.3, 90.3, 100.2, 115.3], loss persistent, realValues at the bounces [{}, {}, {}, {}, {}, {}]
+  second_floor ab1.1 D: age 608 s, bounce at [34.8], loss None, realValues at the bounces [{}]
+  primary_bedroom ab1.1 S: age 618 s, bounce at [26.0, 96.0], loss None, realValues at the bounces [{}, {}]
+  living_kitchen probe: age 627 s, bounce at [34.4], loss None, realValues at the bounces [{}]
+
+== realValues ==
+records by source: {'get empty': 21002, 'get set': 1084, 'push empty': 1966, 'push set': 279}
+first matching report: 277, realValues set in 101
+bounce reports: 19, realValues set in 0
+end GET: 285, realValues set in 0
+
+pushes: 2245; emitted after updatedAt: median 35.1 s, over 5 s 1360, max 23529.6 s; received after emit: median 0.0 s, max 0.0 s (includes any clock offset)

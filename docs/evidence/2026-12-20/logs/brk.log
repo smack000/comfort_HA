@@ -1,0 +1,395 @@
+17:02:20.418 [setup] login 
+17:02:20.841 [setup] event event=subscribed payload=('Successfully subscribed to: <kumo-user-id>',)
+17:02:20.853 [setup] report mode=autoCool sp=(15.5, 26.5) upd=23:01:50.276
+17:02:20.860 [setup] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:02:20.916 [setup] ha_call service=automation.turn_off status=200
+17:02:20.918 [T1 single] trial_start a=(16.5, 25.5) b=(16, 26)
+17:02:21.001 [T1 single] send commands={'spHeat': 16, 'spCool': 26} status=200
+17:02:21.395 [T1 single] report mode=autoCool sp=(16, 26) upd=23:02:21.356
+17:02:21.915 [T1 single] report mode=autoCool sp=(16, 26) upd=23:02:21.882
+17:02:26.908 [T1 single] report mode=autoCool sp=(16, 26) upd=23:02:26.883
+17:03:21.946 [T1 single] report mode=autoCool sp=(16, 26.5) upd=23:03:21.920
+17:03:26.960 [T1 single] report mode=autoCool sp=(16, 26) upd=23:03:26.934
+17:04:21.459 [T1 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:04:21.992 [T1 single] report mode=autoCool sp=(16, 26) upd=23:04:21.957
+17:04:22.056 [T1 single] fresh why=after 120 s ok=True secs=1.0 mode=autoCool sp=(16, 26) upd=23:04:21.957
+17:04:22.057 [T1 single] check target=(16, 26) last_report=(16, 26) fresh=(16, 26) stale_last=False fresh_ok=True
+17:04:22.058 [T2 pair5] trial_start a=(17.5, 24.5) b=(17, 25)
+17:04:22.344 [T2 pair5] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+17:04:27.136 [T2 pair5] send commands={'spHeat': 17, 'spCool': 25} status=200
+17:05:36.908 [T2 pair5] report mode=autoCool sp=(17, 25) upd=23:04:55.815
+17:06:27.587 [T2 pair5] report mode=autoCool sp=(17, 25) upd=23:05:55.845
+17:06:27.597 [T2 pair5] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:06:27.649 [T2 pair5] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(17, 25) upd=23:05:55.845
+17:06:27.650 [T2 pair5] check target=(17, 25) last_report=(17, 25) fresh=(17, 25) stale_last=False fresh_ok=True
+17:06:27.651 [T3 single] trial_start a=(16, 26) b=(18, 24)
+17:06:27.965 [T3 single] send commands={'spHeat': 18, 'spCool': 24} status=200
+17:06:28.130 [T3 single] report mode=autoCool sp=(18, 24) upd=23:06:28.096
+17:08:28.409 [T3 single] report mode=autoCool sp=(18, 24) upd=23:07:55.809
+17:08:28.416 [T3 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:08:28.479 [T3 single] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(18, 24) upd=23:07:55.809
+17:08:28.480 [T3 single] check target=(18, 24) last_report=(18, 24) fresh=(18, 24) stale_last=False fresh_ok=True
+17:08:28.481 [T4 pair20] trial_start a=(17, 25) b=(15.5, 26.5)
+17:08:28.773 [T4 pair20] send commands={'spHeat': 17, 'spCool': 25} status=200
+17:08:28.940 [T4 pair20] report mode=autoCool sp=(17, 25) upd=23:08:28.915
+17:08:48.789 [T4 pair20] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+17:09:02.203 [T4 pair20] report mode=autoCool sp=(15.5, 26.5) upd=23:08:55.865
+17:10:49.249 [T4 pair20] report mode=autoCool sp=(17, 25) upd=23:09:55.805
+17:10:49.273 [T4 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:10:49.325 [T4 pair20] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(17, 25) upd=23:09:55.805
+17:10:49.327 [T4 pair20] check target=(15.5, 26.5) last_report=(15.5, 26.5) fresh=(17, 25) stale_last=False fresh_ok=False
+17:10:49.801 [T4 pair20] report mode=autoCool sp=(17, 25) upd=23:10:49.773
+17:13:49.655 [T4 pair20] login 
+17:13:50.093 [T4 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:13:50.613 [T4 pair20] report mode=autoCool sp=(17, 25) upd=23:13:50.590
+17:13:50.678 [T4 pair20] fresh why=lost? +3min ok=True secs=1.0 mode=autoCool sp=(17, 25) upd=23:13:50.590
+17:16:49.772 [T4 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:16:50.292 [T4 pair20] report mode=autoCool sp=(17, 25) upd=23:16:50.270
+17:16:50.357 [T4 pair20] fresh why=lost? +6min ok=True secs=1.0 mode=autoCool sp=(17, 25) upd=23:16:50.270
+17:20:49.778 [T4 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:20:50.305 [T4 pair20] report mode=autoCool sp=(17, 25) upd=23:20:50.281
+17:20:50.368 [T4 pair20] fresh why=lost? +10min ok=True secs=1.0 mode=autoCool sp=(17, 25) upd=23:20:50.281
+17:25:49.665 [T4 pair20] login 
+17:25:50.097 [T4 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:25:50.644 [T4 pair20] report mode=autoCool sp=(17, 25) upd=23:25:50.598
+17:25:50.711 [T4 pair20] fresh why=lost? +15min ok=True secs=1.0 mode=autoCool sp=(17, 25) upd=23:25:50.598
+17:25:50.713 [T4 pair20] verdict result=LOST: still wrong 15 min after
+17:25:50.803 [T4 resend] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+17:25:57.183 [T4 resend] report mode=autoCool sp=(15.5, 26.5) upd=23:25:57.042
+17:27:51.242 [T4 resend] report mode=autoCool sp=(15.5, 26.5) upd=23:27:51.218
+17:27:51.243 [T4 resend] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:27:51.305 [T4 resend] fresh why=after resend +0min ok=True secs=0.5 mode=autoCool sp=(15.5, 26.5) upd=23:27:51.218
+17:27:51.306 [T4 resend] verdict result=resend fixed it
+17:27:51.307 [T5 mode] trial_start a=(18, 24) b=(16.5, 25.5)
+17:27:51.595 [T5 mode] send commands={'operationMode': 'heat'} status=200
+17:27:51.763 [T5 mode] report mode=heat sp=(15.5, 26.5) upd=23:27:51.740
+17:28:31.919 [T5 mode] send commands={'operationMode': 'auto', 'spHeat': 18, 'spCool': 24} status=200
+17:28:36.700 [T5 mode] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+17:28:37.192 [T5 mode] report mode=auto sp=(16.5, 25.5) upd=23:27:56.806
+17:29:07.194 [T5 mode] report mode=autoCool sp=(16.5, 25.5) upd=23:28:56.807
+17:30:37.159 [T5 mode] report mode=autoCool sp=(18, 24) upd=23:29:56.807
+17:30:37.167 [T5 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:30:37.221 [T5 mode] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(18, 24) upd=23:29:56.807
+17:30:37.222 [T5 mode] check target=(16.5, 25.5) last_report=(16.5, 25.5) fresh=(18, 24) stale_last=False fresh_ok=False
+17:30:37.694 [T5 mode] report mode=autoCool sp=(18, 24) upd=23:30:37.670
+17:33:37.674 [T5 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:33:38.196 [T5 mode] report mode=autoCool sp=(18, 24) upd=23:33:38.176
+17:33:38.264 [T5 mode] fresh why=lost? +3min ok=True secs=1.0 mode=autoCool sp=(18, 24) upd=23:33:38.176
+17:36:37.541 [T5 mode] login 
+17:36:37.996 [T5 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:36:38.522 [T5 mode] report mode=autoCool sp=(18, 24) upd=23:36:38.496
+17:36:38.590 [T5 mode] fresh why=lost? +6min ok=True secs=1.0 mode=autoCool sp=(18, 24) upd=23:36:38.496
+17:40:37.728 [T5 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:40:38.250 [T5 mode] report mode=autoCool sp=(18, 24) upd=23:40:38.228
+17:40:38.314 [T5 mode] fresh why=lost? +10min ok=True secs=1.1 mode=autoCool sp=(18, 24) upd=23:40:38.228
+17:45:37.699 [T5 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:45:38.236 [T5 mode] report mode=autoCool sp=(18, 24) upd=23:45:38.200
+17:45:38.302 [T5 mode] fresh why=lost? +15min ok=True secs=1.1 mode=autoCool sp=(18, 24) upd=23:45:38.200
+17:45:38.304 [T5 mode] verdict result=LOST: still wrong 15 min after
+17:45:38.605 [T5 resend] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+17:46:02.177 [T5 resend] report mode=autoCool sp=(16.5, 25.5) upd=23:45:56.811
+17:47:38.922 [T5 resend] login 
+17:47:39.348 [T5 resend] report mode=autoCool sp=(16.5, 25.5) upd=23:46:56.804
+17:47:39.357 [T5 resend] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:47:39.413 [T5 resend] fresh why=after resend +0min ok=True secs=0.5 mode=autoCool sp=(16.5, 25.5) upd=23:46:56.804
+17:47:39.414 [T5 resend] verdict result=resend fixed it
+17:47:39.415 [T6 single] trial_start a=(15.5, 26.5) b=(17.5, 24.5)
+17:47:39.496 [T6 single] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+17:47:39.884 [T6 single] report mode=autoCool sp=(17.5, 24.5) upd=23:47:39.856
+17:48:22.161 [T6 single] report mode=autoCool sp=(17.5, 24.5) upd=23:47:57.169
+17:49:39.910 [T6 single] report mode=autoCool sp=(17.5, 24.5) upd=23:48:57.799
+17:49:39.917 [T6 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:49:39.978 [T6 single] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(17.5, 24.5) upd=23:48:57.799
+17:49:39.979 [T6 single] check target=(17.5, 24.5) last_report=(17.5, 24.5) fresh=(17.5, 24.5) stale_last=False fresh_ok=True
+17:49:39.980 [T7 pair1] trial_start a=(16.5, 25.5) b=(16, 26)
+17:49:40.286 [T7 pair1] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+17:49:40.435 [T7 pair1] report mode=autoCool sp=(16.5, 25.5) upd=23:49:40.415
+17:49:41.066 [T7 pair1] send commands={'spHeat': 16, 'spCool': 26} status=200
+17:50:32.019 [T7 pair1] report mode=autoCool sp=(16, 26) upd=23:49:57.803
+17:51:41.516 [T7 pair1] report mode=autoCool sp=(16, 26) upd=23:50:57.801
+17:51:41.546 [T7 pair1] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:51:41.581 [T7 pair1] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(16, 26) upd=23:50:57.801
+17:51:41.582 [T7 pair1] check target=(16, 26) last_report=(16, 26) fresh=(16, 26) stale_last=False fresh_ok=True
+17:51:41.583 [T8 pair10] trial_start a=(17.5, 24.5) b=(17, 25)
+17:51:41.874 [T8 pair10] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+17:51:42.074 [T8 pair10] report mode=autoCool sp=(17.5, 24.5) upd=23:51:42.053
+17:51:51.669 [T8 pair10] send commands={'spHeat': 17, 'spCool': 25} status=200
+17:53:52.120 [T8 pair10] report mode=autoCool sp=(17, 25) upd=23:51:58.339
+17:53:52.134 [T8 pair10] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:53:52.200 [T8 pair10] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(17, 25) upd=23:51:58.339
+17:53:52.201 [T8 pair10] check target=(17, 25) last_report=(17.5, 24.5) fresh=(17, 25) stale_last=True fresh_ok=True
+17:53:52.202 [T8 pair10] verdict result=slow, corrected by +2 min
+17:53:52.203 [T9 single] trial_start a=(16, 26) b=(18, 24)
+17:53:52.517 [T9 single] send commands={'spHeat': 18, 'spCool': 24} status=200
+17:53:52.666 [T9 single] report mode=autoCool sp=(18, 24) upd=23:53:52.634
+17:55:11.997 [T9 single] report mode=autoCool sp=(18, 25) upd=23:54:59.810
+17:55:52.948 [T9 single] report mode=autoCool sp=(18, 24) upd=23:55:52.926
+17:55:52.950 [T9 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:55:53.012 [T9 single] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(18, 24) upd=23:55:52.926
+17:55:53.014 [T9 single] check target=(18, 24) last_report=(18, 25) fresh=(18, 24) stale_last=True fresh_ok=True
+17:55:53.015 [T9 single] verdict result=slow, corrected by +2 min
+17:55:53.015 [T10 pair5] trial_start a=(17, 25) b=(15.5, 26.5)
+17:55:53.318 [T10 pair5] send commands={'spHeat': 17, 'spCool': 25} status=200
+17:55:53.469 [T10 pair5] report mode=autoCool sp=(17, 25) upd=23:55:53.449
+17:55:58.093 [T10 pair5] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+17:56:02.238 [T10 pair5] report mode=autoCool sp=(15.5, 26.5) upd=23:56:00.756
+17:57:58.406 [T10 pair5] login 
+17:57:58.847 [T10 pair5] report mode=autoCool sp=(15.5, 26.5) upd=23:57:00.837
+17:57:58.854 [T10 pair5] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:57:58.914 [T10 pair5] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(15.5, 26.5) upd=23:57:00.837
+17:57:58.915 [T10 pair5] check target=(15.5, 26.5) last_report=(15.5, 26.5) fresh=(15.5, 26.5) stale_last=False fresh_ok=True
+17:57:58.916 [T11 single] trial_start a=(18, 24) b=(16.5, 25.5)
+17:57:58.992 [T11 single] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+17:57:59.377 [T11 single] report mode=autoCool sp=(16.5, 25.5) upd=23:57:59.356
+17:59:59.461 [T11 single] report mode=autoCool sp=(16.5, 25.5) upd=23:59:00.827
+17:59:59.481 [T11 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+17:59:59.528 [T11 single] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(16.5, 25.5) upd=23:59:00.827
+17:59:59.530 [T11 single] check target=(16.5, 25.5) last_report=(16.5, 25.5) fresh=(16.5, 25.5) stale_last=False fresh_ok=True
+17:59:59.531 [T12 pair20] trial_start a=(15.5, 26.5) b=(17.5, 24.5)
+17:59:59.840 [T12 pair20] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:00:00.010 [T12 pair20] report mode=autoCool sp=(15.5, 26.5) upd=23:59:59.982
+18:00:19.829 [T12 pair20] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:02:20.287 [T12 pair20] report mode=autoCool sp=(17.5, 24.5) upd=00:01:01.531
+18:02:20.295 [T12 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:02:20.354 [T12 pair20] fresh why=after 120 s ok=True secs=0.5 mode=autoCool sp=(17.5, 24.5) upd=00:01:01.531
+18:02:20.355 [T12 pair20] check target=(17.5, 24.5) last_report=(15.5, 26.5) fresh=(17.5, 24.5) stale_last=True fresh_ok=True
+18:02:20.356 [T12 pair20] verdict result=slow, corrected by +2 min
+18:02:20.357 [T13 mode] trial_start a=(16.5, 25.5) b=(16, 26)
+18:02:20.650 [T13 mode] send commands={'operationMode': 'heat'} status=200
+18:02:20.820 [T13 mode] report mode=heat sp=(17.5, 24.5) upd=00:02:20.799
+18:03:00.954 [T13 mode] send commands={'operationMode': 'auto', 'spHeat': 16.5, 'spCool': 25.5} status=200
+18:03:05.739 [T13 mode] send commands={'spHeat': 16, 'spCool': 26} status=200
+18:03:12.281 [T13 mode] report mode=auto sp=(16, 26) upd=00:03:02.830
+18:05:06.325 [T13 mode] report mode=autoHeat sp=(16, 26) upd=00:04:02.835
+18:05:06.335 [T13 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:05:06.390 [T13 mode] fresh why=after 120 s ok=True secs=0.6 mode=autoHeat sp=(16, 26) upd=00:04:02.835
+18:05:06.391 [T13 mode] check target=(16, 26) last_report=(16, 26) fresh=(16, 26) stale_last=False fresh_ok=True
+18:05:06.392 [T14 single] trial_start a=(17.5, 24.5) b=(17, 25)
+18:05:06.686 [T14 single] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:05:06.861 [T14 single] report mode=autoHeat sp=(17, 25) upd=00:05:06.838
+18:07:07.114 [T14 single] report mode=autoHeat sp=(17, 25) upd=00:06:02.952
+18:07:07.124 [T14 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:07:07.176 [T14 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17, 25) upd=00:06:02.952
+18:07:07.177 [T14 single] check target=(17, 25) last_report=(17, 25) fresh=(17, 25) stale_last=False fresh_ok=True
+18:07:07.178 [T15 pair1] trial_start a=(16, 26) b=(18, 24)
+18:07:07.485 [T15 pair1] send commands={'spHeat': 16, 'spCool': 26} status=200
+18:07:07.644 [T15 pair1] report mode=autoHeat sp=(16, 26) upd=00:07:07.625
+18:07:08.268 [T15 pair1] send commands={'spHeat': 18, 'spCool': 24} status=200
+18:09:08.613 [T15 pair1] login 
+18:09:09.061 [T15 pair1] report mode=autoHeat sp=(18, 24) upd=00:08:02.819
+18:09:09.079 [T15 pair1] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:09:09.130 [T15 pair1] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(18, 24) upd=00:08:02.819
+18:09:09.131 [T15 pair1] check target=(18, 24) last_report=(16, 26) fresh=(18, 24) stale_last=True fresh_ok=True
+18:09:09.131 [T15 pair1] verdict result=slow, corrected by +2 min
+18:09:09.132 [T16 pair10] trial_start a=(17, 25) b=(15.5, 26.5)
+18:09:09.216 [T16 pair10] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:09:09.613 [T16 pair10] report mode=autoHeat sp=(17, 25) upd=00:09:09.588
+18:09:19.232 [T16 pair10] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:10:12.278 [T16 pair10] report mode=autoHeat sp=(15.5, 26.5) upd=00:10:02.839
+18:11:19.688 [T16 pair10] report mode=autoHeat sp=(15.5, 26.5) upd=00:11:02.811
+18:11:19.698 [T16 pair10] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:11:19.751 [T16 pair10] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(15.5, 26.5) upd=00:11:02.811
+18:11:19.752 [T16 pair10] check target=(15.5, 26.5) last_report=(15.5, 26.5) fresh=(15.5, 26.5) stale_last=False fresh_ok=True
+18:11:19.753 [T17 single] trial_start a=(18, 24) b=(16.5, 25.5)
+18:11:20.062 [T17 single] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+18:11:20.222 [T17 single] report mode=autoHeat sp=(16.5, 25.5) upd=00:11:20.201
+18:12:32.277 [T17 single] report mode=autoHeat sp=(16.5, 25.5) upd=00:12:02.873
+18:13:20.516 [T17 single] report mode=autoHeat sp=(16.5, 25.5) upd=00:13:02.833
+18:13:20.522 [T17 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:13:20.584 [T17 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(16.5, 25.5) upd=00:13:02.833
+18:13:20.585 [T17 single] check target=(16.5, 25.5) last_report=(16.5, 25.5) fresh=(16.5, 25.5) stale_last=False fresh_ok=True
+18:13:20.586 [T18 pair5] trial_start a=(15.5, 26.5) b=(17.5, 24.5)
+18:13:20.880 [T18 pair5] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:13:21.044 [T18 pair5] report mode=autoHeat sp=(15.5, 26.5) upd=00:13:21.023
+18:13:25.673 [T18 pair5] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:14:42.480 [T18 pair5] report mode=autoHeat sp=(17.5, 24.5) upd=00:14:02.861
+18:15:26.117 [T18 pair5] report mode=autoHeat sp=(17.5, 24.5) upd=00:15:02.909
+18:15:26.127 [T18 pair5] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:15:26.178 [T18 pair5] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17.5, 24.5) upd=00:15:02.909
+18:15:26.179 [T18 pair5] check target=(17.5, 24.5) last_report=(17.5, 24.5) fresh=(17.5, 24.5) stale_last=False fresh_ok=True
+18:15:26.180 [T19 single] trial_start a=(16.5, 25.5) b=(16, 26)
+18:15:26.478 [T19 single] send commands={'spHeat': 16, 'spCool': 26} status=200
+18:15:26.647 [T19 single] report mode=autoHeat sp=(16, 26) upd=00:15:26.629
+18:17:26.925 [T19 single] report mode=autoHeat sp=(16, 26) upd=00:16:02.799
+18:17:26.936 [T19 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:17:26.987 [T19 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(16, 26) upd=00:16:02.799
+18:17:26.988 [T19 single] check target=(16, 26) last_report=(16, 26) fresh=(16, 26) stale_last=False fresh_ok=True
+18:17:26.989 [T20 pair20] trial_start a=(17.5, 24.5) b=(17, 25)
+18:17:27.464 [T20 pair20] report mode=autoHeat sp=(16, 26) upd=00:17:27.445
+18:17:27.760 [T20 pair20] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:17:47.292 [T20 pair20] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:18:07.239 [T20 pair20] report mode=autoHeat sp=(17, 25) upd=00:18:02.846
+18:19:47.610 [T20 pair20] login 
+18:19:48.047 [T20 pair20] report mode=autoHeat sp=(17, 25) upd=00:19:03.203
+18:19:48.055 [T20 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:19:48.120 [T20 pair20] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17, 25) upd=00:19:03.203
+18:19:48.121 [T20 pair20] check target=(17, 25) last_report=(17, 25) fresh=(17, 25) stale_last=False fresh_ok=True
+18:19:48.122 [T21 mode] trial_start a=(16, 26) b=(18, 24)
+18:19:48.198 [T21 mode] send commands={'operationMode': 'heat'} status=200
+18:19:48.637 [T21 mode] report mode=heat sp=(17, 25) upd=00:19:48.557
+18:20:28.481 [T21 mode] send commands={'operationMode': 'auto', 'spHeat': 16, 'spCool': 26} status=200
+18:20:32.249 [T21 mode] report mode=auto sp=(16, 26) upd=00:20:03.817
+18:20:33.288 [T21 mode] send commands={'spHeat': 18, 'spCool': 24} status=200
+18:22:33.734 [T21 mode] report mode=autoHeat sp=(18, 24) upd=00:21:03.806
+18:22:33.742 [T21 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:22:33.802 [T21 mode] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(18, 24) upd=00:21:03.806
+18:22:33.803 [T21 mode] check target=(18, 24) last_report=(16, 26) fresh=(18, 24) stale_last=True fresh_ok=True
+18:22:33.804 [T21 mode] verdict result=slow, corrected by +2 min
+18:22:33.805 [T22 single] trial_start a=(17, 25) b=(15.5, 26.5)
+18:22:34.101 [T22 single] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:22:34.267 [T22 single] report mode=autoHeat sp=(15.5, 26.5) upd=00:22:34.246
+18:23:17.276 [T22 single] report mode=autoHeat sp=(15.5, 26.5) upd=00:23:03.835
+18:24:34.545 [T22 single] report mode=autoHeat sp=(15.5, 26.5) upd=00:24:03.879
+18:24:34.553 [T22 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:24:34.608 [T22 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(15.5, 26.5) upd=00:24:03.879
+18:24:34.610 [T22 single] check target=(15.5, 26.5) last_report=(15.5, 26.5) fresh=(15.5, 26.5) stale_last=False fresh_ok=True
+18:24:34.610 [T23 pair1] trial_start a=(18, 24) b=(16.5, 25.5)
+18:24:34.902 [T23 pair1] send commands={'spHeat': 18, 'spCool': 24} status=200
+18:24:35.078 [T23 pair1] report mode=autoHeat sp=(18, 24) upd=00:24:35.060
+18:24:35.692 [T23 pair1] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+18:25:27.255 [T23 pair1] report mode=autoHeat sp=(16.5, 25.5) upd=00:25:04.187
+18:26:36.149 [T23 pair1] report mode=autoHeat sp=(16.5, 25.5) upd=00:26:04.989
+18:26:36.155 [T23 pair1] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:26:36.218 [T23 pair1] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(16.5, 25.5) upd=00:26:04.989
+18:26:36.220 [T23 pair1] check target=(16.5, 25.5) last_report=(16.5, 25.5) fresh=(16.5, 25.5) stale_last=False fresh_ok=True
+18:26:36.220 [T24 pair10] trial_start a=(15.5, 26.5) b=(17.5, 24.5)
+18:26:36.606 [T24 pair10] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:26:36.680 [T24 pair10] report mode=autoHeat sp=(15.5, 26.5) upd=00:26:36.657
+18:26:46.304 [T24 pair10] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:27:37.206 [T24 pair10] report mode=autoHeat sp=(17.5, 24.5) upd=00:27:04.814
+18:28:46.747 [T24 pair10] report mode=autoHeat sp=(17.5, 24.5) upd=00:28:04.804
+18:28:46.755 [T24 pair10] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:28:46.813 [T24 pair10] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17.5, 24.5) upd=00:28:04.804
+18:28:46.815 [T24 pair10] check target=(17.5, 24.5) last_report=(17.5, 24.5) fresh=(17.5, 24.5) stale_last=False fresh_ok=True
+18:28:46.815 [T25 single] trial_start a=(16.5, 25.5) b=(16, 26)
+18:28:47.119 [T25 single] send commands={'spHeat': 16, 'spCool': 26} status=200
+18:28:47.278 [T25 single] report mode=autoHeat sp=(16, 26) upd=00:28:47.259
+18:30:47.452 [T25 single] login 
+18:30:47.880 [T25 single] report mode=autoHeat sp=(16, 26) upd=00:30:05.835
+18:30:47.888 [T25 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:30:47.942 [T25 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(16, 26) upd=00:30:05.835
+18:30:47.943 [T25 single] check target=(16, 26) last_report=(16, 26) fresh=(16, 26) stale_last=False fresh_ok=True
+18:30:47.944 [T26 pair5] trial_start a=(17.5, 24.5) b=(17, 25)
+18:30:48.025 [T26 pair5] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:30:48.410 [T26 pair5] report mode=autoHeat sp=(17.5, 24.5) upd=00:30:48.391
+18:30:53.027 [T26 pair5] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:32:53.475 [T26 pair5] report mode=autoHeat sp=(17, 25) upd=00:32:05.802
+18:32:53.483 [T26 pair5] report mode=autoHeat sp=(17, 25) upd=00:32:53.462
+18:32:53.484 [T26 pair5] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:32:53.541 [T26 pair5] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17, 25) upd=00:32:53.462
+18:32:53.542 [T26 pair5] check target=(17, 25) last_report=(17.5, 24.5) fresh=(17, 25) stale_last=True fresh_ok=True
+18:32:53.543 [T26 pair5] verdict result=slow, corrected by +2 min
+18:32:53.543 [T27 single] trial_start a=(16, 26) b=(18, 24)
+18:32:53.848 [T27 single] send commands={'spHeat': 18, 'spCool': 24} status=200
+18:32:54.006 [T27 single] report mode=autoHeat sp=(18, 24) upd=00:32:53.987
+18:33:22.308 [T27 single] report mode=autoHeat sp=(18, 24) upd=00:33:05.836
+18:34:54.282 [T27 single] report mode=autoHeat sp=(18, 24) upd=00:34:05.812
+18:34:54.292 [T27 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:34:54.342 [T27 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(18, 24) upd=00:34:05.812
+18:34:54.343 [T27 single] check target=(18, 24) last_report=(18, 24) fresh=(18, 24) stale_last=False fresh_ok=True
+18:34:54.344 [T28 pair20] trial_start a=(17, 25) b=(15.5, 26.5)
+18:34:54.636 [T28 pair20] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:34:54.815 [T28 pair20] report mode=autoHeat sp=(17, 25) upd=00:34:54.797
+18:35:14.633 [T28 pair20] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:35:22.289 [T28 pair20] report mode=autoHeat sp=(15.5, 26.5) upd=00:35:05.804
+18:37:15.064 [T28 pair20] report mode=autoHeat sp=(15.5, 26.5) upd=00:36:05.804
+18:37:15.071 [T28 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:37:15.135 [T28 pair20] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(15.5, 26.5) upd=00:36:05.804
+18:37:15.136 [T28 pair20] check target=(15.5, 26.5) last_report=(15.5, 26.5) fresh=(15.5, 26.5) stale_last=False fresh_ok=True
+18:37:15.137 [T29 mode] trial_start a=(18, 24) b=(16.5, 25.5)
+18:37:15.446 [T29 mode] send commands={'operationMode': 'heat'} status=200
+18:37:15.630 [T29 mode] report mode=heat sp=(15.5, 26.5) upd=00:37:15.611
+18:37:55.739 [T29 mode] send commands={'operationMode': 'auto', 'spHeat': 18, 'spCool': 24} status=200
+18:38:00.543 [T29 mode] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+18:38:07.246 [T29 mode] report mode=autoHeat sp=(16.5, 25.5) upd=00:38:05.804
+18:40:00.976 [T29 mode] report mode=autoHeat sp=(16.5, 25.5) upd=00:39:05.879
+18:40:00.983 [T29 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:40:01.040 [T29 mode] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(16.5, 25.5) upd=00:39:05.879
+18:40:01.041 [T29 mode] check target=(16.5, 25.5) last_report=(16.5, 25.5) fresh=(16.5, 25.5) stale_last=False fresh_ok=True
+18:40:01.042 [T30 single] trial_start a=(15.5, 26.5) b=(17.5, 24.5)
+18:40:01.347 [T30 single] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:40:01.505 [T30 single] report mode=autoHeat sp=(17.5, 24.5) upd=00:40:01.487
+18:40:07.291 [T30 single] report mode=autoHeat sp=(17.5, 24.5) upd=00:40:05.905
+18:42:01.703 [T30 single] login 
+18:42:02.227 [T30 single] report mode=autoHeat sp=(17.5, 24.5) upd=00:41:05.818
+18:42:02.235 [T30 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:42:02.294 [T30 single] fresh why=after 120 s ok=True secs=0.6 mode=autoHeat sp=(17.5, 24.5) upd=00:41:05.818
+18:42:02.295 [T30 single] check target=(17.5, 24.5) last_report=(17.5, 24.5) fresh=(17.5, 24.5) stale_last=False fresh_ok=True
+18:42:02.296 [T31 pair1] trial_start a=(16.5, 25.5) b=(16, 26)
+18:42:02.400 [T31 pair1] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+18:42:02.767 [T31 pair1] report mode=autoHeat sp=(16.5, 25.5) upd=00:42:02.737
+18:42:03.377 [T31 pair1] send commands={'spHeat': 16, 'spCool': 26} status=200
+18:44:04.028 [T31 pair1] report mode=autoHeat sp=(16, 26) upd=00:43:05.829
+18:44:04.041 [T31 pair1] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:44:04.089 [T31 pair1] fresh why=after 120 s ok=True secs=0.7 mode=autoHeat sp=(16, 26) upd=00:43:05.829
+18:44:04.090 [T31 pair1] check target=(16, 26) last_report=(16.5, 25.5) fresh=(16, 26) stale_last=True fresh_ok=True
+18:44:04.091 [T31 pair1] verdict result=slow, corrected by +2 min
+18:44:04.091 [T32 pair10] trial_start a=(17.5, 24.5) b=(17, 25)
+18:44:04.381 [T32 pair10] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:44:04.561 [T32 pair10] report mode=autoHeat sp=(17.5, 24.5) upd=00:44:04.545
+18:44:14.174 [T32 pair10] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:45:07.254 [T32 pair10] report mode=autoHeat sp=(17, 25) upd=00:45:05.831
+18:46:14.627 [T32 pair10] report mode=autoHeat sp=(17, 25) upd=00:46:05.833
+18:46:14.648 [T32 pair10] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:46:14.688 [T32 pair10] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17, 25) upd=00:46:05.833
+18:46:14.689 [T32 pair10] check target=(17, 25) last_report=(17, 25) fresh=(17, 25) stale_last=False fresh_ok=True
+18:46:14.690 [T33 single] trial_start a=(16, 26) b=(18, 24)
+18:46:14.998 [T33 single] send commands={'spHeat': 18, 'spCool': 24} status=200
+18:46:15.169 [T33 single] report mode=autoHeat sp=(18, 24) upd=00:46:15.152
+18:48:15.454 [T33 single] report mode=autoHeat sp=(18, 24) upd=00:48:05.829
+18:48:15.464 [T33 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:48:15.524 [T33 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(18, 24) upd=00:48:05.829
+18:48:15.525 [T33 single] check target=(18, 24) last_report=(18, 24) fresh=(18, 24) stale_last=False fresh_ok=True
+18:48:15.526 [T34 pair5] trial_start a=(17, 25) b=(15.5, 26.5)
+18:48:15.837 [T34 pair5] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:48:15.991 [T34 pair5] report mode=autoHeat sp=(17, 25) upd=00:48:15.970
+18:48:20.613 [T34 pair5] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:49:42.258 [T34 pair5] report mode=autoHeat sp=(15.5, 26.5) upd=00:49:05.816
+18:50:21.071 [T34 pair5] report mode=autoHeat sp=(15.5, 26.5) upd=00:50:05.803
+18:50:21.081 [T34 pair5] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:50:21.140 [T34 pair5] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(15.5, 26.5) upd=00:50:05.803
+18:50:21.141 [T34 pair5] check target=(15.5, 26.5) last_report=(15.5, 26.5) fresh=(15.5, 26.5) stale_last=False fresh_ok=True
+18:50:21.142 [T35 single] trial_start a=(18, 24) b=(16.5, 25.5)
+18:50:21.431 [T35 single] send commands={'spHeat': 16.5, 'spCool': 25.5} status=200
+18:50:21.604 [T35 single] report mode=autoHeat sp=(16.5, 25.5) upd=00:50:21.588
+18:52:21.744 [T35 single] login 
+18:52:22.164 [T35 single] report mode=autoHeat sp=(16.5, 25.5) upd=00:51:05.823
+18:52:22.172 [T35 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:52:22.232 [T35 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(16.5, 25.5) upd=00:51:05.823
+18:52:22.233 [T35 single] check target=(16.5, 25.5) last_report=(16.5, 25.5) fresh=(16.5, 25.5) stale_last=False fresh_ok=True
+18:52:22.234 [T36 pair20] trial_start a=(15.5, 26.5) b=(17.5, 24.5)
+18:52:22.319 [T36 pair20] send commands={'spHeat': 15.5, 'spCool': 26.5} status=200
+18:52:22.694 [T36 pair20] report mode=autoHeat sp=(15.5, 26.5) upd=00:52:22.676
+18:52:42.523 [T36 pair20] send commands={'spHeat': 17.5, 'spCool': 24.5} status=200
+18:53:07.458 [T36 pair20] report mode=autoHeat sp=(17.5, 24.5) upd=00:53:05.816
+18:54:42.962 [T36 pair20] report mode=autoHeat sp=(17.5, 24.5) upd=00:54:05.893
+18:54:42.969 [T36 pair20] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:54:43.030 [T36 pair20] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17.5, 24.5) upd=00:54:05.893
+18:54:43.031 [T36 pair20] check target=(17.5, 24.5) last_report=(17.5, 24.5) fresh=(17.5, 24.5) stale_last=False fresh_ok=True
+18:54:43.032 [T37 mode] trial_start a=(16.5, 25.5) b=(16, 26)
+18:54:43.349 [T37 mode] send commands={'operationMode': 'heat'} status=200
+18:54:43.490 [T37 mode] report mode=heat sp=(17.5, 24.5) upd=00:54:43.474
+18:55:23.647 [T37 mode] send commands={'operationMode': 'auto', 'spHeat': 16.5, 'spCool': 25.5} status=200
+18:55:27.521 [T37 mode] report mode=auto sp=(16.5, 25.5) upd=00:55:05.812
+18:55:28.447 [T37 mode] send commands={'spHeat': 16, 'spCool': 26} status=200
+18:57:28.910 [T37 mode] report mode=autoHeat sp=(16, 26) upd=00:56:06.212
+18:57:28.919 [T37 mode] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:57:28.971 [T37 mode] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(16, 26) upd=00:56:06.212
+18:57:28.972 [T37 mode] check target=(16, 26) last_report=(16.5, 25.5) fresh=(16, 26) stale_last=True fresh_ok=True
+18:57:28.973 [T37 mode] verdict result=slow, corrected by +2 min
+18:57:28.974 [T38 single] trial_start a=(17.5, 24.5) b=(17, 25)
+18:57:29.270 [T38 single] send commands={'spHeat': 17, 'spCool': 25} status=200
+18:57:29.439 [T38 single] report mode=autoHeat sp=(17, 25) upd=00:57:29.422
+18:58:07.446 [T38 single] report mode=autoHeat sp=(17, 25) upd=00:58:06.819
+18:59:29.710 [T38 single] report mode=autoHeat sp=(17, 25) upd=00:59:06.801
+18:59:29.726 [T38 single] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+18:59:29.773 [T38 single] fresh why=after 120 s ok=True secs=0.5 mode=autoHeat sp=(17, 25) upd=00:59:06.801
+18:59:29.774 [T38 single] check target=(17, 25) last_report=(17, 25) fresh=(17, 25) stale_last=False fresh_ok=True
+18:59:30.074 [restore] send commands={'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5} status=200
+18:59:30.268 [restore] report mode=auto sp=(15.5, 26.5) upd=00:59:30.232
+19:00:22.541 [restore] report mode=autoHeat sp=(15.5, 26.5) upd=01:00:07.307
+19:01:30.535 [restore] report mode=autoHeat sp=(15.5, 26.5) upd=01:01:07.816
+19:01:30.541 [restore] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+19:01:30.601 [restore] fresh why=restore check ok=True secs=0.5 mode=autoHeat sp=(15.5, 26.5) upd=01:01:07.816
+19:01:30.743 [restore] ha_call service=automation.turn_on status=200
+19:01:30.744 [restore] end stats={'trials': 38, 'stale_last': 10, 'stayed_lost': 2, 'recovered': 8, 'resend_fixed': 2, 'resend_failed': 0} final=(15.5, 26.5)

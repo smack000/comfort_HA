@@ -1,0 +1,82 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ ● Read <run folder>\hold-fixed.diff  1153 lines read
+
+ / Search "^diff --git" (<home>\AppData\Local\Temp\copilot-runs\lost-comma… 6 lines found
+
+ MD Read CLAUDE.md 81 lines read
+
+ MD Read <run folder>\fable-holdimpl.md  149 lines read
+
+ ● Read <run folder>\copilot-holdimpl.txt  129 lines read
+
+ PY Read custom_components\kumo_cloud\hold.py 190 lines read
+
+ PY Read custom_components\kumo_cloud\coordinator.py L995:1465 (445 lines read)
+
+ / Search "^#" (docs\cloud-behavior.md) 18 lines found
+
+ MD Read docs\cloud-behavior.md L478:548 (75 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L630:995 (371 lines read)
+
+ PY Read custom_components\kumo_cloud\api.py L145:380 (241 lines read)
+
+ PY Read custom_components\kumo_cloud\settle.py 245 lines read
+
+ PY Read custom_components\kumo_cloud\pending.py 112 lines read
+
+ PY Read custom_components\kumo_cloud\reconnect.py 383 lines read
+
+ PY Read custom_components\kumo_cloud\climate.py L390:675 (286 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L280:625 (351 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1435:1730 (301 lines read)
+
+ PY Read tests\test_hold_replay.py 72 lines read
+
+ PY Read tests\test_hold.py L560:end (172 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1695:1795 (106 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L1935:2035 (106 lines read)
+
+ / Search "^((async )?def test|class )" (tests\test_hold.py, tests\test_hold_replay… 143 lines found
+
+ / Search "_note_clock|if attempt and self.closed|_read_backs|_publish\(|_take_read\… 46 lines found
+
+The ordinary hold path is covered. I’m checking whether mode changes, stale reports, and unit removal can bypass the new guards.
+
+ PY Read tests\test_hold.py L1:263 (268 lines read)
+
+ PY Read tests\test_hold.py L264:562 (302 lines read)
+
+ PY Read tests\test_settle.py L613:785 (160 lines read)
+
+ PY Read tests\test_api.py L276:370 (71 lines read)
+
+ PY Read custom_components\kumo_cloud\coordinator.py L78:179 (107 lines read)
+
+ / Search "def _note_sent_setpoints|device_serial not in self.devices|if not self._s… 25 lines found
+
+**D. Fix first.** Held setpoints can still be sent into Cool, and a future-stamped GET can still poison the next hold.
+
+**A. Fix assessment.** **1:** The reported setpoint race is fixed, but the comparison omits `connected` and `realValues`. **3:** The GET wait is bounded and fan/vane starvation is fixed; one restart still means 120 seconds is not an end-to-end cap. **4:** Cumulative overlap is fixed for fan/vane writes. **5:** `Hold.feed` is fixed in isolation, not end-to-end. **6:** `_carried` retains the earlier values; expiry deduplication is wrong. **8:** The post-refresh retry check is correct; removal is only partly fixed. **Fable:** Cloud-clock comparison and sample reset fix the reported local-clock case. `_take_read` failures now fall back to the cap, but `_publish` remains outside the guard. App-mode refusal and cut-off mode handling still have the holes below.
+
+**B. Defects** (paths relative to `custom_components\kumo_cloud`):
+
+- **High — `coordinator.py:1254–1268, 1288–1294`.** A Cool push arrives while Y waits; a fan call gets the send lock before the hold loop refuses Y and dispatches both into Cool. Separately, an unconfirmed Auto POST can mask a newer Cool report until release. Enforce refusal at dispatch and let newer actual mode evidence supersede uncertainty.
+- **Medium — `coordinator.py:1395–1411, 1233`.** A future GET enters coordinator state before `feed` rejects it. The next send seeds its hold from that stamp, blocking valid confirmation. Validate before merging or seeding. Also compare `connected` and `realValues`: a newer same-stamp push changing only one can otherwise lose the release decision.
+- **Medium — `hold.py:138–155`.** A value recorded as stale early, then genuinely observed again immediately before a later send, retains only its early expiry. After that expiry a preserved key can copy the reverted value. Renew expiry for a fresh observation, not for inherited history.
+- **Medium — `coordinator.py:397, 1185–1198, 1207`.** Remove and re-add a serial while its POST is out; the old completion installs a hold and settle check in the new lifecycle. Even without re-add, it schedules a read-back. Fence completions and read-backs by device lifecycle.
+- **Low — `coordinator.py:967`.** A caller from batch A can acquire the lock after batch B replaces `_read_backs`, then wait on B’s GET. Bind the read-back to the delivery.
+
+**C. Unchanged decisions.** **2:** Accept as the existing reconnect policy, not as preservation of app changes made during an outage. **7:** Do not accept the timing rationale: task scheduling and auth can intervene before POST; a newer push can be overwritten. Revalidate relevant evidence before sending. **9:** Do not accept as unchanged: remembered Cool → app Auto → held Auto range refused → Off/On now restores Auto. Remember on acceptance, or explicitly adopt remember-on-intent.
+
+
+
+
+Changes    +0 -0
+AI Credits 25.43 (56s)
+Tokens     ↑ 366.8k (289.6k cached, 77.2k written) • ↓ 3.2k (1.1k reasoning)
+Resume     copilot --resume=<session-id>

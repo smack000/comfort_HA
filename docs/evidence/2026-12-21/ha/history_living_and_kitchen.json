@@ -1,0 +1,3349 @@
+[
+  [
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T03:28:00+00:00",
+      "last_updated": "2026-12-11T03:28:00+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T05:00:00.007248+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 70,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T07:04:31.174405+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T07:26:53.262134+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 72,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T08:16:42.686902+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T08:31:57.188108+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 70,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T09:40:04.163682+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T09:59:23.274788+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 72,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T11:07:30.208094+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T11:19:42.187269+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T12:00:00.002160+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 70,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T12:14:36.178246+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T12:27:49.224888+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 70,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T13:54:14.193578+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 71,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T14:36:56.162695+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "current_temperature": 72,
+        "temperature_unit": "°F",
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-08T22:45:58.293249+00:00",
+      "last_updated": "2026-12-11T21:09:22.200039+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:21:42.038206+00:00",
+      "last_updated": "2026-12-11T21:21:42.038206+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:21:42.038206+00:00",
+      "last_updated": "2026-12-11T21:43:45.097557+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-11T21:49:36.268455+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-11T21:53:40.246531+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-11T21:59:46.490733+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-11T23:06:52.729878+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-11T23:35:20.233067+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T05:00:00.009094+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T08:57:42.240759+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T09:12:57.545122+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T09:59:43.270040+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T10:13:57.242559+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T12:00:00.001585+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T16:01:40.304387+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 73,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T19:06:44.260553+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T19:26:03.309790+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 73,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-12T19:32:09.260343+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 73,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-13T05:00:00.002412+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-13T05:14:46.244104+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-13T12:00:00.005177+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-13T13:34:58.242902+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-13T14:50:12.232121+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-13T14:59:21.248707+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-13T15:22:44.760645+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T01:34:46.289407+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T01:49:00.281653+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T02:05:16.725428+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T05:00:00.001903+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T05:01:09.280767+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T05:02:10.282637+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T06:47:54.262410+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T07:00:06.297125+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T07:44:50.243390+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-11T21:49:36.268455+00:00",
+      "last_updated": "2026-12-14T08:03:08.379436+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 65,
+        "temperature": 71,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T09:13:17.272058+00:00",
+      "last_updated": "2026-12-14T09:13:17.272058+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 71,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T09:13:17.272058+00:00",
+      "last_updated": "2026-12-14T09:14:18.248819+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": 71,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T09:13:17.272058+00:00",
+      "last_updated": "2026-12-14T10:28:31.241518+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 71,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T09:13:17.272058+00:00",
+      "last_updated": "2026-12-14T10:42:45.282331+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-14T12:00:00.016937+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-14T12:00:00.021498+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-14T12:06:08.349872+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-14T12:16:18.247533+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-14T12:59:00.344161+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-14T13:45:46.263131+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T02:36:26.283985+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T05:00:00.012181+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T05:51:38.274673+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T08:02:47.279693+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T08:09:54.273929+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T08:57:41.271978+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T09:17:00.272314+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T10:50:32.265902+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T10:55:37.260997+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T11:47:28.248281+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T12:00:00.010954+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-14T12:00:00.016937+00:00",
+      "last_updated": "2026-12-15T12:02:43.505890+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "unavailable",
+      "attributes": {
+        "temperature_unit": "°F",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:06:47.251759+00:00",
+      "last_updated": "2026-12-15T12:06:47.251759+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:07:48.252300+00:00",
+      "last_updated": "2026-12-15T12:07:48.252300+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 72,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:07:48.252300+00:00",
+      "last_updated": "2026-12-15T12:31:56.303561+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 76,
+        "target_temp_low": 72,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:07:48.252300+00:00",
+      "last_updated": "2026-12-15T12:31:58.463350+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:07:48.252300+00:00",
+      "last_updated": "2026-12-15T12:33:13.256028+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:07:48.252300+00:00",
+      "last_updated": "2026-12-15T13:32:11.242972+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 73,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:07:48.252300+00:00",
+      "last_updated": "2026-12-15T15:04:50.262403+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "humidity": 47,
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T12:07:48.252300+00:00",
+      "last_updated": "2026-12-15T15:25:10.272017+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T16:35:09.596366+00:00",
+      "last_updated": "2026-12-15T16:35:09.596366+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T16:35:09.596366+00:00",
+      "last_updated": "2026-12-15T16:35:10.139690+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T17:01:57.130484+00:00",
+      "last_updated": "2026-12-15T17:01:57.130484+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 73,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T17:01:57.130484+00:00",
+      "last_updated": "2026-12-15T17:23:17.286626+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T17:01:57.130484+00:00",
+      "last_updated": "2026-12-15T17:38:32.298222+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T20:37:41.575268+00:00",
+      "last_updated": "2026-12-15T20:37:41.575268+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 72,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T20:47:11.787923+00:00",
+      "last_updated": "2026-12-15T20:47:11.787923+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T20:47:11.787923+00:00",
+      "last_updated": "2026-12-16T01:00:00.010970+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 75,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T20:47:11.787923+00:00",
+      "last_updated": "2026-12-16T01:00:40.726936+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T20:47:11.787923+00:00",
+      "last_updated": "2026-12-16T01:00:45.691418+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-15T20:47:11.787923+00:00",
+      "last_updated": "2026-12-16T01:15:35.752276+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T02:09:02.525996+00:00",
+      "last_updated": "2026-12-16T02:09:02.525996+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T03:21:06.041534+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T03:33:35.911993+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T05:00:00.009146+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T05:00:31.190115+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T05:00:36.037204+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T05:51:11.197708+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T07:54:47.072265+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T08:10:22.116587+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T08:58:07.218684+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T09:21:47.157520+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 43,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T11:53:02.437700+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 43,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T12:00:00.002175+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T13:20:22.537726+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T13:54:57.599310+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T14:57:02.656849+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T15:02:12.721231+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T03:21:06.041534+00:00",
+      "last_updated": "2026-12-16T15:19:52.689830+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-16T20:11:59.153847+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T02:03:00.762949+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T02:08:20.826689+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T05:00:00.007386+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T05:00:25.991301+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T05:01:20.986150+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T05:01:26.015017+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T06:04:51.056476+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T07:59:06.331116+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T08:20:51.327433+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T08:30:06.352971+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T09:31:31.432939+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T09:47:56.395152+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T11:13:36.519629+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T11:27:06.770200+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T12:00:00.008556+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T13:53:26.775822+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T13:55:51.823653+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T14:29:16.865512+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T16:47:33.604746+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 76,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T16:47:38.046169+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T16:48:06.979751+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 76,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-17T16:48:12.064101+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T01:00:00.010656+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 76,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T01:00:57.755441+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T01:01:02.814103+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T02:20:52.857134+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T05:00:00.007585+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T05:00:28.041342+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T05:01:18.076244+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T05:01:23.201027+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T05:52:48.223565+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T07:40:33.324071+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T07:56:58.397842+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T08:35:48.800231+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T08:56:08.426329+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T10:05:03.534309+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T11:34:08.706538+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T11:45:08.726100+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T12:00:00.001706+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T12:00:28.769638+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T12:00:33.678408+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T13:59:03.940651+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T15:11:44.007289+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-16T20:11:59.153847+00:00",
+      "last_updated": "2026-12-18T15:50:34.004426+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "unavailable",
+      "attributes": {
+        "temperature_unit": "°F",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T17:44:42.085422+00:00",
+      "last_updated": "2026-12-18T17:44:42.085422+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T17:45:42.138055+00:00",
+      "last_updated": "2026-12-18T17:45:42.138055+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T17:45:42.138055+00:00",
+      "last_updated": "2026-12-18T17:49:44.109315+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T17:50:27.445544+00:00",
+      "last_updated": "2026-12-18T17:50:27.445544+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T17:50:27.445544+00:00",
+      "last_updated": "2026-12-18T17:50:44.104689+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T17:50:27.445544+00:00",
+      "last_updated": "2026-12-18T19:43:02.564764+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T17:50:27.445544+00:00",
+      "last_updated": "2026-12-18T20:00:22.638721+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T22:06:52.966209+00:00",
+      "last_updated": "2026-12-18T22:06:52.966209+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T22:06:52.966209+00:00",
+      "last_updated": "2026-12-18T22:16:17.856731+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T22:06:52.966209+00:00",
+      "last_updated": "2026-12-18T22:51:22.821340+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T22:06:52.966209+00:00",
+      "last_updated": "2026-12-18T22:59:57.864829+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": 68,
+        "target_temp_high": null,
+        "target_temp_low": null,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "heating",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T22:06:52.966209+00:00",
+      "last_updated": "2026-12-18T23:14:42.940420+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-18T23:30:26.521075+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T03:28:23.199807+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T05:00:00.001569+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T05:04:03.448628+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T07:21:38.647717+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T07:36:18.721743+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T08:35:28.760975+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T08:53:48.868362+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T10:00:08.878095+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 72,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T10:33:38.912162+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T10:50:43.951548+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T11:33:24.010217+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 78,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T11:52:58.969410+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T12:00:00.001537+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 71,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T12:00:09.116966+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 45,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T12:01:18.975727+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T13:39:44.160599+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 68,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T13:46:59.108662+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T14:20:40.069030+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 74,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T14:21:19.231491+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-18T23:30:26.521075+00:00",
+      "last_updated": "2026-12-19T14:21:24.238643+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-19T18:05:32.073768+00:00",
+      "last_updated": "2026-12-19T18:05:32.073768+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 71,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-19T18:05:32.073768+00:00",
+      "last_updated": "2026-12-19T19:40:54.757803+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-19T18:05:32.073768+00:00",
+      "last_updated": "2026-12-19T23:43:40.031804+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 69,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-19T18:05:32.073768+00:00",
+      "last_updated": "2026-12-20T03:49:25.352623+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 70,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-19T18:05:32.073768+00:00",
+      "last_updated": "2026-12-20T04:36:25.378589+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 69,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-19T18:05:32.073768+00:00",
+      "last_updated": "2026-12-20T04:46:00.434060+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "unavailable",
+      "attributes": {
+        "temperature_unit": "°F",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-20T05:05:37.888461+00:00",
+      "last_updated": "2026-12-20T05:05:37.888461+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 69,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-20T05:06:37.938919+00:00",
+      "last_updated": "2026-12-20T05:06:37.938919+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 68,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-20T05:06:37.938919+00:00",
+      "last_updated": "2026-12-20T10:14:25.635922+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 68,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 62,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-20T05:06:37.938919+00:00",
+      "last_updated": "2026-12-20T22:22:21.542244+00:00"
+    },
+    {
+      "entity_id": "climate.living_and_kitchen",
+      "state": "heat_cool",
+      "attributes": {
+        "temperature_unit": "°F",
+        "current_temperature": 68,
+        "temperature": null,
+        "target_temp_high": 80,
+        "target_temp_low": 60,
+        "current_humidity": 47,
+        "fan_mode": "auto",
+        "hvac_action": "idle",
+        "friendly_name": "Living and Kitchen"
+      },
+      "last_changed": "2026-12-20T05:06:37.938919+00:00",
+      "last_updated": "2026-12-20T22:25:55.198737+00:00"
+    }
+  ]
+]

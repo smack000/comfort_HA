@@ -1,0 +1,157 @@
+13:01:19.361 start: heat_cool 60/80 t=None
+13:01:19.495   automation.turn_off {'entity_id': 'automation.thermostat_vacation_restore_heat_cool_on_reconnect'} -> 200 in 0.1s 
+13:01:19.495 precondition: heat
+13:01:20.983   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat'} -> 200 in 1.5s 
+13:01:21.119     state heat None/None t=60
+13:01:36.244     state heat None/None t=60
+13:01:51.375     state heat None/None t=60
+13:02:06.506     state heat None/None t=60
+13:02:21.507 TRIAL T1 gap0: heat_cool, then 62/78 at +0s
+13:02:22.917   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat_cool'} -> 200 in 1.4s 
+13:02:28.061   climate.set_temperature {'entity_id': 'climate.second_floor', 'target_temp_low': 62, 'target_temp_high': 78} -> 200 in 6.5s 
+13:02:28.205     state heat_cool 62/78 t=None
+13:02:38.338     state heat_cool 62/78 t=None
+13:02:48.476     state heat_cool 62/78 t=None
+13:02:58.612     state heat_cool 60/78 t=None
+13:03:08.746     state heat_cool 60/78 t=None
+13:03:18.896     state heat_cool 60/78 t=None
+13:03:29.032     state heat_cool 60/78 t=None
+13:03:39.162     state heat_cool 60/78 t=None
+13:03:49.293     state heat_cool 60/78 t=None
+13:03:59.418     state heat_cool 60/78 t=None
+13:04:09.554     state heat_cool 62/78 t=None
+13:04:19.710     state heat_cool 62/78 t=None
+13:04:29.844     state heat_cool 62/78 t=None
+13:04:39.974     state heat_cool 62/78 t=None
+13:04:50.103     state heat_cool 62/78 t=None
+13:05:00.235     state heat_cool 62/78 t=None
+13:05:10.370     state heat_cool 62/78 t=None
+13:05:20.519     state heat_cool 62/78 t=None
+13:05:30.662 RESULT T1 gap0: final heat_cool 62/78 t=None (wanted heat_cool 62/78)
+13:05:30.662 precondition: heat
+13:05:32.130   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat'} -> 200 in 1.5s 
+13:05:32.264     state heat None/None t=62
+13:05:47.397     state heat None/None t=62
+13:06:02.541     state heat None/None t=62
+13:06:17.671     state heat None/None t=62
+13:06:32.672 TRIAL T2 gap0: heat_cool, then 63/77 at +0s
+13:06:34.054   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat_cool'} -> 200 in 1.4s 
+13:06:39.212   climate.set_temperature {'entity_id': 'climate.second_floor', 'target_temp_low': 63, 'target_temp_high': 77} -> 200 in 6.5s 
+13:06:39.360     state heat_cool 63/77 t=None
+13:06:49.494     state heat_cool 63/77 t=None
+13:06:59.622     state heat_cool 63/77 t=None
+13:07:09.761     state heat_cool 63/77 t=None
+13:07:19.894     state heat_cool 63/77 t=None
+13:07:30.026     state heat_cool 63/77 t=None
+13:07:40.165     state heat_cool 63/77 t=None
+13:07:50.300     state heat_cool 63/77 t=None
+13:08:00.449     state heat_cool 63/77 t=None
+13:08:10.581     state heat_cool 63/77 t=None
+13:08:20.713     state heat_cool 63/77 t=None
+13:08:30.844     state heat_cool 63/77 t=None
+13:08:40.969     state heat_cool 63/77 t=None
+13:08:51.103     state heat_cool 63/77 t=None
+13:09:01.248     state heat_cool 63/77 t=None
+13:09:11.391     state heat_cool 63/77 t=None
+13:09:21.519     state heat_cool 63/77 t=None
+13:09:31.653     state heat_cool 63/77 t=None
+13:09:41.809 RESULT T2 gap0: final heat_cool 63/77 t=None (wanted heat_cool 63/77)
+13:09:41.809 precondition: heat
+13:09:43.099   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat'} -> 200 in 1.3s 
+13:09:43.232     state heat None/None t=63
+13:09:58.358     state heat None/None t=63
+13:10:13.485     state heat None/None t=63
+13:10:28.620     state heat None/None t=63
+13:10:43.621 TRIAL T3 gap15: heat_cool, then 64/76 at +15s
+13:10:45.023   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat_cool'} -> 200 in 1.4s 
+13:10:59.905   climate.set_temperature {'entity_id': 'climate.second_floor', 'target_temp_low': 64, 'target_temp_high': 76} -> 200 in 1.3s 
+13:11:00.040     state heat_cool 64/76 t=None
+13:11:10.191     state heat_cool 64/76 t=None
+13:11:20.328     state heat_cool 64/76 t=None
+13:11:30.457     state heat_cool 64/76 t=None
+13:11:40.583     state heat_cool 64/76 t=None
+13:11:50.722     state heat_cool 64/76 t=None
+13:12:00.860     state heat_cool 64/76 t=None
+13:12:10.986     state heat_cool 64/76 t=None
+13:12:21.122     state heat_cool 64/76 t=None
+13:12:31.247     state heat_cool 64/76 t=None
+13:12:41.376     state heat_cool 64/76 t=None
+13:12:51.533     state heat_cool 64/76 t=None
+13:13:01.669     state heat_cool 64/76 t=None
+13:13:11.798     state heat_cool 64/76 t=None
+13:13:21.927     state heat_cool 64/76 t=None
+13:13:32.055     state heat_cool 64/76 t=None
+13:13:42.184     state heat_cool 64/76 t=None
+13:13:52.314     state heat_cool 64/76 t=None
+13:14:02.450 RESULT T3 gap15: final heat_cool 64/76 t=None (wanted heat_cool 64/76)
+13:14:02.450 precondition: heat
+13:14:03.925   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat'} -> 200 in 1.5s 
+13:14:04.063     state heat None/None t=64
+13:14:19.205     state heat None/None t=64
+13:14:34.337     state heat None/None t=64
+13:14:49.471     state heat None/None t=64
+13:15:04.471 TRIAL T4 gap35: heat_cool, then 61/79 at +35s
+13:15:05.944   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat_cool'} -> 200 in 1.5s 
+13:15:40.763   climate.set_temperature {'entity_id': 'climate.second_floor', 'target_temp_low': 61, 'target_temp_high': 79} -> 200 in 1.3s 
+13:15:40.897     state heat_cool 61/79 t=None
+13:15:51.030     state heat_cool 61/79 t=None
+13:16:01.178     state heat_cool 61/79 t=None
+13:16:11.308     state heat_cool 61/79 t=None
+13:16:21.447     state heat_cool 61/79 t=None
+13:16:31.577     state heat_cool 61/79 t=None
+13:16:41.710     state heat_cool 61/79 t=None
+13:16:51.859     state heat_cool 61/79 t=None
+13:17:02.005     state heat_cool 61/79 t=None
+13:17:12.141     state heat_cool 61/79 t=None
+13:17:22.266     state heat_cool 61/79 t=None
+13:17:32.402     state heat_cool 61/79 t=None
+13:17:42.530     state heat_cool 61/79 t=None
+13:17:52.656     state heat_cool 61/79 t=None
+13:18:02.784     state heat_cool 61/79 t=None
+13:18:12.915     state heat_cool 61/79 t=None
+13:18:23.040     state heat_cool 61/79 t=None
+13:18:33.181     state heat_cool 61/79 t=None
+13:18:43.306 RESULT T4 gap35: final heat_cool 61/79 t=None (wanted heat_cool 61/79)
+13:18:43.307 precondition: heat
+13:18:44.585   climate.set_hvac_mode {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat'} -> 200 in 1.3s 
+13:18:44.717     state heat None/None t=61
+13:18:59.871     state heat None/None t=61
+13:19:15.002     state heat None/None t=61
+13:19:30.134     state heat None/None t=61
+13:19:45.135 TRIAL T5 combined: one call heat_cool 62/77
+13:19:46.422   climate.set_temperature {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat_cool', 'target_temp_low': 62, 'target_temp_high': 77} -> 200 in 1.3s 
+13:19:46.553     state heat_cool 62/77 t=None
+13:19:56.688     state heat_cool 62/77 t=None
+13:20:06.820     state heat_cool 62/77 t=None
+13:20:16.948     state heat_cool 62/77 t=None
+13:20:27.077     state heat_cool 62/77 t=None
+13:20:37.208     state heat_cool 62/77 t=None
+13:20:47.336     state heat_cool 62/77 t=None
+13:20:57.461     state heat_cool 62/77 t=None
+13:21:07.602     state heat_cool 62/77 t=None
+13:21:17.726     state heat_cool 62/77 t=None
+13:21:27.868     state heat_cool 62/77 t=None
+13:21:38.005     state heat_cool 62/77 t=None
+13:21:48.132     state heat_cool 62/77 t=None
+13:21:58.269     state heat_cool 62/77 t=None
+13:22:08.396     state heat_cool 62/77 t=None
+13:22:18.531     state heat_cool 62/77 t=None
+13:22:28.666     state heat_cool 62/77 t=None
+13:22:38.794     state heat_cool 62/77 t=None
+13:22:48.926 RESULT T5 combined: final heat_cool 62/77 t=None (wanted heat_cool 62/77)
+13:22:48.926 restore: one call heat_cool 60/80
+13:22:50.223   climate.set_temperature {'entity_id': 'climate.second_floor', 'hvac_mode': 'heat_cool', 'target_temp_low': 60, 'target_temp_high': 80} -> 200 in 1.3s 
+13:22:50.357     state heat_cool 60/80 t=None
+13:23:05.507     state heat_cool 60/80 t=None
+13:23:20.636     state heat_cool 60/80 t=None
+13:23:35.762     state heat_cool 60/80 t=None
+13:23:50.905     state heat_cool 60/80 t=None
+13:24:06.033     state heat_cool 60/80 t=None
+13:24:21.162     state heat_cool 60/80 t=None
+13:24:36.303     state heat_cool 60/80 t=None
+13:24:51.434     state heat_cool 60/80 t=None
+13:25:06.559     state heat_cool 60/80 t=None
+13:25:21.691     state heat_cool 60/80 t=None
+13:25:36.846     state heat_cool 60/80 t=None
+13:25:52.007   automation.turn_on {'entity_id': 'automation.thermostat_vacation_restore_heat_cool_on_reconnect'} -> 200 in 0.2s 
+13:25:52.283 end: heat_cool 60/80 t=None; guard on

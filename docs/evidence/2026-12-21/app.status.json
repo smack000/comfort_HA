@@ -1,0 +1,24 @@
+{
+ "run": "20261221T135405Z-app",
+ "t": "2026-12-21T14:18:35.388Z",
+ "phase": "done",
+ "stopping": null,
+ "rc": 0,
+ "guards_still_off": [],
+ "not_verified": [],
+ "ha_check": true,
+ "leaks": 0,
+ "log_failed": null,
+ "failsafe": "kumo_lab_failsafe_20261221180411",
+ "failsafe_fires": "2026-12-21T18:04:11-06:00",
+ "units": {
+  "second_floor": {
+   "trial": "restore",
+   "touched": true,
+   "eligible": true,
+   "restored": true
+  }
+ },
+ "pid": 116201,
+ "beat": 1797862715.3884728
+}

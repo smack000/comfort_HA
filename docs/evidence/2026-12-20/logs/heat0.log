@@ -1,0 +1,18 @@
+20:36:52.237 [setup] login 
+20:36:52.662 [setup] event event=subscribed payload=('Successfully subscribed to: <kumo-user-id>',)
+20:36:52.670 [setup] report mode=autoHeat sp=(15.5, 26.5) upd=01:01:31.050
+20:36:52.675 [setup] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+20:36:52.736 [setup] ha_call service=automation.turn_off status=200
+20:36:52.787 [setup] ha_state entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect state=off
+20:36:52.957 [T0 setup] send commands={'operationMode': 'heat', 'spHeat': 17} status=200
+20:36:53.040 [T0 setup] read at=0.1 mode=heat spHeat=17 upd=01:01:31.050
+20:36:53.197 [T0 setup] report mode=heat sp=(17, 26.5) upd=02:36:53.189
+20:36:54.124 [restore] send commands={'operationMode': 'auto', 'spHeat': 15.5, 'spCool': 26.5} status=200
+20:36:57.440 [restore] report mode=auto sp=(15.5, 26.5) upd=02:36:57.433
+20:37:02.494 [restore] report mode=autoHeat sp=(15.5, 26.5) upd=02:37:02.488
+20:38:54.591 [restore] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+20:38:55.121 [restore] report mode=autoHeat sp=(15.5, 26.5) upd=02:38:55.108
+20:38:55.188 [restore] fresh why=restore check 1 ok=True secs=1.0 mode=autoHeat sp=(15.5, 26.5) upd=02:38:55.108
+20:38:55.323 [restore] ha_call service=automation.turn_on status=200
+20:38:55.374 [restore] ha_state entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect state=on
+20:38:55.375 [restore] end stats={'trials': 0, 'reports': 1, 'stale_reports': 0, 'stale_trials': 0, 'stale_last': 0, 'stayed_lost': 0, 'recovered': 0, 'resend_fixed': 0, 'resend_failed': 0} final=('autoHeat', (15.5, 26.5))

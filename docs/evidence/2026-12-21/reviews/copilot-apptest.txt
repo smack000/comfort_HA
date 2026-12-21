@@ -1,0 +1,56 @@
+Warning: Ignoring unknown top-level key(s) in user settings file "<home>\\.copilot\\settings.json": "expAssignmentsCache". They are not recognized user settings and have no effect.
+ MD Read <run folder>\copilot-standing.md  18 lines read
+
+ MD Read CLAUDE.md 71 lines read
+
+ MD Read <run folder>\dev-CLAUDE.md  9 lines read
+
+ MD Read <run folder>\dropbox-CLAUDE.md  144 lines read
+
+ MD Read docs\cloud-behavior.md L1:220 (225 lines read)
+
+ MD Read <run folder>\fable-smart-hold.md  142 lines read
+
+ ● Read <run folder>\copilot-mindchange.txt  107 lines read
+
+ MD Read <run folder>\fable-night2.md  234 lines read
+
+ MD Read docs\cloud-behavior.md L221:end (242 lines read)
+
+ ● Read docs\evidence\2026-12-21\app-20261221T135405Z-app.log L1:100 (83 lines read)
+
+ ● Read docs\evidence\2026-12-21\app-20261221T135405Z-app.jsonl L1:8 (13 lines read)
+
+ / Search "stale|180|replaced" (custom_components\kumo_cloud\settle.py) 27 lines found
+
+ / Search "14:05:(2[4-9]|3[034]|4[2389]|5[03])\.|14:06:5[89]\.|14:07:04\." (docs\evi… 16 lines found
+
+ / Search ""kind": "(send|foreign_write|unstamped_change|trial_end|app_[a-z_]+)"" (d… 14 lines found
+
+ ● Read docs\evidence\2026-12-21\app-20261221T135405Z-app.jsonl L118:132 (18 lines read)
+
+ ● Read docs\evidence\2026-12-21\app-20261221T135405Z-app.jsonl L142:155 (16 lines read)
+
+ ● Read docs\evidence\2026-12-21\app-20261221T135405Z-app.jsonl L221:233 (18 lines read)
+
+ / Search "unknown \(no write-side evidence\)|app_change_seen|room.*19" (docs\evidenc… 4 lines found
+
+**Yes. Test rapid one-key taps before extending smart hold beyond two-setpoint commands.**
+
+**DATA.** Second Floor’s raw GET/push rows show `spCool` 26→25.5 and 25→24.5, 2.2 s and 1.2 s apart. That supports separate writes, but doesn’t prove the POST payloads. The first 26 returned at +15.6 s; the next burst interrupted it. Then 26 returned ~93 s after first appearing, past two intervening targets: **+68.9 s from the final observed write**, +65 s from its first matching report. It cleared ~5.4 s later. Neither proves a loss.
+
+**INFERENCE.** On Second Floor and Living/Kitchen, swap **8 smart, 4 fixed-160, and 2 flat-110 trials per unit** to app-style bursts. Replace both early-resend slots with two unheld replays per unit. Keep all six +20 s controls and the 48-slot budget.
+
+**Decision rule:** Keep the zero-loss and speed gates; report each workload separately and don’t let pair speed qualify bursts. Any wrong valid +180/+200 s endpoint counts, not just the previous target. Keep the 180 s settle check and replaced-target history; don’t resend on a transient revert.
+
+### Requests
+
+After the guarded 180 s seed, hold `spHeat` at 15.5 °C and request `spCool` 26/25.5/25/24.5 °C at +0/2.2/23/24.2 s. Randomize arms and balance forward/reverse ramps. Held arms coalesce unsent taps to the latest intent; unheld replays POST all four. Log intent and POST times, skipped taps, GET receipt times and stamps, release path, revert depth, and both pre-repair endpoints. This separates coalescing behavior from what happens when all four writes reach the adapter.
+
+
+
+
+Changes    +0 -0
+AI Credits 24.68 (37s)
+Tokens     ↑ 328.1k (246.4k cached, 81.6k written) • ↓ 1.8k (375 reasoning)
+Resume     copilot --resume=<session-id>

@@ -1,0 +1,65 @@
+21:19:26.825 [setup] login 
+21:19:27.223 [setup] event event=subscribed payload=('Successfully subscribed to: <kumo-user-id>',)
+21:19:27.232 [setup] report mode=heat sp=(17.5, 26.5) upd=03:19:21.850
+21:19:27.238 [setup] report mode=heat sp=(17.5, 26.5) upd=03:19:27.233
+21:19:27.240 [setup] event event=profile_update payload=({'hasModeDry': True, 'hasModeHeat': True, 'hasVaneDir': False, 'hasVaneSwing': False, 'hasModeVent': True, 'hasFanSpeedAuto': True, 'hasInitialSettings': True, 'hasModeTest': True, 'numberOfFanSpeeds
+21:19:27.296 [setup] ha_call service=automation.turn_off status=200
+21:19:27.346 [setup] ha_state entity=automation.thermostat_vacation_restore_heat_cool_on_reconnect state=off
+21:19:27.540 [T0 setup (continued run)] send commands={'operationMode': 'heat', 'spHeat': 17} status=200
+21:19:27.624 [T0 setup (continued run)] read at=0.1 mode=heat spHeat=17 upd=03:19:27.233 rv={'spHeat': 17.5}
+21:19:27.764 [T0 setup (continued run)] report mode=heat sp=(17, 26.5) upd=03:19:27.757
+21:19:28.623 [T0 setup (continued run)] report_read at=1.1 mode=heat spHeat=17 spCool=26.5 upd=03:19:27.757 cls=ok rv={'spHeat': 17.5}
+21:19:29.639 [T0 setup (continued run)] read at=2.1 mode=heat spHeat=17 upd=03:19:27.757 rv={'spHeat': 17.5}
+21:19:30.631 [T0 setup (continued run)] read at=3.1 mode=heat spHeat=17 upd=03:19:27.757 rv={'spHeat': 17.5}
+21:19:31.632 [T0 setup (continued run)] read at=4.1 mode=heat spHeat=17 upd=03:19:27.757 rv={'spHeat': 17.5}
+21:19:32.526 [T0 setup (continued run)] report mode=heat sp=(17, 26.5) upd=03:19:32.523
+21:19:32.626 [T0 setup (continued run)] report_read at=5.1 mode=heat spHeat=17 spCool=26.5 upd=03:19:32.523 cls=ok rv={}
+21:19:33.631 [T0 setup (continued run)] read at=6.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:34.632 [T0 setup (continued run)] read at=7.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:35.635 [T0 setup (continued run)] read at=8.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:36.631 [T0 setup (continued run)] read at=9.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:37.653 [T0 setup (continued run)] read at=10.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:38.646 [T0 setup (continued run)] read at=11.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:39.652 [T0 setup (continued run)] read at=12.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:40.646 [T0 setup (continued run)] read at=13.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:41.650 [T0 setup (continued run)] read at=14.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:42.646 [T0 setup (continued run)] read at=15.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:43.645 [T0 setup (continued run)] read at=16.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:44.646 [T0 setup (continued run)] read at=17.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:45.646 [T0 setup (continued run)] read at=18.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:46.654 [T0 setup (continued run)] read at=19.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:47.661 [T0 setup (continued run)] read at=20.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:50.656 [T0 setup (continued run)] read at=23.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:53.666 [T0 setup (continued run)] read at=26.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:56.658 [T0 setup (continued run)] read at=29.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:19:59.663 [T0 setup (continued run)] read at=32.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:02.678 [T0 setup (continued run)] read at=35.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:05.677 [T0 setup (continued run)] read at=38.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:08.672 [T0 setup (continued run)] read at=41.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:11.682 [T0 setup (continued run)] read at=44.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:14.682 [T0 setup (continued run)] read at=47.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:17.689 [T0 setup (continued run)] read at=50.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:20.681 [T0 setup (continued run)] read at=53.1 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:23.695 [T0 setup (continued run)] read at=56.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:26.698 [T0 setup (continued run)] read at=59.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:29.703 [T0 setup (continued run)] read at=62.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:32.696 [T0 setup (continued run)] read at=65.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:36.079 [T0 setup (continued run)] read at=68.5 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:39.220 [T0 setup (continued run)] read at=71.7 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:41.711 [T0 setup (continued run)] read at=74.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:44.722 [T0 setup (continued run)] read at=77.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:47.720 [T0 setup (continued run)] read at=80.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:50.723 [T0 setup (continued run)] read at=83.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:53.732 [T0 setup (continued run)] read at=86.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:56.729 [T0 setup (continued run)] read at=89.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:20:59.742 [T0 setup (continued run)] read at=92.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:02.735 [T0 setup (continued run)] read at=95.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:05.742 [T0 setup (continued run)] read at=98.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:08.752 [T0 setup (continued run)] read at=101.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:11.752 [T0 setup (continued run)] read at=104.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:14.747 [T0 setup (continued run)] read at=107.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:17.764 [T0 setup (continued run)] read at=110.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:20.764 [T0 setup (continued run)] read at=113.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:23.766 [T0 setup (continued run)] read at=116.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:26.773 [T0 setup (continued run)] read at=119.2 mode=heat spHeat=17 upd=03:19:32.523 rv={}
+21:21:29.966 [T0 setup (continued run)] read at=122.4 mode=heat spHeat=17 upd=03:19:32.523 rv={}
