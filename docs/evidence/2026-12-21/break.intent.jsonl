@@ -1,0 +1,5 @@
+{"what": "start", "pid": 173485, "t": 1797896776.931, "mode": "run", "units": ["second_floor", "primary_bedroom", "living_kitchen"]}
+{"what": "guard_off", "pid": 173485, "t": 1797896900.906, "entity": "automation.thermostat_vacation_restore_heat_cool_on_reconnect"}
+{"what": "guard_off", "pid": 173485, "t": 1797896901.998, "entity": "automation.thermostat_vacation_setpoints_wrong_for_1h"}
+{"what": "failsafe", "pid": 173485, "t": 1797896903.148, "id": "kumo_lab_failsafe_20261221224823", "fires": "2026-12-21T22:48:23-06:00"}
+{"what": "end", "pid": 173485, "t": 1797907730.758, "rc": 0}
