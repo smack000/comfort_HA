@@ -1,6 +1,6 @@
-# Evidence: the lab runs and the Comfort app test of 2026-12-21
+# Evidence: the lab runs, the Comfort app test and the break tests of 2026-12-21
 
-Raw logs, analyses and reviews behind sections 3.8 to 3.10 of
+Raw logs, analyses and reviews behind sections 3.8 to 3.12 of
 [`../../cloud-behavior.md`](../../cloud-behavior.md). Austin units, heat_cool unless a mode
 trial, every test setpoint inside heat 15.5-21 C / cool 23-27 C and at least 1 C from the room.
 Times in the `.log` files and `updatedAt` are UTC (US Central is 6 hours behind).
@@ -8,7 +8,7 @@ Times in the `.log` files and `updatedAt` are UTC (US Central is 6 hours behind)
 Ids are replaced: serials by `<redacted>` or unit names (`SECOND_FLOOR`, `LIVING_KITCHEN`,
 `PRIMARY_BEDROOM`); Home Assistant automation ids by `<redacted>`; local paths and Copilot
 session ids in `reviews/` by placeholders. No credentials were ever logged.
-The two largest logs are compressed (`*-run.jsonl.gz`); unpack them with `gunzip -k` before running
+The largest logs are compressed (`*-run.jsonl.gz`); unpack them with `gunzip -k` before running
 `scripts/analyze.py`.
 
 ## Files
@@ -24,9 +24,11 @@ The two largest logs are compressed (`*-run.jsonl.gz`); unpack them with `gunzip
 | `hold-dry-*` | dry run of the hold test (read only) |
 | `hold-20261221T143322Z-run.*` | the hold test, 14:33-21:04 UTC: pairs, bursts, returns from cool; rc 0 |
 | `hold-analysis.txt` | `analyze.py` over it, with the decision rule set before the run and its verdicts |
+| `break-20261221T234616Z-run.*` | the first break test of the integration at Austin, 23:46-02:48 UTC, 87 trials, before the off/mode check; rc 0 |
+| `break2-20261222T025502Z-run.*` | the second, off and mode changes, 02:55-05:41 UTC, 69 trials, with that check; rc 0 |
 | `*.intent.jsonl`, `*.status.json`, `*.supervisor.json` | the run's journal of what it changed, its last status, and the supervisor's verdict |
 | `reviews/` | the brief (`night2-results-brief.md`, corrected), Fable's and Copilot's independent analyses of night2 (`fable-night2.md`, `copilot-night2.txt`), the hold proposal and both answers (`proposal-smart-hold.md`, `fable-smart-hold.md`, `copilot-smart-hold.txt`), and Copilot's test for changing its mind (`copilot-mindchange.txt`). For the hold test: the brief (`hold-results-brief.md`; `fable-holdplan.md` section A corrects three of its sentences), both plans (`fable-holdplan.md`, `copilot-holdplan.txt`), the merged one (`merged-plan.md`), both answers to it (`*-crossreview.*`), both code reviews (`*-holdimpl.*`) and the recheck of the fixes (`copilot-holdfix.txt`) |
-| `ha/` | 10 days of Home Assistant history for the three climates, and the 2026-12-20 16:25 all-units change |
+| `ha/` | 10 days of Home Assistant history for the three climates, the 2026-12-20 16:25 all-units change, and the integration's own DEBUG log during both break tests (`ha-core-kumo-*.log.gz`, times US Central, serials replaced by unit names) |
 
 ## What the logs show
 
@@ -54,6 +56,13 @@ The two largest logs are compressed (`*-run.jsonl.gz`); unpack them with `gunzip
    it for another writer; `living_kitchen h44`).
 9. **A return from cool to heat_cool lost 10 of 39**, 6 of 19 after 60 s and 4 of 20 after 300 s,
    each time on cool's setpoints.
+
+10. **The integration, break-tested through Home Assistant:** 87 trials, 81 right, 2 lost
+    returns from cool repaired, 4 wrong: an off undone or its setpoints lost (2), an app change
+    40 s after Home Assistant's lost (2) (`break-*`).
+11. **With the off/mode check: 69 of 69 right** (`break2-*`). Two units turned themselves back on
+    in cool after an off, and the check turned both off again (Home Assistant log, 22:50:19 and
+    23:14:06 CT, "dropped a command").
 
 `scripts/` changed after the hold run: a late report of an old command is no longer logged as
 another writer (`late_revert`), and the analysis names mixed pairs. No count changed.

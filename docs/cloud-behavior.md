@@ -53,6 +53,13 @@ send-queue rules, and the next change to them should start here.
 - **A return to heat_cool from cool lost 10 of 39**, after 60 s and after 300 s in cool alike,
   always ending on cool's setpoints. Waiting does not help there; only checking the unit's
   record once the reports have stopped, and sending again if it is wrong, does (`settle.py`).
+- **The late second application can undo an `off` too:** the unit turns itself back on, in
+  cool, 50 to 99 s after the heat_cool command (3 times on 2026-12-21, sections 3.11
+  and 3.12). The integration checks an off or mode change sent within 2 minutes of a
+  heat_cool command, and sends it again once.
+- **Not covered: a change made in the app about 40 s after one from Home Assistant** can be
+  lost the same way (2 of 3, section 3.11). Home Assistant cannot tell that from a change
+  back, so it shows what the unit reports and does nothing.
 
 ## 1. What the cloud record is
 
@@ -431,6 +438,51 @@ applied after the return, whatever its age.
 After all 13 losses of the day the next command, about 207 s after the lost one, held.
 `realValues` was empty at all 194 stale reports. 20 462 reads, no 429.
 
+### 3.11 The integration under a break test at Austin (2026-12-21, 23:46 UTC to 02:48 UTC)
+
+The build with the hold and the settle check, driven only through Home Assistant's services
+(`evidence/2026-12-21/scripts/ha_break.py`), a second cloud session reading every unit. 87
+trials on the three units: **81 right, 2 repaired by the settle check, 4 wrong.**
+
+| Trial | Right | Repaired | Wrong |
+|---|---|---|---|
+| pairs 5, 20, 45 and 65 s apart | 30 | | |
+| slider drags, three-step chains, spam, set and undone | 18 | | |
+| return from cool by a `set_hvac_mode` call or the card | 13 | 2 | |
+| mode, range with mode, fan or a reload while setpoints wait | 12 | | |
+| app changes mode or setpoints while setpoints wait | 6 | | |
+| **off while setpoints wait, then `turn_on`** | 1 | | **2** |
+| **app sets other setpoints 40 s after Home Assistant's** | 1 | | **2** |
+
+- **Off undone** (Second Floor b0): 17.5/24 sent, off 25 s later with the waiting 16.5/25. The
+  unit reported off, then 17.5/24 while off, then 40 s after the off (65 s after 17.5/24) it was
+  running in `cool` on 17.5/24. Home Assistant had sent nothing. `turn_on` then kept cool.
+- **Setpoints lost in an off** (Living & Kitchen b27): 17.5/24 sent, off 25 s later with the
+  waiting 15.5/26.5. While off, the record went back to 17.5/24, and `turn_on` 65 s later copied
+  that.
+- **App change lost:** the unit went back to Home Assistant's setpoints. Nothing in the record
+  says which of the two was meant, so this is left as it is.
+
+### 3.12 Off and mode changes, checked (2026-12-22, 02:55 to 05:41 UTC)
+
+The same test with the off/mode check of section 5, on the cases around it: **69 of 69 ended
+right.** Off 15, 30, 50 and 75 s after a heat_cool command, after a pair, twice, from cool, then a
+fan command; off with setpoints waiting, then `turn_on`; `turn_on` 10 s after the off; off then
+new setpoints; cool or heat after heat_cool.
+
+- **The unit turned itself back on after 2 of 39 offs meant to stay**, in `cool`: Second Floor b16
+  (off 15 s after the command) from 50 s to 125 s after it, Primary Bedroom b19 (off 50 s after)
+  from 99 s to 125 s. Each was turned off again by the check, 125 s after the heat_cool command,
+  and stayed off.
+- In 4 more trials a unit that stayed off was back on old setpoints; the check sent off and the
+  setpoints again.
+- One return to heat_cool from cool (between two trials) was lost and repaired by the settle
+  check: 3 real losses repaired in the two runs.
+- The setpoints-lost case of section 3.11 did not come back in 6 trials. The losses are random,
+  so 0 of 6 is weak evidence; the tests in `test_settle.py` replay it.
+- **The cloud refuses a fan command to a unit that is off** with HTTP 400 (3 of 3); Home Assistant
+  shows the caller the error, and the off stays.
+
 ## 4. Working model
 
 Confidence: **confirmed** = seen directly; **likely** = fits every observation, not proven.
@@ -533,10 +585,22 @@ Built in the fork (unreleased), each part reviewed by Copilot and a Claude revie
   more after 10 s, then refused (it held the unit's queue up to 7 minutes before); reads
   keep the 60/120/240 s backoff, and no retry starts after shutdown; 401 once after a new
   login.
+- **Off and mode check (`settle.py`, `UnitCheck.mode`).** An off or another mode sent within
+  120 s of a heat_cool command to that unit is read once, 125 s after that heat_cool command and
+  at least 30 s after the mode command. If the unit is running in heat_cool, cool or heat, not
+  the mode sent, on the setpoints sent or older ones, or if its setpoints are back on older
+  ones, the mode and setpoints are sent again, **once**, and the check ends.
+  - Setpoints set meanwhile join the check; they do not cancel an off. A mode or `turn_on` from
+    Home Assistant does.
+  - `turn_on` during the check goes back to the remembered mode, else heat_cool, with the
+    setpoints that were sent, and those are then checked as usual.
+  - **Limits:** the unit can run for a minute or so before it is turned off again. Someone who
+    turns it on elsewhere during the check, on the same setpoints, is overridden once.
 - Every check ends within 15 minutes of the last caller's setpoints, whatever happens.
 - Not built: a check in cool or heat (no stale report seen in either; heat: 24 trials,
   section 3.7), a
-  repair of a lost mode (never seen; the reconnect guard covers mode after a reconnect), a
+  repair of a mode lost more than 2 minutes after a heat_cool command (never seen; the
+  reconnect guard covers mode after a reconnect), a
   confirming read after an OK verdict (T9 shows a later read of the record proves little).
 - The read after a send does not keep the unit's next command waiting: `off` could wait
   minutes behind one that was backing off.

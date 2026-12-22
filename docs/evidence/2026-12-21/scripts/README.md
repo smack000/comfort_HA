@@ -5,6 +5,7 @@
 | `kumo_lab.py` | The lab: `plan`, `selftest`, `listen`, `run`, `app`, `restore`, `guards`. Its docstring has the detail. |
 | `lab_supervisor.py` | Starts `kumo_lab.py` as a child process and watches it from outside. |
 | `analyze.py` | Tables from the `.jsonl` output. |
+| `ha_break.py` | Break test of the integration through Home Assistant's services, with `kumo_lab.py`'s guards, failsafe and restore. `ha_break.py OUT --apply [--plan off] --minutes N --failsafe-hours N`, credentials on stdin. Outcomes: `ok`, `repaired` (right at the end, after a check sent it again), `WRONG`. |
 
 Nothing here writes without `--apply`. That includes `restore`: without `--apply` it reads the
 units and prints what it would send.

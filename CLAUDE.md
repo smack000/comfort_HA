@@ -66,6 +66,11 @@ The rules that follow from them:
   after the last send and sent again (at most twice) if a setpoint is back on an older value.
   It is the only cover for a return from cool to heat_cool, which lost 10 of 39 whatever the
   wait. Keep both files' rules in step with the doc's section 5.
+- `settle.py` also checks an off or mode change sent within 120 s of a heat_cool command: the
+  adapter's late second application can turn the unit back on in cool (2026-12-21: 3 times).
+  One read, one resend, then it ends, so a person who turns the unit on later is never undone.
+  Live: 69 of 69 with it (`ha_break.py --plan off`). An app change made about 40 s after one from
+  Home Assistant can still be lost; the record cannot tell the two apart.
 - Update the doc when a new test or log analysis changes any of this.
 
 ## Tests
