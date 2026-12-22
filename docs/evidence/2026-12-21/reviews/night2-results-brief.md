@@ -4,7 +4,7 @@ Run: `kumo_lab.py run` under `lab_supervisor.py`, 05:41-12:34 UTC 2026-12-21, th
 (second_floor, primary_bedroom, living_kitchen), heat_cool unless a mode trial. Ended rc 0: all
 units restored and verified, guards back on, failsafe deleted.
 
-Files (repo J:\dev\comfort_HA, folder docs/evidence/2026-12-21/):
+Files (repo <repo>, folder docs/evidence/2026-12-21/):
 - `night2-20261221T053151Z-run.jsonl` (48 MB, every GET/push/send/trial_end, ids redacted)
 - `night2-20261221T053151Z-run.log` (human log)
 - `night-20261221T045900Z-run.jsonl` / `.log` (first start, stopped after 4 min, see below)

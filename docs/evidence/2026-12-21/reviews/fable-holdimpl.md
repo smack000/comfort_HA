@@ -1,6 +1,6 @@
 # Fable: review of the implemented hold
 
-Reviewed: `J:\dev\comfort_HA\custom_components\kumo_cloud\hold.py`, the hold code in
+Reviewed: `custom_components/kumo_cloud/hold.py`, the hold code in
 `coordinator.py` (lines 863-898, 910-1097, 1194-1378, 1380-1399, 1459-1478), the changes to
 `api.py`, `settle.py`, `pending.py`, `diagnostics.py`, and `tests\test_hold.py`. Line numbers are
 those of the repo as it stands now. Nothing in the repo was edited; no live contact.

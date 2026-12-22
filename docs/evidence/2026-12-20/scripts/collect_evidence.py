@@ -9,7 +9,7 @@ import re
 import shutil
 
 SRC = pathlib.Path(__file__).parent
-DST = pathlib.Path("J:/dev/comfort_HA/docs/evidence/2026-12-20")
+DST = pathlib.Path("docs/evidence/2026-12-20")
 # The real serials and user id are left out of this copy; fill them in to re-run it.
 UNITS = {"<serial-073F>": "SECOND_FLOOR", "<serial-091F>": "LIVING_KITCHEN",
          "<serial-085F>": "PRIMARY_BEDROOM"}

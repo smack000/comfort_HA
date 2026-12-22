@@ -16,6 +16,30 @@ Austin installs them through the Home Assistant Marketplace, which only sees pub
 4. Check that the **Release** workflow run for the tag succeeded and that `kumo_cloud.zip` is on
    the release: `gh run list -w Release -L 1` and `gh release view vX.Y.Z`.
 
+## Private information: scan and redact before committing logs
+
+This repo is public, and a push cannot be fully taken back: GitHub keeps old commits and pull
+request refs open. On 2026-12-21 the history had to be rewritten to remove unit serial numbers.
+So before committing any log, capture, test output, script or review text:
+
+1. **Redact it.** Replace, do not just shorten:
+   - unit and adapter serial numbers: the unit's name (`SECOND_FLOOR`), or `<redacted>`; tests
+     use made-up serials (`9999P...`)
+   - local paths (drive letters, `/mnt/...`, home and Dropbox folders): a path relative to the repo
+   - site, account, device and Home Assistant entry, automation and user ids; MAC and IP
+     addresses; Wi-Fi names; computer names
+   - passwords, tokens (also JWTs, `eyJ...`), cookies, session ids
+   - email addresses, phone numbers, street addresses, coordinates, names of people and businesses
+2. **Scan the result**, not only the source: search every file for those patterns and for the
+   known real values. Decompress `.gz` files and look inside zips; a plain grep skips them.
+3. **Before a push, scan every commit it would publish** (`git rev-list --objects
+   origin/main..HEAD`) and the commit messages. A value removed in a later commit is still in the
+   earlier one: rewrite the unpushed commits instead.
+4. Never write the real values into this repo, not even as a scanner's search list.
+
+If something private was already pushed, stop and tell Jack; do not rewrite pushed history
+without a go.
+
 ## The Release workflow (`.github/workflows/release.yml`)
 
 It runs on every `v*` tag push, and by hand (Actions → Release → Run workflow → tag) to rebuild
