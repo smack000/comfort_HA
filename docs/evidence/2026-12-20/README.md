@@ -25,7 +25,7 @@ and IPs by placeholders. No credentials were ever logged.
    at +66/+67 s and were still there in fresh forced reports 12-15 minutes later. Reproduced
    twice in a row, and again with Austin's scheduler pattern (`brk.log` `T5 mode`: 18/24 came
    back at +80 s). 3 lost in 42 break-test trials; 7 of 79 heat_cool trials across all tests. The same
-   happened at Austin on 2026-12-18 17:30 (still wrong 75 minutes later, in
+   happened at Austin on 2026-12-18 17:30 (wrong for 90 minutes, until the 19:00 schedule set it again, in
    `ha-core-kumo-2026-12-08-to-20.log.gz`) and after a single combined call (`probe.log` D2;
    `kp.log` E3.1 went stale 3 s before its trial ended, so it is not counted).
 5. **Sending the command again fixed each loss** (`brk.log` `T4 resend`, `T5 resend`, and

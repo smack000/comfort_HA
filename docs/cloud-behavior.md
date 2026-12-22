@@ -504,8 +504,8 @@ Confidence: **confirmed** = seen directly; **likely** = fits every observation, 
    first command (11 of 36 pairs 5-65 s apart, 0 of 167 single commands). It predicted the hold
    test (section 3.10). Refined there: the late application is the Auto logic's own, so a
    command sent in cool waits for the return to heat_cool and is applied then.
-7. Confirmed: a lost command is fixed by sending it again (3 of 3, section 3.6).
-6. Ruled out: the Comfort app does not set Auto setpoints some other way, and does not
+6. Confirmed: a lost command is fixed by sending it again (3 of 3, section 3.6).
+7. Ruled out: the Comfort app does not set Auto setpoints some other way, and does not
    guard against a revert. Its changes went stale the same way and it showed the stale
    value (sections 3.3 and 3.9).
 
@@ -529,7 +529,7 @@ Open questions:
 
 ## 5. What this means for the integration
 
-Built in the fork (unreleased), each part reviewed by Copilot and a Claude reviewer
+Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claude reviewer
 (`evidence/2026-12-21/reviews/`):
 
 - **The hold (`hold.py`): in heat_cool, setpoints that differ from the ones just sent wait**, by
