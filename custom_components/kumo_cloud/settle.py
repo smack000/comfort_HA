@@ -20,6 +20,13 @@ well after the last send shows them, or shows something else:
 Someone who sets a unit back to a value Home Assistant sent in the last minutes
 looks exactly like a lost command and is overridden. No field of the record
 separates the two.
+
+The late application can also undo a mode command, off included: off sent 25 s
+after a heat_cool setpoint command was reported, and 40 s later the unit was
+running again, in cool, on that command's setpoints (Austin 2026-12-21). So a mode
+command close behind a heat_cool one gets a check too (`mode`), read once the late
+application is no longer possible, and the mode is sent again once. Someone who
+changes the mode elsewhere within that time, on the same setpoints, is overridden.
 """
 
 from __future__ import annotations
@@ -45,6 +52,13 @@ DEADLINE = 15 * 60
 # Values kept per key that a stale report may bring back.
 MAX_STALE = 6
 AUTO_STAGES = ("autoHeat", "autoCool")
+# How long after a heat_cool command it may still undo a mode command: the latest
+# late application seen came 107 s after its send.
+LATE_WINDOW = 120
+# A mode command is read this long after the last late application can have come,
+# and not sooner after the command itself.
+MODE_MARGIN = 5
+MODE_DELAY_MIN = 30
 
 OK = "ok"
 LOST = "lost"
@@ -69,11 +83,14 @@ class Verdict:
     lost: dict[str, Any] = field(default_factory=dict)
     # Keys found on their target.
     ok: set[str] = field(default_factory=set)
+    # The mode a repair sends along; None in heat_cool, where only setpoints go.
+    mode: str | None = None
 
-    def payload(self, target: dict[str, float]) -> dict[str, float]:
+    def payload(self, target: dict[str, float]) -> dict[str, Any]:
         """What a repair sends: the targets of keys seen lost or right, never
         a key seen elsewhere or not seen (another controller may hold it)."""
-        return {key: value for key, value in target.items() if key in self.lost or key in self.ok}
+        found = {k: value for k, value in target.items() if k in self.lost or k in self.ok}
+        return found if self.mode is None else {"operationMode": self.mode, **found}
 
 
 @dataclass(eq=False)
@@ -92,6 +109,10 @@ class UnitCheck:
     # Bumped each time the check's timer is armed: a read started before is
     # not this check's to judge any more.
     arm: int = 0
+    # The mode sent close behind a heat_cool command, when that is what is checked
+    # (never "auto"), and until when that command may still be applied late.
+    mode: str | None = None
+    late_until: float = 0.0
 
     def sent(
         self,
@@ -163,6 +184,8 @@ class UnitCheck:
         mode = commanded_mode(record)
         if mode is None:
             return Verdict(WAIT)
+        if self.mode is not None:
+            return self._judge_mode(record, mode)
         if mode != "auto":
             # Someone changed the mode; setpoints mean something else now.
             return Verdict(END)
@@ -195,6 +218,36 @@ class UnitCheck:
             verdict.result = WAIT
         return verdict
 
+    def _judge_mode(self, record: dict[str, Any], mode: str) -> Verdict:
+        """Judge a read after a mode command: did a late heat_cool command undo it?"""
+        real = record.get("realValues")
+        if isinstance(real, dict) and any(
+            key in real for key in (*self.target, "operationMode", "power")
+        ):
+            return Verdict(WAIT)
+        held = {key: record[key] for key in self.target if _number(record.get(key))}
+        verdict = Verdict(OK, mode=self.mode)
+        if mode != self.mode:
+            # After off the unit came back as "cool", the stage it had in heat_cool.
+            if mode not in ("auto", "cool", "heat") or not all(
+                self.is_stale(key, value) or _same(value, self.target[key])
+                for key, value in held.items()
+            ):
+                return Verdict(END)  # Someone else's change.
+            verdict.lost["operationMode"] = record.get("operationMode")
+        for key, value in held.items():
+            if _same(value, self.target[key]):
+                verdict.ok.add(key)
+            elif self.is_stale(key, value):
+                verdict.lost[key] = value
+            else:
+                verdict.foreign[key] = value
+                del self.target[key]
+                self.stale.pop(key, None)
+        if verdict.lost:
+            verdict.result = LOST
+        return verdict
+
     def overlay(self, record: dict[str, Any], busy: set[str]) -> None:
         """Show the target for a setpoint whose held value is a stale one.
 
@@ -202,7 +255,7 @@ class UnitCheck:
         setpoints the unit was told, not a stale report's. Not for keys a
         pending command sets (`busy`): those are newer intent.
         """
-        if commanded_mode(record) != "auto":
+        if self.mode is None and commanded_mode(record) != "auto":
             return  # Setpoints of another mode mean something else.
         for key, target in self.target.items():
             if key not in busy and self.is_stale(key, record.get(key)):
@@ -211,6 +264,7 @@ class UnitCheck:
     def describe(self) -> dict[str, Any]:
         """For diagnostics."""
         return {
+            "mode": self.mode,
             "target": dict(self.target),
             "stale": {key: list(values) for key, values in self.stale.items()},
             "report_stamp": self.report_stamp.isoformat() if self.report_stamp else None,

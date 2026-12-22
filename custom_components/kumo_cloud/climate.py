@@ -642,8 +642,16 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         operation_mode = device_data.get("operationMode", OPERATION_MODE_COOL)
 
         remembered = None
-        if device_data.get("power") == 0 or operation_mode == OPERATION_MODE_OFF:
+        if (
+            device_data.get("power") == 0
+            or operation_mode == OPERATION_MODE_OFF
+            # Turned off here moments ago, and running again on a late command.
+            or self.device.meant_off
+        ):
             remembered = recall_last_hvac_mode(self.hass, self.unique_id, self.hvac_modes)
+            if remembered is None and self.device.meant_off:
+                # Such an off came right behind a heat_cool command.
+                remembered = HVACMode.HEAT_COOL
         if remembered is not None:
             operation_mode = HVAC_TO_KUMO_MODE[remembered]
         elif operation_mode in (OPERATION_MODE_AUTO_COOL, OPERATION_MODE_AUTO_HEAT):

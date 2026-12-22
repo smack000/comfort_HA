@@ -361,7 +361,7 @@ async def test_cool_goes_out_at_once_and_its_setpoint_wins(coordinator, cloud):
     device, _ = await pair(coordinator, cloud)
     await cloud.send(device, {"operationMode": "cool", "spCool": 23})
     assert cloud.posts[1][1] == {"spHeat": 15.5, "spCool": 23, "operationMode": "cool"}
-    assert LIVING not in coordinator._checks
+    assert coordinator._checks[LIVING].mode == "cool"
     await cloud.run(150)
     assert len(cloud.posts) == 2
 

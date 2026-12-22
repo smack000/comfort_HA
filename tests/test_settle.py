@@ -319,13 +319,16 @@ async def test_no_check_outside_heat_cool(api, coordinator, fast_sleep):
     assert LIVING not in coordinator._checks
 
 
-async def test_mode_change_away_from_heat_cool_ends_the_check(api, coordinator, fast_sleep):
+async def test_mode_change_away_from_heat_cool_replaces_the_check(
+    api, coordinator, fast_sleep
+):
     api.details[LIVING] = report(18, 24, 0)
     device = await start(coordinator)
     await device.send_command({"spHeat": 17, "spCool": 25})
+    before = coordinator._checks[LIVING]
     await device.send_command({"operationMode": "cool"})
-    assert LIVING not in coordinator._checks
-    assert LIVING not in coordinator._check_timers
+    assert coordinator._checks[LIVING] is not before
+    assert coordinator._checks[LIVING].mode == "cool"
 
 
 async def test_busy_unit_is_checked_later(api, coordinator, fast_sleep):
@@ -765,3 +768,196 @@ async def test_cools_setpoints_outlast_a_second_mode_command(api, coordinator, f
         await device.send_command({"operationMode": "auto"}, preserve=("spHeat", "spCool"))
     await device.send_command({"spHeat": 15.5, "spCool": 26.5})
     assert 17.0 in coordinator._checks[LIVING].stale["spHeat"]
+
+
+# ---- a mode command close behind a heat_cool one ------------------------------
+
+
+async def off_behind_a_pair(api, coordinator) -> KumoCloudDevice:
+    """Austin 2026-12-21, second_floor off_in_hold: 17.5/24, then off with the
+    16.5/25 that was waiting, 25 s later."""
+    api.details[LIVING] = report(15.5, 26.5, 0)
+    device = await start(coordinator)
+    await device.send_command({"spHeat": 17.5, "spCool": 24})
+    api.details[LIVING] = report(17.5, 24, 5)
+    await coordinator.async_refresh_device(LIVING)
+    await device.send_command({"operationMode": "off", "spHeat": 16.5, "spCool": 25})
+    return device
+
+
+def off(sp_heat: float, sp_cool: float, second: int) -> dict:
+    return {**report(sp_heat, sp_cool, second, mode="off"), "power": 0}
+
+
+async def test_a_unit_back_on_after_off_is_turned_off_again(
+    api, coordinator, fast_sleep, caplog
+):
+    await off_behind_a_pair(api, coordinator)
+    api.details[LIVING] = report(17.5, 24, 50, mode="cool")
+    await run_check(coordinator)
+    assert sent(api)[-1] == {"operationMode": "off", "spHeat": 16.5, "spCool": 25}
+    assert len(api.sent) == 3
+    assert "dropped a command" in caplog.text
+    # Once: whoever turns it on from here on means it.
+    assert LIVING not in coordinator._checks
+    assert not coordinator.meant_off(LIVING)
+
+
+async def test_an_off_that_held_is_left_alone(api, coordinator, fast_sleep):
+    await off_behind_a_pair(api, coordinator)
+    api.details[LIVING] = off(16.5, 25, 50)
+    await run_check(coordinator)
+    assert LIVING not in coordinator._checks
+    assert len(api.sent) == 2
+
+
+async def test_an_off_unit_back_on_old_setpoints_gets_the_new_ones(
+    api, coordinator, fast_sleep
+):
+    await off_behind_a_pair(api, coordinator)
+    api.details[LIVING] = off(17.5, 24, 50)
+    await run_check(coordinator)
+    assert sent(api)[-1] == {"operationMode": "off", "spHeat": 16.5, "spCool": 25}
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        report(17.5, 23, 50, mode="cool"),  # other setpoints: set at the unit or in the app
+        report(17.5, 24, 50, mode="dry"),
+    ],
+)
+async def test_a_unit_turned_on_elsewhere_stays_on(api, coordinator, fast_sleep, record):
+    await off_behind_a_pair(api, coordinator)
+    api.details[LIVING] = record
+    await run_check(coordinator)
+    assert len(api.sent) == 2
+    assert LIVING not in coordinator._checks
+
+
+async def test_a_mode_undone_into_heat_cool_is_set_again(api, coordinator, fast_sleep):
+    api.details[LIVING] = report(15.5, 26.5, 0)
+    device = await start(coordinator)
+    await device.send_command({"spHeat": 17.5, "spCool": 24})
+    await device.send_command({"operationMode": "cool"}, preserve=("spHeat", "spCool"))
+    api.details[LIVING] = report(17.5, 24, 50, mode="autoCool")
+    await run_check(coordinator)
+    assert sent(api)[-1] == {"operationMode": "cool", "spHeat": 17.5, "spCool": 24}
+
+
+async def test_a_mode_long_after_a_heat_cool_command_is_not_checked(
+    api, coordinator, fast_sleep
+):
+    api.details[LIVING] = report(15.5, 26.5, 0)
+    device = await start(coordinator)
+    await device.send_command({"spHeat": 17.5, "spCool": 24})
+    coordinator._holds[LIVING].sent -= 121
+    await device.send_command({"operationMode": "off"})
+    assert LIVING not in coordinator._checks
+
+
+async def test_heat_cool_again_ends_the_off_check(api, coordinator, fast_sleep):
+    device = await off_behind_a_pair(api, coordinator)
+    await device.send_command({"operationMode": "auto", "spHeat": 16, "spCool": 26})
+    check = coordinator._checks[LIVING]
+    assert check.mode is None
+    assert check.target == {"spHeat": 16, "spCool": 26}
+    assert not coordinator.meant_off(LIVING)
+
+
+async def test_turned_on_again_gets_the_setpoints_sent_with_off(
+    api, coordinator, fast_sleep
+):
+    """The unit went back to 17.5/24 while off; the 16.5/25 was asked for last."""
+    device = await off_behind_a_pair(api, coordinator)
+    api.details[LIVING] = off(17.5, 24, 15)
+    coordinator.pending[LIVING].clear()
+    await coordinator.async_refresh_device(LIVING)
+    await device.send_command({"operationMode": "auto"}, preserve=("spHeat", "spCool"))
+    assert sent(api)[-1] == {"operationMode": "auto", "spHeat": 16.5, "spCool": 25}
+
+
+async def test_a_second_mode_command_is_checked_too(api, coordinator, fast_sleep):
+    device = await off_behind_a_pair(api, coordinator)
+    await device.send_command({"operationMode": "cool"}, preserve=("spHeat", "spCool"))
+    await device.send_command({"operationMode": "off"})
+    check = coordinator._checks[LIVING]
+    assert check.mode == "off"
+    assert 17.5 in check.stale["spHeat"]
+
+
+async def test_a_temperature_set_in_the_checked_mode_joins_the_check(
+    api, coordinator, fast_sleep
+):
+    api.details[LIVING] = report(15.5, 26.5, 0)
+    device = await start(coordinator)
+    await device.send_command({"spHeat": 17.5, "spCool": 24})
+    await device.send_command({"operationMode": "cool"}, preserve=("spHeat", "spCool"))
+    await device.send_command({"spCool": 25})
+    assert coordinator._checks[LIVING].mode == "cool"
+    api.details[LIVING] = report(17.5, 24, 50, mode="autoCool")
+    await run_check(coordinator)
+    assert sent(api)[-1] == {"operationMode": "cool", "spHeat": 17.5, "spCool": 25}
+
+
+async def test_a_heat_command_undone_into_cool_is_set_again(api, coordinator, fast_sleep):
+    """The late command shows as the stage the unit had, whatever mode came after."""
+    api.details[LIVING] = report(15.5, 26.5, 0)
+    device = await start(coordinator)
+    await device.send_command({"spHeat": 17.5, "spCool": 24})
+    await device.send_command({"operationMode": "heat"}, preserve=("spHeat", "spCool"))
+    api.details[LIVING] = report(17.5, 24, 50, mode="cool")
+    await run_check(coordinator)
+    assert sent(api)[-1]["operationMode"] == "heat"
+
+
+@pytest.mark.parametrize("mode", ["cool", "autoCool"])
+async def test_setpoints_alone_do_not_cancel_an_undone_off(
+    api, coordinator, fast_sleep, mode
+):
+    device = await off_behind_a_pair(api, coordinator)
+    api.details[LIVING] = report(17.5, 24, 40, mode=mode)
+    coordinator.pending[LIVING].clear()
+    await coordinator.async_refresh_device(LIVING)
+    before = coordinator._checks[LIVING].late_until
+    await device.send_command({"spCool": 23})
+    check = coordinator._checks[LIVING]
+    assert check.mode == "off"
+    # In heat_cool the new setpoint can come late too.
+    assert (check.late_until > before) == (mode == "autoCool")
+    api.details[LIVING] = report(17.5, 23, 50, mode=mode)
+    await run_check(coordinator)
+    assert sent(api)[-1] == {"operationMode": "off", "spHeat": 16.5, "spCool": 23}
+
+
+async def test_a_fan_command_does_not_put_the_off_check_back(
+    api, coordinator, fast_sleep, monkeypatch
+):
+    delays = []
+    arm = coordinator._arm_check
+    monkeypatch.setattr(
+        coordinator, "_arm_check", lambda s, d: (delays.append(d), arm(s, d))
+    )
+    device = await off_behind_a_pair(api, coordinator)
+    await device.send_command({"fanSpeed": "quiet"})
+    assert delays[-2:] == [pytest.approx(125, abs=1)] * 2
+
+
+async def test_turned_on_again_the_setpoints_are_checked(api, coordinator, fast_sleep):
+    """17.5/24 may still come late, after the turn_on too."""
+    device = await off_behind_a_pair(api, coordinator)
+    await device.send_command({"operationMode": "auto"}, preserve=("spHeat", "spCool"))
+    assert coordinator._checks[LIVING].mode is None
+    api.details[LIVING] = report(17.5, 24, 50)
+    await run_check(coordinator)
+    assert sent(api)[-1] == {"spHeat": 16.5, "spCool": 25}
+
+
+async def test_an_undone_off_is_not_what_a_reconnect_puts_back(
+    api, coordinator, fast_sleep
+):
+    await off_behind_a_pair(api, coordinator)
+    coordinator.pending[LIVING].clear()
+    api.details[LIVING] = report(17.5, 24, 40, mode="cool")
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator._guards[LIVING].known["mode"] == "off"

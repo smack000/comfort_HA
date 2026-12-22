@@ -302,6 +302,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # A stale report during a check must not become what a reconnect
             # puts back.
             locked |= set(check.target)
+            if check.mode is not None:
+                locked.add(_GUARDED_KEYS["operationMode"])
         # A connected=False record the unit wrote after the disconnect (the
         # availability test) is a real report: the cloud flags working units.
         reporting = False
@@ -415,6 +417,16 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         if mode_set is not None and mode_set != "auto":
             self._carried.pop(device_serial, None)
             self._end_check(device_serial, f"mode set to {mode_set}")
+            self._check_mode(device_serial, mode_set, request, stamp, check)
+            return
+        if check is not None and check.mode is not None:
+            self._mode_check_sent(
+                device_serial, check, batch, mode_set, explicit, request, held_before
+            )
+            if mode_set == "auto" and (
+                values := self._other_mode.pop(device_serial, None)
+            ):
+                check.add_stale(values)
             return
         # Back in heat_cool: from here on they count for one check's time.
         other_mode = self._other_mode.pop(device_serial, None) if in_auto else None
@@ -458,6 +470,98 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 self._carried[device_serial] = (now, carried_now[: settle.MAX_STALE])
             return
         self._arm_check(device_serial, settle.CHECK_DELAY)
+
+    @callback
+    def _check_mode(
+        self,
+        device_serial: str,
+        mode: str,
+        request: dict[str, Any],
+        stamp: datetime | None,
+        before: UnitCheck | None,
+    ) -> None:
+        """Check a mode command, off included, sent close behind a heat_cool one.
+
+        The unit may still apply that one a second time, and is then running in
+        heat_cool, or in its last stage, on that command's setpoints.
+        """
+        hold = self._holds.get(device_serial)
+        if before is not None and before.mode is not None:
+            # A second mode command: what may come late is still the same.
+            late_until, target = before.late_until, before.target
+            stale = [{k: v} for k, values in before.stale.items() for v in values]
+        elif hold is not None:
+            late_until, target = hold.sent + settle.LATE_WINDOW, hold.target
+            stale = [{k: v} for k, values in hold.stale.items() for v, _ in values]
+        else:
+            return
+        if late_until <= self._hold_clock():
+            return
+        check = UnitCheck(
+            started=self.hass.loop.time(),
+            target={
+                **target, **{k: float(v) for k, v in settle.setpoints(request).items()}
+            },
+            report_stamp=stamp,
+            mode=mode,
+            late_until=late_until,
+        )
+        for values in (target, *stale):
+            check.add_stale(values)
+        self._checks[device_serial] = check
+        self._arm_watchdog(device_serial, check)
+        self._arm_mode_check(device_serial, check)
+
+    def _arm_mode_check(self, device_serial: str, check: UnitCheck) -> None:
+        left = check.late_until - self._hold_clock()
+        self._arm_check(
+            device_serial, max(left + settle.MODE_MARGIN, settle.MODE_DELAY_MIN)
+        )
+
+    @callback
+    def _mode_check_sent(
+        self,
+        device_serial: str,
+        check: UnitCheck,
+        batch: list[PendingCommand],
+        mode_set: Any,
+        explicit: dict[str, Any],
+        request: dict[str, Any],
+        held_before: dict[str, Any],
+    ) -> None:
+        """A request without a new other mode went out while a mode is checked."""
+        now = self.hass.loop.time()
+        stamp = _parse_updated_at(held_before.get("updatedAt"))
+        if any(c.repair == (check, check.generation) for c in batch):
+            # Sent again once, after the late command's time: a unit in another
+            # mode from here on was put there by someone.
+            self._end_check(device_serial, "the mode was sent again")
+            return
+        if mode_set == "auto":
+            # Back in heat_cool: the setpoints are what counts from here, and the
+            # older command may still bring its own back.
+            check.mode = None
+            check.started = now
+            check.sent(settle.setpoints(request), settle.setpoints(held_before), stamp)
+            self._arm_watchdog(device_serial, check)
+            self._arm_check(device_serial, settle.CHECK_DELAY)
+            return
+        if explicit:
+            # The mode stands: only a call that names a mode replaces it. A unit
+            # shown running after an undone off takes setpoints, and in heat_cool
+            # those can come late as well.
+            check.sent(explicit, settle.setpoints(held_before), stamp)
+            if settle.commanded_mode(self.accepted_state(device_serial)) == "auto":
+                check.late_until = self._hold_clock() + settle.LATE_WINDOW
+        else:
+            check.resent(stamp)
+        self._arm_mode_check(device_serial, check)
+
+    def meant_off(self, device_serial: str) -> bool:
+        """Whether an off just sent is still being checked: a unit seen running
+        meanwhile was turned on by a command from before it."""
+        check = self._checks.get(device_serial)
+        return check is not None and check.mode == "off"
 
     @callback
     def _arm_check(self, device_serial: str, delay: float) -> None:
@@ -603,7 +707,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             if check.resends >= settle.MAX_RESENDS:
                 _LOGGER.warning(
                     "%s (%s) still shows %s after %d resends of %s",
-                    name, device_serial, verdict.lost, check.resends, check.target,
+                    name, device_serial, verdict.lost, check.resends,
+                    verdict.payload(check.target),
                 )
                 self._end_check(device_serial, None)
                 return
@@ -2151,6 +2256,11 @@ class KumoCloudDevice:
     def undecided_keys(self) -> set[str]:
         """Keys of commands not known to hold yet; see coordinator.undecided_keys."""
         return self.coordinator.undecided_keys(self.device_serial)
+
+    @property
+    def meant_off(self) -> bool:
+        """An off just sent is still being checked (coordinator.meant_off)."""
+        return self.coordinator.meant_off(self.device_serial)
 
     async def send_command(
         self, commands: dict[str, Any], preserve: Collection[str] = ()

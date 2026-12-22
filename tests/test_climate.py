@@ -187,6 +187,21 @@ async def test_turn_on_restores_mode_set_by_set_hvac_mode(lite_hass, api, coordi
     assert api.sent[-1][1]["operationMode"] == "auto"
 
 
+@pytest.mark.parametrize("mode", [{"hvac_mode": HVACMode.HEAT_COOL}, {}])
+async def test_turn_on_after_an_undone_off_restores_heat_cool(
+    lite_hass, api, coordinator, fast_sleep, mode
+):
+    """Austin 2026-12-21: off was undone by a late heat_cool command, the unit ran
+    as "cool", and turn_on kept that."""
+    entity = await make(lite_hass, api, coordinator, operationMode="autoCool")
+    await entity.async_set_temperature(target_temp_low=64, target_temp_high=75, **mode)
+    await entity.async_turn_off()
+    coordinator.pending[LIVING].clear()
+    await report(api, coordinator, operationMode="cool", spHeat=17.5, spCool=24)
+    await entity.async_turn_on()
+    assert api.sent[-1][1]["operationMode"] == "auto"
+
+
 async def test_turn_on_restores_mode_from_set_temperature_kwarg(
     lite_hass, api, coordinator, fast_sleep
 ):
