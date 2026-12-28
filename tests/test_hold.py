@@ -18,7 +18,13 @@ import pytest
 import pytest_asyncio
 
 from custom_components.kumo_cloud import hold as hold_rule
-from custom_components.kumo_cloud.api import KumoCloudConnectionError, KumoCloudUncertainError
+from custom_components.kumo_cloud.api import (
+    CommandSuperseded,
+    KumoCloudConnectionError,
+    KumoCloudRefusedError,
+    KumoCloudUncertainError,
+)
+from custom_components.kumo_cloud.climate import KumoCloudClimate
 from custom_components.kumo_cloud.coordinator import KumoCloudDevice
 from custom_components.kumo_cloud.hold import CAPPED, CAPPED_OFF, DETECTOR, Hold
 
@@ -193,17 +199,19 @@ class Cloud:
         if self.read_error is not None and self.t:
             raise self.read_error
         at, values = [r for r in self.reports if r[0] <= self.t][-1]
-        record = detail(
-            updatedAt=datetime.fromtimestamp(self.wall + at, UTC).isoformat(),
-            realValues={}, **values,
-        )
+        record = detail(**{
+            "updatedAt": datetime.fromtimestamp(self.wall + at, UTC).isoformat(),
+            "realValues": {}, **values,
+        })
         for sent_at, commands in self.posts:
             if sent_at > at:
                 record.update(commands)
         return record
 
-    async def post(self, serial: str, commands: dict[str, Any]):
+    async def post(self, serial: str, commands: dict[str, Any], still_wanted: Any = None):
         await asyncio.sleep(0)
+        if still_wanted is not None and not await still_wanted():
+            raise CommandSuperseded("No longer wanted")
         self.posts.append((round(self.t, 1), dict(commands)))
         self.api.sent.append((serial, dict(commands)))
         if self.api.send_results:
@@ -664,7 +672,7 @@ async def test_a_unit_that_left_with_its_request_out_leaves_nothing(
     device = await start(coordinator, cloud)
     gate = asyncio.Event()
 
-    async def slow(serial, commands):
+    async def slow(serial, commands, still_wanted=None):
         await gate.wait()
         return {}
 
@@ -689,14 +697,68 @@ async def test_the_clouds_clock_is_not_ours(coordinator, cloud, api, monkeypatch
     assert 40 < cloud.posts[1][0] <= 46
 
 
-async def test_a_mode_set_in_the_app_ends_the_wait(coordinator, cloud, caplog):
-    """Cool at 23 chosen in the app meanwhile: the range that waited stays out."""
-    device, _ = await pair(coordinator, cloud)
+@pytest.mark.parametrize("second", [Y, {**Y, "operationMode": "auto"}])
+async def test_a_mode_set_in_the_app_ends_the_wait(coordinator, cloud, caplog, second):
+    """Cool at 23 chosen in the app meanwhile: the range that waited stays out, also one
+    that names heat_cool."""
+    device, _ = await pair(coordinator, cloud, second)
     cloud.report(30, 17, 23, mode="cool")
     await cloud.run(130)
     assert [commands for _, commands in cloud.posts] == [X]
     assert "no longer in heat_cool" in caplog.text
     assert shown(device) == (17, 23)
+
+
+@pytest.mark.parametrize("confirmed", [False, True])
+async def test_an_off_in_the_app_ends_the_wait_of_a_range_that_names_the_mode(
+    coordinator, cloud, confirmed
+):
+    """Also while the command before it still counts as on its way."""
+    device = await start(coordinator, cloud, 17, 24.5)
+    await cloud.run(130)
+    named = {"operationMode": "auto"}
+    if not confirmed:
+        cloud.read_error = KumoCloudConnectionError("failed")
+    await cloud.send(device, {**named, **X})
+    if confirmed:
+        cloud.report(cloud.t + 1, X["spHeat"], X["spCool"])
+    await cloud.run(6)
+    await cloud.send(device, {**named, **Y})
+    await cloud.run(5)
+    cloud.report(cloud.t, 17, 24.5, mode="off", power=0)
+    cloud.read_error = None
+    await cloud.run(300)  # Shown until then if no read ever showed the first command.
+    assert [commands for _, commands in cloud.posts] == [{**named, **X}]
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["power"] == 0
+
+
+async def test_a_second_turn_on_goes_out_if_the_unit_never_took_the_first(
+    coordinator, cloud
+):
+    """The unit only ever said off, from before the second one: nobody chose that since."""
+    device = await start(coordinator, cloud, 17, 24.5)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    cloud.report(3, 17, 24.5, mode="off", power=0)
+    await cloud.run(20)
+    await cloud.send(device, {"operationMode": "auto"})
+    cloud.report(cloud.t + 5, 17, 24.5, mode="off", power=0)
+    await cloud.run(6)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.run(4)
+    await cloud.send(device, {"operationMode": "auto"})
+    await cloud.run(40)
+    assert [c["operationMode"] for _, c in cloud.posts] == ["off", "auto", "auto"]
+
+
+async def test_a_turn_on_asked_for_after_an_off_in_the_app_goes_out(coordinator, cloud):
+    """The off is seen only while the turn-on waits, but it is the older one."""
+    device, _ = await pair(coordinator, cloud)
+    cloud.report(cloud.t, 17, 24.5, mode="off", power=0)
+    await cloud.run(3)
+    await cloud.send(device, {"operationMode": "auto"})
+    await cloud.run(130)
+    assert cloud.posts[-1][1] == {"operationMode": "auto", **Y}
 
 
 async def test_a_read_that_cannot_be_used_does_not_drop_what_waits(
@@ -751,3 +813,1386 @@ async def test_a_setpoint_seen_again_may_come_back_for_the_whole_time(coordinato
     until = dict(coordinator._holds[LIVING].stale["spCool"])
     assert until[24.0] == pytest.approx(sent + hold_rule.STALE_FOR, abs=0.5)
     assert until[25.0] < sent + 60
+
+
+async def turned_on(coordinator, cloud) -> KumoCloudDevice:
+    """Austin 2026-12-22: heat_cool 10 s after an off."""
+    device = await start(coordinator, cloud, 17, 24.5)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    cloud.report(3, 17, 24.5, mode="off", power=0)
+    await cloud.run(9.6)
+    await cloud.send(device, {"operationMode": "auto"})
+    return device
+
+
+async def test_a_range_waiting_while_the_unit_falls_back_to_cool_is_sent(
+    coordinator, cloud, caplog
+):
+    """The unit left heat_cool by itself: nobody chose cool over the range."""
+    device = await turned_on(coordinator, cloud)
+    cloud.report(cloud.t + 1, 17, 24.5)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)
+    call = await cloud.send(device, X)
+    assert call.done() and call.exception() is None
+    cloud.report(cloud.t + 3, 17, 24.5, mode="cool")
+    for _ in range(28):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+        assert (device.device_data["operationMode"], *shown(device)) == ("auto", 17, 25)
+    assert cloud.posts[-1][1] == {"operationMode": "auto", **X}
+    assert "was not sent" not in caplog.text
+
+
+async def test_an_off_that_was_refused_stops_the_repair_of_a_turn_on(
+    coordinator, cloud, api
+):
+    """The cloud dropped the turn-on; the off after it fails. The unit is off, as last
+    asked for: nothing turns it on."""
+    device = await turned_on(coordinator, cloud)
+    await cloud.run(3)
+    check = coordinator._checks[LIVING]
+    took = f"{datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat()}"
+    copy = {**coordinator.devices[LIVING], "updatedAt": took, "power": 0}
+    check.watch_copy({
+        **copy, "operationMode": "auto", "realValues": {"operationMode": "off"},
+    }, datetime.fromisoformat(took), datetime.now(UTC))
+    cloud.report(cloud.t, 17, 24.5, mode="off", power=0, updatedAt=took)
+    await coordinator.async_refresh_device(LIVING)
+    assert check.took is not None and device.device_data["operationMode"] == "auto"
+    api.send_results = [KumoCloudConnectionError("Connection error")]
+    call = await cloud.send(device, {"operationMode": "off"}, ())
+    await cloud.run(6)
+    assert isinstance(call.exception(), KumoCloudConnectionError)
+    assert device.device_data["power"] == 0
+    posts = len(cloud.posts)
+    await cloud.run(400)
+    assert len(cloud.posts) == posts
+
+
+@pytest.mark.parametrize("real", [{"operationMode": "cool", "power": 1}, {}])
+async def test_an_off_the_cloud_dropped_is_sent_again(
+    coordinator, cloud, real
+):
+    """The cloud kept the turn-on of 2026-12-22 for 150 s, then took it back."""
+    device = await start(coordinator, cloud, 18, 24, mode="cool")
+    copied = datetime.fromtimestamp(cloud.wall + 1.1, UTC).isoformat()
+    cloud.report(
+        1.1, 18, 24, mode="off", power=0, updatedAt=copied,
+        realValues=real,
+    )
+    cloud.report(151, 18, 24, mode="cool", updatedAt=copied)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    for _ in range(32):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+        assert device.device_data["power"] == 0
+    await cloud.run(5)
+    assert [commands for _, commands in cloud.posts] == [{"operationMode": "off"}] * 2
+    assert 160 <= cloud.posts[1][0] - cloud.posts[0][0] <= 164
+
+
+async def test_a_waiting_range_keeps_its_time_when_the_unit_falls_back(
+    coordinator, cloud
+):
+    """Cool by itself 10 s after the turn-on: no reason to send two ranges so close."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    await cloud.run(5)
+    await cloud.send(device, X)
+    cloud.report(sent + 10, 17, 24.5, mode="cool")
+    for _ in range(26):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+    assert [commands for at, commands in cloud.posts if at > sent] == [
+        {"operationMode": "auto", **X}
+    ]
+    assert cloud.posts[-1][0] - sent >= 100
+
+
+async def test_a_fan_command_does_not_release_a_range_after_a_fall_back(
+    coordinator, cloud
+):
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)  # Heat_cool is confirmed.
+    await cloud.send(device, X)
+    cloud.report(sent + 10, 17, 24.5, mode="cool")
+    await cloud.run(10)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.send(device, {"fanSpeed": "low"}, ())
+    await cloud.run(3)
+    assert [commands for at, commands in cloud.posts if at > sent] == [{"fanSpeed": "low"}]
+    assert shown(device) == (17, 25)
+
+
+async def fell_back(coordinator, cloud):
+    """Turned on, in heat_cool for a moment, then in cool by itself."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)
+    cloud.report(sent + 10, 17, 24.5, mode="cool")
+    await cloud.run(10)
+    await coordinator.async_refresh_device(LIVING)
+    entity = KumoCloudClimate(device)
+    entity.hass = coordinator.hass
+    return entity, sent
+
+
+async def set_range(cloud, entity) -> asyncio.Task:
+    task = asyncio.ensure_future(
+        entity.async_set_temperature(target_temp_low=62, target_temp_high=77)
+    )
+    await cloud.run(3)
+    return task
+
+
+@pytest.mark.parametrize(("off_at", "call_after"), [(125, 120), (40, 35)])
+async def test_a_range_never_turns_on_a_unit_whose_off_was_not_seen_yet(
+    coordinator, cloud, off_at, call_after
+):
+    """Turned off in the app after it fell back to cool by itself."""
+    entity, sent = await fell_back(coordinator, cloud)
+    posts = len(cloud.posts)
+    cloud.report(sent + off_at, 17, 24.5, mode="off", power=0)
+    await cloud.run(call_after)
+    assert entity.hvac_mode == "heat_cool"
+    call = await set_range(cloud, entity)
+    if off_at > 120:
+        assert "meant for heat_cool" in str(call.exception())
+    await cloud.run(200)
+    await coordinator.async_refresh_device(LIVING)
+    assert len(cloud.posts) == posts and entity.hvac_mode == "off"
+
+
+async def test_a_mode_on_its_way_from_the_app_is_not_a_fall_back(coordinator, cloud):
+    """Cool on the same setpoints, after the unit fell back to heat by itself."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 10, 17, 24.5, mode="heat")
+    await cloud.run(20)
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["operationMode"] == "auto"
+    before = datetime.fromtimestamp(cloud.wall + sent + 10, UTC).isoformat()
+    cloud.report(
+        sent + 24, 17, 24.5, mode="cool", realValues={"operationMode": "heat"},
+        updatedAt=before,
+    )
+    await cloud.run(4)
+    posts = len(cloud.posts)
+    call = await cloud.send(device, {"spHeat": 17, "spCool": 24.5})
+    await cloud.run(3)
+    assert "meant for heat_cool" in str(call.exception())
+    assert device.device_data["operationMode"] == "cool"
+    cloud.report(sent + 40, 17, 24.5, mode="cool")
+    for _ in range(60):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+        assert device.device_data["operationMode"] == "cool"
+    assert len(cloud.posts) == posts
+
+
+async def test_an_older_mode_still_in_a_read_is_not_a_newer_command(coordinator, cloud):
+    """That read was out when heat_cool was sent."""
+    await turned_on(coordinator, cloud)
+    check = coordinator._checks[LIVING]
+    copy = detail(operationMode="cool", realValues={"operationMode": "off"})
+    now = datetime.now(UTC)
+    check.watch_copy(copy, now, check.reads_from)
+    assert check.back
+    check.watch_copy(copy, now, now)
+    assert not check.back
+
+
+@pytest.mark.parametrize("where", ["app", "Home Assistant"])
+async def test_the_mode_shown_is_not_sent_ahead_of_a_newer_off(
+    coordinator, cloud, monkeypatch, api, where
+):
+    """Dry from the app shows late. The same setpoints again would send heat_cool."""
+    device = await start(coordinator, cloud, 17, 24.5, mode="cool")
+    await cloud.send(device, {"operationMode": "auto"})
+    await cloud.run(2)
+    cloud.report(cloud.t, 17, 22, mode="dry")
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["operationMode"] == "auto"
+    posts = len(cloud.posts)
+    gate = asyncio.Event()
+
+    async def waits(serial, commands, still_wanted=None):
+        await gate.wait()
+        if still_wanted is not None and not await still_wanted():
+            raise CommandSuperseded("No longer wanted")
+        return await cloud.post(serial, commands)
+
+    monkeypatch.setattr(api, "send_command", waits)
+    call = await cloud.send(device, {"spHeat": 17, "spCool": 24.5})
+    await cloud.run(6)
+    if where == "app":
+        coordinator.apply_push_update(LIVING, {
+            "operationMode": "off", "power": 0,
+            "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+        })
+    else:
+        await cloud.send(device, {"operationMode": "off"}, ())
+    gate.set()
+    await cloud.run(8)
+    assert "meant for heat_cool" in str(call.exception())
+    assert [c for _, c in cloud.posts[posts:]] == (
+        [] if where == "app" else [{"operationMode": "off"}]
+    )
+
+
+@pytest.mark.parametrize("off_seen", ["before the call", "while it waits"])
+async def test_the_mode_shown_is_not_sent_to_a_unit_turned_off(
+    coordinator, cloud, off_seen
+):
+    """Dry, then off, from the app within the 30 s in which our heat_cool still shows."""
+    device = await start(coordinator, cloud, 17, 24.5, mode="cool")
+    await cloud.send(device, {"operationMode": "auto"})
+    await cloud.run(2)
+    cloud.report(cloud.t, 17, 22, mode="dry")
+    if off_seen == "before the call":
+        cloud.report(cloud.t + 0.2, 17, 22, mode="off", power=0)
+        await cloud.run(1)
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["operationMode"] == "auto"
+    call = await cloud.send(device, {"spHeat": 17, "spCool": 24.5})
+    if off_seen != "before the call":
+        cloud.report(cloud.t, 17, 22, mode="off", power=0)
+        await coordinator.async_refresh_device(LIVING)
+    await cloud.run(8)
+    assert call.done()
+    assert [c for _, c in cloud.posts[1:]] == [{"spHeat": 17, "spCool": 24.5}]
+
+
+async def test_a_range_does_not_change_the_setpoint_of_a_newer_mode(coordinator, cloud):
+    """Cool in the app is seen while the range waits for the gap between requests."""
+    device = await start(coordinator, cloud, 17, 24.5)
+    await cloud.run(130)
+    await cloud.send(device, {"fanSpeed": "low"}, ())
+    call = await cloud.send(device, {"spHeat": 16, "spCool": 26})
+    cloud.report(cloud.t, 17, 22, mode="cool")
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.run(8)
+    assert "meant for heat_cool" in str(call.exception())
+    assert [c for _, c in cloud.posts] == [{"fanSpeed": "low"}]
+
+
+async def test_a_read_that_a_newer_push_beat_does_not_end_the_watch(
+    coordinator, cloud, monkeypatch, api
+):
+    """It shows cool on its way; the unit has reported heat_cool since."""
+    await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    await cloud.run(5)
+    before = datetime.fromtimestamp(cloud.wall + sent + 3, UTC).isoformat()
+    cloud.report(
+        cloud.t, 17, 24.5, mode="cool", realValues={"operationMode": "auto"},
+        updatedAt=before,
+    )
+
+    async def overtaken(*args, **kwargs):
+        record = await cloud.get(*args, **kwargs)
+        coordinator.apply_push_update(LIVING, {
+            "operationMode": "autoHeat", "power": 1,
+            "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+        })
+        return record
+
+    monkeypatch.setattr(api, "get_device_details", overtaken)
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator._checks[LIVING].back
+
+
+async def test_a_range_asked_for_during_a_failed_read_does_not_go_with_the_mode(
+    coordinator, cloud, monkeypatch, api
+):
+    """A fan call owns the request. The first range is refused, the second needs its own
+    look at the unit, which someone turned off."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)
+    cloud.report(sent + 10, 17, 24.5, mode="cool")
+    await cloud.run(10)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.run(110)
+    posts = len(cloud.posts)
+    gate, tries = asyncio.Event(), []
+
+    async def first_fails(*args, **kwargs):
+        tries.append(1)
+        if len(tries) == 1:
+            await gate.wait()
+            raise KumoCloudConnectionError("failed")
+        return await cloud.get(*args, **kwargs)
+
+    monkeypatch.setattr(api, "get_device_details", first_fails)
+    # A lock held for a moment, so that both calls are in the first one's batch.
+    async with coordinator._send_locks[LIVING]:
+        fan = asyncio.ensure_future(device.send_command({"fanSpeed": "low"}))
+        await cloud.run(0.4)
+        first = asyncio.ensure_future(device.send_command({"spHeat": 17, "spCool": 24.5}))
+        await cloud.run(0.4)
+    await cloud.run(3)
+    second = asyncio.ensure_future(device.send_command({"spHeat": 17, "spCool": 24.5}))
+    await cloud.run(1)
+    cloud.report(cloud.t, 17, 24.5, mode="off", power=0)
+    gate.set()
+    await cloud.run(20)
+    assert fan.exception() is None
+    assert "could not be read" in str(first.exception())
+    assert "meant for heat_cool" in str(second.exception())
+    assert [c for _, c in cloud.posts[posts:]] == [{"fanSpeed": "low"}]
+
+
+async def test_a_range_asked_for_during_a_read_does_not_take_a_fan_call_with_it(
+    coordinator, cloud, monkeypatch, api
+):
+    """The read finds dry, chosen in the app: the fan call goes all the same, alone."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    cloud.report(sent + 10, 17, 24.5, mode="cool")
+    for _ in range(3):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+    await cloud.run(110)
+    posts, gate = len(cloud.posts), asyncio.Event()
+
+    async def waits(*args, **kwargs):
+        await gate.wait()
+        return await cloud.get(*args, **kwargs)
+
+    monkeypatch.setattr(api, "get_device_details", waits)
+    async with coordinator._send_locks[LIVING]:
+        fan = asyncio.ensure_future(device.send_command({"fanSpeed": "low"}))
+        await cloud.run(0.4)
+        first = asyncio.ensure_future(device.send_command({"spHeat": 17, "spCool": 24.5}))
+        await cloud.run(0.4)
+    await cloud.run(1)
+    asyncio.ensure_future(device.send_command({"spHeat": 17, "spCool": 24.5}))
+    await cloud.run(1)
+    cloud.report(cloud.t, 17, 22, mode="dry")
+    gate.set()
+    await cloud.run(20)
+    assert fan.exception() is None
+    assert "meant for heat_cool" in str(first.exception())
+    assert cloud.posts[posts][1] == {"fanSpeed": "low"}
+
+
+async def test_a_range_skipped_for_its_own_read_does_not_go_after_a_newer_one(
+    coordinator, cloud, monkeypatch, api
+):
+    entity, _ = await fell_back(coordinator, cloud)
+    await cloud.run(110)
+    posts, gate, device = len(cloud.posts), asyncio.Event(), entity.device
+
+    async def waits(*args, **kwargs):
+        await gate.wait()
+        return await cloud.get(*args, **kwargs)
+
+    monkeypatch.setattr(api, "get_device_details", waits)
+    calls = []
+    for commands in (X, Y, {**Z, "operationMode": "auto"}):
+        calls.append(asyncio.ensure_future(device.send_command(commands)))
+        await cloud.run(0.4)
+    gate.set()
+    await cloud.run(150)
+    assert calls[-1].exception() is None
+    sent = [c for _, c in cloud.posts[posts:]]
+    assert {**sent[-1], "operationMode": "auto"} == {**Z, "operationMode": "auto"}
+    assert shown(device) == (16, 26)
+
+
+async def test_an_off_behind_a_range_that_came_during_a_read_goes_at_once(
+    coordinator, cloud, monkeypatch, api
+):
+    """The read finds the unit back in heat_cool."""
+    entity, _ = await fell_back(coordinator, cloud)
+    await cloud.run(110)
+    posts, gate, device = len(cloud.posts), asyncio.Event(), entity.device
+
+    async def waits(*args, **kwargs):
+        await gate.wait()
+        return await cloud.get(*args, **kwargs)
+
+    monkeypatch.setattr(api, "get_device_details", waits)
+    calls = []
+    for commands in (X, Y, {"operationMode": "off"}):
+        calls.append(asyncio.ensure_future(device.send_command(commands)))
+        await cloud.run(0.4)
+    cloud.report(cloud.t, 17, 24.5)
+    gate.set()
+    await cloud.run(2)
+    assert [c for _, c in cloud.posts[posts:]] == [{**Y, "operationMode": "off"}]
+    await cloud.run(2)
+    assert all(call.exception() is None for call in calls)
+
+
+async def test_a_range_goes_out_if_one_more_read_shows_heat_cool_again(coordinator, cloud):
+    """Cool from the app while it waited for its turn, and heat_cool there after it."""
+    device = await start(coordinator, cloud, 17, 24.5)
+    await cloud.run(130)
+    await cloud.send(device, {"fanSpeed": "low"}, ())
+    await cloud.run(2)
+    call = await cloud.send(device, X)
+    coordinator.apply_push_update(LIVING, {
+        "operationMode": "cool", "power": 1,
+        "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+    })
+    cloud.report(cloud.t + 1, 17, 24.5)
+    await cloud.run(8)
+    assert call.exception() is None
+    assert [c for _, c in cloud.posts[1:]] == [X]
+
+
+async def test_a_range_alone_is_stopped_by_a_newer_mode_too(
+    coordinator, cloud, monkeypatch, api
+):
+    """In heat_cool as it was asked for. Cool from the app comes while the request waits."""
+    device = await start(coordinator, cloud, 17, 24.5)
+    await cloud.run(130)
+    gate = asyncio.Event()
+
+    async def waits(serial, commands, still_wanted=None):
+        await gate.wait()
+        if still_wanted is not None and not await still_wanted():
+            raise CommandSuperseded("No longer wanted")
+        return await cloud.post(serial, commands)
+
+    monkeypatch.setattr(api, "send_command", waits)
+    call = await cloud.send(device, {"spHeat": 16, "spCool": 26})
+    coordinator.apply_push_update(LIVING, {
+        "operationMode": "cool", "power": 1, "spCool": 22,
+        "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+    })
+    gate.set()
+    await cloud.run(4)
+    assert "meant for heat_cool" in str(call.exception()) and not cloud.posts
+
+
+def gated(cloud, monkeypatch, api) -> asyncio.Event:
+    """Requests wait, as for the rate limit or a new token, until the event is set."""
+    gate = asyncio.Event()
+
+    async def waits(serial, commands, still_wanted=None):
+        await gate.wait()
+        return await cloud.post(serial, commands, still_wanted)
+
+    monkeypatch.setattr(api, "send_command", waits)
+    return gate
+
+
+@pytest.mark.parametrize(
+    "then",
+    [
+        "stays", "stays, close behind the last range", "off in the app", "off not seen yet",
+        "cool on its way from the app", "not read", "the unit left the account", "off from Home Assistant",
+    ],
+)
+async def test_a_range_takes_heat_cool_along_if_the_unit_falls_out_while_it_waits(
+    coordinator, cloud, monkeypatch, api, then
+):
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 20, 17, 24.5)
+    await cloud.run(112)
+    await coordinator.async_refresh_device(LIVING)
+    posts, gate = len(cloud.posts), gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, X)
+    cloud.report(cloud.t, 17, 24.5, mode="cool")
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator.fell_out(LIVING)
+    if then == "stays, close behind the last range":  # Late reports still come then.
+        coordinator._holds[LIVING].sent = cloud.t
+    if then == "off from Home Assistant":
+        await cloud.send(device, {"operationMode": "off"}, ())
+    elif then == "off not seen yet":
+        await cloud.run(1)
+        cloud.report(cloud.t, 17, 24.5, mode="off", power=0)
+    elif then == "cool on its way from the app":  # On the same setpoints.
+        copy = datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat()
+        await cloud.run(1)
+        cloud.report(
+            cloud.t, 17, 24.5, mode="cool", updatedAt=copy,
+            realValues={"operationMode": "autoCool"},
+        )
+    elif then == "not read":
+        cloud.read_error = KumoCloudConnectionError("failed")
+    elif then == "the unit left the account":
+        monkeypatch.setattr(coordinator, "_zone_has", lambda serial: False)
+    elif not then.startswith("stays"):
+        await cloud.run(1)
+        coordinator.apply_push_update(LIVING, {
+            "operationMode": "off", "power": 0,
+            "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+        })
+    gate.set()
+    await cloud.run(3)
+    repeated = {**X, "operationMode": "auto"}
+    out = {"off from Home Assistant": [{"operationMode": "off"}]}
+    assert [c for _, c in cloud.posts[posts:]] == (
+        [repeated] if then.startswith("stays") else out.get(then, [])
+    )
+    why = "could not be read" if then == "not read" else "meant for heat_cool"
+    assert then.startswith("stays") or why in str(call.exception())
+    if then == "stays":  # Checked like any other return to heat_cool.
+        cloud.report(cloud.t + 40, 17, 25, mode="cool")
+        for _ in range(4):
+            await cloud.run(50)
+            await coordinator.async_refresh_device(LIVING)
+        assert [c for _, c in cloud.posts[posts + 1:]] == [repeated]
+
+
+async def test_an_off_no_read_showed_before_a_waiting_range_went_out_stays(
+    coordinator, cloud, monkeypatch, api
+):
+    """Austin 2026-12-26, twice, as recorded. A report from before the off covered it. The
+    unit did turn off; the cloud kept heat_cool for 150 s and took it back."""
+    device = await turned_on(coordinator, cloud)
+    cloud.report(cloud.posts[-1][0] + 20, 17, 24.5)
+    await cloud.run(112)
+    posts, gate = len(cloud.posts), gated(cloud, monkeypatch, api)
+    await cloud.send(device, X)
+    cloud.report(cloud.t, 17, 24.5, mode="cool")
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator.fell_out(LIVING)
+    gate.set()
+    await cloud.run(1)
+    at = cloud.t + 1
+    stamp = datetime.fromtimestamp(cloud.wall + at, UTC).isoformat()
+    heat, cool = X["spHeat"], X["spCool"]
+    cloud.report(at, heat, cool, mode="auto", power=0, realValues={"operationMode": "off"})
+    cloud.report(at + 153, heat, cool, mode="off", power=0, updatedAt=stamp)
+    modes = []
+    for _ in range(60):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+        shown = device.device_data
+        modes.append("off" if shown["power"] == 0 else shown["operationMode"])
+    assert [c for _, c in cloud.posts[posts:]] == [{**X, "operationMode": "auto"}]
+    # The off shows once the time for late reports is over, and nothing hides it again.
+    assert modes == ["auto"] * 5 + ["off"] * 55
+
+
+@pytest.mark.parametrize("left", [False, True])
+async def test_a_fan_call_goes_out_if_the_range_with_it_is_no_longer_wanted(
+    coordinator, cloud, monkeypatch, api, left
+):
+    device = await start(coordinator, cloud, 17, 24.5)
+    await cloud.run(130)
+    gate = gated(cloud, monkeypatch, api)
+    async with coordinator._send_locks.setdefault(LIVING, asyncio.Lock()):
+        calls = [
+            asyncio.ensure_future(device.send_command(commands))
+            for commands in ({"fanSpeed": "low"}, X)
+        ]
+        await cloud.run(0.4)
+    await cloud.run(0.4)
+    coordinator.apply_push_update(LIVING, {
+        "operationMode": "cool", "power": 1, "spCool": 22,
+        "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+    })
+    if left:
+        monkeypatch.setattr(coordinator, "_zone_has", lambda serial: False)
+    gate.set()
+    await cloud.run(4)
+    assert "meant for heat_cool" in str(calls[1].exception())
+    if left:  # Nothing goes to a unit that left the account.
+        assert calls[0].exception() is not None and not cloud.posts
+        return
+    assert calls[0].exception() is None
+    assert [c for _, c in cloud.posts] == [{"fanSpeed": "low"}]
+    assert not any(c.state != "sent" for c in coordinator.pending.get(LIVING, []))
+
+
+async def test_a_fan_call_with_a_range_that_waits_needs_no_read(coordinator, cloud):
+    entity, sent = await fell_back(coordinator, cloud)
+    cloud.read_error = KumoCloudConnectionError("failed")
+    fan = asyncio.ensure_future(entity.device.send_command({"fanSpeed": "low"}))
+    call = await set_range(cloud, entity)
+    await cloud.run(3)
+    assert fan.exception() is None and call.exception() is None
+    cloud.read_error = None
+    await cloud.run(130)
+    (fan_at, fan_sent), (range_at, range_sent) = [p for p in cloud.posts if p[0] > sent]
+    assert fan_sent == {"fanSpeed": "low"}
+    assert range_sent == {"operationMode": "auto", "spHeat": 16.5, "spCool": 25}
+    assert range_at - fan_at >= 100  # The wait starts again after a fan command.
+
+
+async def test_a_range_that_waits_needs_no_read_yet(coordinator, cloud):
+    entity, sent = await fell_back(coordinator, cloud)
+    cloud.read_error = KumoCloudConnectionError("failed")
+    reads = len(cloud.reads)
+    call = await set_range(cloud, entity)
+    assert call.exception() is None and len(cloud.reads) == reads
+    cloud.read_error = None
+    await cloud.run(110)
+    assert cloud.posts[-1][1] == {"operationMode": "auto", "spHeat": 16.5, "spCool": 25}
+
+
+async def test_a_refused_range_does_not_take_a_newer_call_with_it(
+    coordinator, cloud, monkeypatch, api
+):
+    """Cool from the app is pushed while the unit is read, and gets its own setpoint."""
+    entity, _ = await fell_back(coordinator, cloud)
+    await cloud.run(110)
+    posts = len(cloud.posts)
+    gate = asyncio.Event()
+
+    async def slow(*args, **kwargs):
+        await gate.wait()
+        return await cloud.get(*args, **kwargs)
+
+    monkeypatch.setattr(api, "get_device_details", slow)
+    first = await set_range(cloud, entity)
+    cloud.report(cloud.t, 17, 22, mode="cool")
+    coordinator.apply_push_update(LIVING, {
+        "operationMode": "cool", "power": 1, "spCool": 22,
+        "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+    })
+    assert entity.hvac_mode == "cool"
+    second = asyncio.ensure_future(entity.async_set_temperature(temperature=73))
+    await cloud.run(1)
+    gate.set()
+    await cloud.run(8)
+    assert "meant for heat_cool" in str(first.exception())
+    assert second.exception() is None
+    assert [c for _, c in cloud.posts[posts:]] == [{"spHeat": 17, "spCool": 23}]
+
+
+@pytest.mark.parametrize("wait", [70, 130, 170])
+async def test_a_setpoint_for_the_mode_shown_is_not_refused(coordinator, cloud, wait):
+    """Cool from the app after a turn-on: a cool setpoint is not a heat_cool one."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)
+    cloud.report(sent + 60, 17, 22, mode="cool")
+    await cloud.run(60)
+    await coordinator.async_refresh_device(LIVING)
+    entity = KumoCloudClimate(device)
+    entity.hass = coordinator.hass
+    assert entity.hvac_mode == "cool"
+    await cloud.run(wait - 65)
+    posts = len(cloud.posts)
+    call = asyncio.ensure_future(entity.async_set_temperature(temperature=73))
+    await cloud.run(3)
+    assert call.exception() is None
+    assert [c for _, c in cloud.posts[posts:]] == [{"spHeat": 17, "spCool": 23}]
+
+
+@pytest.mark.parametrize("answer", ["none", "no mode"])
+async def test_a_range_is_refused_if_the_unit_can_not_be_read(coordinator, cloud, answer):
+    """It may have been turned off since the last read."""
+    entity, _ = await fell_back(coordinator, cloud)
+    await cloud.run(110)
+    posts = len(cloud.posts)
+    if answer == "none":
+        cloud.read_error = KumoCloudConnectionError("failed")
+    else:
+        cloud.report(cloud.t, None, None, mode=None, power=None)
+    call = await set_range(cloud, entity)
+    assert "could not be read" in str(call.exception())
+    assert len(cloud.posts) == posts
+
+
+async def test_an_off_asked_for_during_the_read_takes_the_range_along(
+    coordinator, cloud, monkeypatch, api
+):
+    entity, _ = await fell_back(coordinator, cloud)
+    await cloud.run(110)
+    posts = len(cloud.posts)
+    gate = asyncio.Event()
+
+    async def slow(*args, **kwargs):
+        await gate.wait()
+        return {**await cloud.get(*args, **kwargs), "operationMode": "off", "power": 0}
+
+    monkeypatch.setattr(api, "get_device_details", slow)
+    call = await set_range(cloud, entity)
+    await cloud.send(entity.device, {"operationMode": "off"}, ())
+    gate.set()
+    await cloud.run(8)
+    assert call.done() and call.exception() is None
+    assert [c for _, c in cloud.posts[posts:]] == [
+        {"operationMode": "off", "spHeat": 16.5, "spCool": 25}
+    ]
+
+
+@pytest.mark.parametrize("fell_back_first", [False, True])
+async def test_the_same_setpoints_right_after_a_turn_on(coordinator, cloud, fell_back_first):
+    """A report just after the turn-on can be from before it: they wait, the cloud refuses
+    them until the unit is on. An off after it had fallen back to cool is someone's."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    if fell_back_first:
+        cloud.report(sent + 3, 17, 24.5, mode="cool")
+        cloud.report(sent + 9, 17, 24.5, mode="off", power=0)
+    else:
+        cloud.report(sent + 3, 17, 24.5, mode="off", power=0)
+    await cloud.run(8)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.run(4)
+    posts = len(cloud.posts)
+    call = await cloud.send(device, {"spHeat": 17, "spCool": 24.5})
+    await cloud.run(4)
+    assert (call.exception() is None) is not fell_back_first
+    assert len(cloud.posts) == posts
+    if not fell_back_first:
+        cloud.report(cloud.t, 17, 24.5)
+        cloud.report(sent + 30, 17, 24.5)
+        await cloud.run(20)
+        assert [c for _, c in cloud.posts[posts:]] == [{"spHeat": 17, "spCool": 24.5}]
+
+
+async def test_a_range_goes_with_the_mode_after_one_more_read(coordinator, cloud):
+    entity, _ = await fell_back(coordinator, cloud)
+    await cloud.run(110)
+    reads = len(cloud.reads)
+    call = await set_range(cloud, entity)
+    assert call.exception() is None
+    assert cloud.posts[-1][1] == {"operationMode": "auto", "spHeat": 16.5, "spCool": 25}
+    assert cloud.reads[reads] <= cloud.posts[-1][0]
+
+
+@pytest.mark.parametrize("where", ["app", "app, not seen yet", "not read", "Home Assistant"])
+async def test_an_off_while_the_request_waits_stops_the_added_mode(
+    coordinator, cloud, monkeypatch, api, where
+):
+    """The request can wait for the rate limit or a new token."""
+    entity, _ = await fell_back(coordinator, cloud)
+    await cloud.run(110)
+    posts = len(cloud.posts)
+    gate = asyncio.Event()
+
+    async def waits(serial, commands, still_wanted=None):
+        await gate.wait()
+        if still_wanted is not None and not await still_wanted():
+            raise CommandSuperseded("No longer wanted")
+        return await cloud.post(serial, commands)
+
+    monkeypatch.setattr(api, "send_command", waits)
+    call = await set_range(cloud, entity)
+    if where == "app":
+        coordinator.apply_push_update(LIVING, {
+            "operationMode": "off", "power": 0,
+            "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+        })
+    elif where == "app, not seen yet":  # Austin, 2026-12-26 22:15:55 UTC: 3 s before it went out.
+        await cloud.run(7)
+        cloud.report(cloud.t, 17, 24.5, mode="off", power=0)
+        await cloud.run(3)
+    elif where == "not read":
+        await cloud.run(10)
+        cloud.read_error = KumoCloudConnectionError("failed")
+    else:
+        await cloud.send(entity.device, {"operationMode": "off"}, ())
+    gate.set()
+    await cloud.run(8)
+    assert ("not be read" if where == "not read" else "meant for heat_cool") in str(call.exception())
+    assert [c for _, c in cloud.posts[posts:]] == (
+        [{"operationMode": "off"}] if where == "Home Assistant" else []
+    )
+
+
+@pytest.mark.parametrize(
+    ("then", "sent"),
+    [
+        ("off in the app", False), ("off in the app, pushed", False),
+        ("off before the call", True), ("still running", True), ("not read", True),
+        ("cool in the app", True),
+    ],
+)
+async def test_a_mode_that_waited_does_not_undo_a_newer_off(
+    coordinator, cloud, monkeypatch, api, then, sent
+):
+    """A mode asked for here waits, as for the rate limit. An off made elsewhere after it wins."""
+    device = await start(coordinator, cloud, mode="cool")
+    await cloud.run(10)
+    if then == "off before the call":  # No read showed it yet. The call here is newer.
+        cloud.report(cloud.t, 18, 24, mode="off", power=0)
+        await cloud.run(3)
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"operationMode": "heat"})
+    await cloud.run(5)
+    if then.startswith("off in the app"):
+        cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    elif then == "cool in the app":
+        cloud.report(cloud.t, 18, 22, mode="cool")
+    elif then == "not read":
+        cloud.read_error = KumoCloudConnectionError("failed")
+    if then == "off in the app, pushed":
+        coordinator.apply_push_update(LIVING, {
+            "operationMode": "off", "power": 0,
+            "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+        })
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert [c["operationMode"] for _, c in cloud.posts] == (["heat"] if sent else [])
+    if not sent:
+        assert "turned off elsewhere" in str(call.exception())
+        assert device.device_data["power"] == 0
+
+
+async def test_a_fan_change_with_a_mode_that_is_dropped_is_not_sent_forever(
+    coordinator, cloud, monkeypatch, api
+):
+    device = await start(coordinator, cloud, mode="cool")
+    await cloud.send(device, {"fanSpeed": "low"}, ())
+    calls = [  # Both wait for the gap between requests, and go out as one.
+        await cloud.send(device, {"operationMode": "heat"}),
+        await cloud.send(device, {"fanSpeed": "quiet"}, ()),
+    ]
+    gate, posts = gated(cloud, monkeypatch, api), len(cloud.posts)
+    await cloud.run(4)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(4)
+    gate.set()
+    await cloud.run(4)
+    assert "turned off elsewhere" in str(calls[0].exception())
+    assert calls[1].exception() is None
+    assert [c for _, c in cloud.posts[posts:]] == [{"fanSpeed": "quiet"}]
+
+
+async def test_a_unit_that_was_off_is_turned_on_after_a_wait(
+    coordinator, cloud, monkeypatch, api
+):
+    """A routine report gives the same off a newer date."""
+    device = await start(coordinator, cloud, mode="off")
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"operationMode": "auto"})
+    await cloud.run(5)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert call.exception() is None and cloud.posts[-1][1]["operationMode"] == "auto"
+
+
+@pytest.mark.parametrize("cut_off", [False, True])
+async def test_a_mode_behind_an_off_from_here_goes_out(
+    coordinator, cloud, monkeypatch, api, cut_off
+):
+    """The off is dated after the call behind it, but it is this side's own."""
+    device = await start(coordinator, cloud, mode="cool")
+    gate = gated(cloud, monkeypatch, api)
+    if cut_off:
+        api.send_results = [KumoCloudUncertainError("timed out")]
+    await cloud.send(device, {"operationMode": "off"}, ())
+    call = await cloud.send(device, {"operationMode": "heat"})
+    await cloud.run(8)
+    gate.set()
+    await cloud.run(0.4)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(12)
+    assert call.exception() is None and cloud.posts[-1][1]["operationMode"] == "heat"
+
+
+async def test_a_mode_right_after_a_turn_on_is_not_taken_for_undoing_an_off(
+    coordinator, cloud, monkeypatch, api
+):
+    """In 28 of 156 turn-ons the next report still said off."""
+    device = await start(coordinator, cloud, mode="off")
+    await cloud.send(device, {"operationMode": "cool"})
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"operationMode": "heat"})
+    await cloud.run(7)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert call.exception() is None
+    assert [c["operationMode"] for _, c in cloud.posts] == ["cool", "heat"]
+
+
+async def test_off_and_on_again_within_seconds(coordinator, cloud):
+    """A push from before the off takes its place, and the unit's own off report is
+    dated after the turn-on, which only waits for the gap."""
+    device = await start(coordinator, cloud, mode="cool")
+    await cloud.send(device, {"operationMode": "off"}, ())
+    await cloud.run(1)
+    coordinator.apply_push_update(LIVING, {
+        "operationMode": "cool", "power": 1,
+        "updatedAt": datetime.fromtimestamp(cloud.wall + cloud.t, UTC).isoformat(),
+    })
+    call = await cloud.send(device, {"operationMode": "heat"})
+    await cloud.run(2)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.run(5)
+    assert call.exception() is None
+    assert [c["operationMode"] for _, c in cloud.posts] == ["off", "heat"]
+
+
+async def test_an_older_turn_on_is_not_shown_over_the_off_that_dropped_a_mode(
+    coordinator, cloud, monkeypatch, api
+):
+    device = await start(coordinator, cloud, mode="cool")
+    await cloud.send(device, {"operationMode": "heat"})
+    cloud.report(cloud.t + 1, 18, 24, mode="heat")
+    await cloud.run(3)
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"operationMode": "cool"})
+    await cloud.run(7)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(1)
+    assert "turned off elsewhere" in str(call.exception())
+    assert device.device_data["power"] == 0 and LIVING not in coordinator._checks
+
+
+async def test_a_repair_that_waited_does_not_undo_an_off_not_seen_yet(
+    coordinator, cloud, monkeypatch, api
+):
+    """The check sends heat_cool again to a unit that fell back to cool; that request waits."""
+    entity, sent = await fell_back(coordinator, cloud)
+    gate, posts = gated(cloud, monkeypatch, api), len(cloud.posts)
+    await cloud.run(sent + 185 - cloud.t)
+    assert coordinator._deliveries
+    cloud.report(cloud.t, 17, 24.5, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(300)
+    await coordinator.async_refresh_device(LIVING)
+    assert len(cloud.posts) == posts and entity.hvac_mode == "off"
+
+
+@pytest.mark.parametrize("cut_off", [False, True])
+async def test_an_off_soon_after_a_change_between_running_modes_wins(
+    coordinator, cloud, monkeypatch, api, cut_off
+):
+    """Only after a turn-on can a late report still say off."""
+    device = await start(coordinator, cloud, mode="cool")
+    gate = gated(cloud, monkeypatch, api)
+    if cut_off:
+        api.send_results = [KumoCloudUncertainError("timed out")]
+    await cloud.send(device, {"operationMode": "heat"})
+    call = await cloud.send(device, {"operationMode": "auto"})
+    gate.set()
+    await cloud.run(1)
+    gate.clear()
+    posts = len(cloud.posts)
+    await cloud.run(8)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert "turned off elsewhere" in str(call.exception())
+    assert len(cloud.posts) == posts
+
+
+async def test_an_off_from_here_clears_a_mode_that_still_waits(
+    coordinator, cloud, monkeypatch, api
+):
+    device = await start(coordinator, cloud, mode="off")
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"operationMode": "auto"})
+    await cloud.run(5)
+    off = await cloud.send(device, {"operationMode": "off"}, ())
+    gate.set()
+    await cloud.run(8)
+    assert "after this was asked for" in str(call.exception()) and off.exception() is None
+    assert [c for _, c in cloud.posts] == [{"operationMode": "off"}]
+
+
+async def test_an_off_from_here_during_the_read_clears_the_mode_too(
+    coordinator, cloud, monkeypatch, api
+):
+    device = await start(coordinator, cloud, mode="cool")
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"operationMode": "heat"})
+    await cloud.run(8)
+    answer = asyncio.Event()
+
+    async def slow(*args, **kwargs):
+        await answer.wait()
+        return await cloud.get(*args, **kwargs)
+
+    monkeypatch.setattr(api, "get_device_details", slow)
+    gate.set()
+    await cloud.run(1)
+    off = await cloud.send(device, {"operationMode": "off"}, ())
+    answer.set()
+    await cloud.run(8)
+    assert "after this was asked for" in str(call.exception()) and off.exception() is None
+    assert [c for _, c in cloud.posts] == [{"operationMode": "off"}]
+
+
+async def test_an_off_that_never_went_out_excuses_no_later_one(
+    coordinator, cloud, monkeypatch, api
+):
+    """Replaced by heat in one request, which is then cut off."""
+    device = await start(coordinator, cloud, mode="cool")
+    await cloud.send(device, {"fanSpeed": "low"}, ())
+    await cloud.send(device, {"operationMode": "off"}, ())
+    await cloud.send(device, {"operationMode": "heat"})
+    gate = gated(cloud, monkeypatch, api)
+    api.send_results = [KumoCloudUncertainError("timed out")]
+    await cloud.run(4)
+    call = await cloud.send(device, {"operationMode": "auto"})
+    gate.set()
+    await cloud.run(1)
+    gate.clear()
+    await cloud.run(7)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert "turned off elsewhere" in str(call.exception())
+
+
+async def test_a_unit_the_read_found_running_was_not_turned_on_from_here(
+    coordinator, cloud, monkeypatch, api
+):
+    """Off when heat was asked for, then turned on in the app. An off after that is someone's."""
+    device = await start(coordinator, cloud, mode="off")
+    gate = gated(cloud, monkeypatch, api)
+    await cloud.send(device, {"operationMode": "heat"})
+    await cloud.run(5)
+    cloud.report(cloud.t, 18, 24, mode="cool")
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(0.4)
+    gate.clear()
+    assert [c["operationMode"] for _, c in cloud.posts] == ["heat"]
+    assert not coordinator._checks[LIVING].known_off
+    call = await cloud.send(device, {"operationMode": "auto"})
+    await cloud.run(7)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert "turned off elsewhere" in str(call.exception())
+    assert len(cloud.posts) == 1
+
+
+async def test_an_off_after_a_turn_on_that_was_still_out_wins(
+    coordinator, cloud, monkeypatch, api
+):
+    """Off when the second mode was asked for. The first one turned the unit on since."""
+    device = await start(coordinator, cloud, mode="off")
+    gate = gated(cloud, monkeypatch, api)
+    await cloud.send(device, {"operationMode": "heat"})
+    call = await cloud.send(device, {"operationMode": "cool"})
+    gate.set()
+    await cloud.run(1)
+    gate.clear()
+    await cloud.run(3)
+    cloud.report(cloud.t, 18, 24, mode="heat")
+    await cloud.run(1)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.run(6)
+    cloud.report(cloud.t, 18, 24, mode="off", power=0)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert "turned off elsewhere" in str(call.exception())
+    assert [c["operationMode"] for _, c in cloud.posts] == ["heat"]
+
+
+async def test_a_unit_that_left_during_the_read_gets_nothing(
+    coordinator, cloud, monkeypatch, api
+):
+    device = await start(coordinator, cloud, mode="cool")
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"operationMode": "heat"})
+    await cloud.run(8)
+
+    async def gone(*_, **__):
+        coordinator.zones = []
+        raise KumoCloudConnectionError("failed")
+
+    monkeypatch.setattr(api, "get_device_details", gone)
+    gate.set()
+    await cloud.run(4)
+    assert "left the account" in str(call.exception()) and not cloud.posts
+
+
+async def test_a_mode_that_did_not_wait_goes_out_without_a_read(coordinator, cloud):
+    device = await start(coordinator, cloud, mode="cool")
+    await cloud.run(50)
+    cloud.reads.clear()
+    await cloud.send(device, {"operationMode": "heat"})
+    assert cloud.posts and not cloud.reads
+
+
+async def test_a_copy_of_the_turn_on_with_power_off_is_no_off(coordinator, cloud):
+    """Seen for the first time after the 30 s; later the cloud takes it back."""
+    device = await turned_on(coordinator, cloud)
+    sent, posts = cloud.posts[-1][0], len(cloud.posts)
+    cloud.read_error = KumoCloudConnectionError("failed")
+    copied = datetime.fromtimestamp(cloud.wall + sent + 0.1, UTC).isoformat()
+    cloud.report(
+        sent + 0.1, 17, 24.5, mode="auto", power=0, updatedAt=copied,
+        realValues={"operationMode": "off"},
+    )
+    cloud.report(sent + 150, 17, 24.5, mode="off", power=0, updatedAt=copied)
+    await cloud.run(40)
+    cloud.read_error = None
+    for _ in range(31):
+        await coordinator.async_refresh_device(LIVING)
+        assert device.device_data["power"] == 1
+        await cloud.run(5)
+    assert [c["operationMode"] for _, c in cloud.posts[posts:]] == ["auto"]
+
+
+async def test_an_off_seen_after_the_turn_on_ends_the_watch_on_it(coordinator, cloud):
+    """Then on again in cool, on the same setpoints: someone's choice, both."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 3, 17, 24.5)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)
+    cloud.report(sent + 60, 17, 24.5, mode="off", power=0)
+    cloud.report(sent + 70, 17, 24.5, mode="cool")
+    posts = len(cloud.posts)
+    for _ in range(60):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+    assert len(cloud.posts) == posts
+    assert device.device_data["operationMode"] == "cool"
+
+
+async def off_after_the_turn_on(coordinator, cloud, how="turn on") -> tuple:
+    """Austin 2026-12-25: the cloud's copy with a new updatedAt, then a report from
+    before the turn-on. A range follows 5 s after it."""
+    if how == "turn on":
+        device = await turned_on(coordinator, cloud)
+    else:
+        device = await start(coordinator, cloud, 17, 24.5)
+        if how == "after a range":  # So that the off is being checked.
+            await cloud.send(device, {"spHeat": 17, "spCool": 24.5})
+            await cloud.run(20)
+        await cloud.send(device, {"operationMode": "off"}, ())
+        cloud.report(cloud.t + 2, 17, 24.5, mode="off", power=0)
+        await cloud.run(9.6)
+        await cloud.send(device, {"operationMode": "auto", "spHeat": 17, "spCool": 24.5})
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 0.1, 17, 24.5, mode="auto", power=1)
+    await cloud.run(1)
+    await coordinator.async_refresh_device(LIVING)
+    cloud.report(sent + 1.4, 17, 24.5, mode="off", power=0)
+    await cloud.run(2)
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator.devices[LIVING]["power"] == 0
+    assert device.device_data["power"] == 1
+    return device, sent, len(cloud.posts)
+
+
+@pytest.mark.parametrize("wanted", [Y, {"spHeat": 17, "spCool": 24.5}])
+async def test_a_range_waits_for_a_unit_that_still_reports_off(coordinator, cloud, wanted):
+    device, sent, posts = await off_after_the_turn_on(coordinator, cloud)
+    call = await cloud.send(device, wanted)
+    await cloud.run(2)
+    assert call.done() and call.exception() is None and len(cloud.posts) == posts
+    assert shown(device) == tuple(wanted.values())
+    cloud.report(sent + 6.5, 17, 24.5)
+    cloud.report(sent + 30, 17, 24.5)
+    await cloud.run(40)
+    assert [c for _, c in cloud.posts[posts:]] == [wanted]
+
+
+@pytest.mark.parametrize("how", ["with a range", "after a range"])
+async def test_a_range_waits_however_the_unit_was_turned_on(coordinator, cloud, how):
+    device, sent, posts = await off_after_the_turn_on(coordinator, cloud, how)
+    await cloud.send(device, Y)
+    await cloud.run(2)
+    assert len(cloud.posts) == posts
+    cloud.report(sent + 6.5, 17, 24.5)
+    cloud.report(sent + 30, 17, 24.5)
+    await cloud.run(40)
+    assert [c for _, c in cloud.posts[posts:]] == [Y]
+
+
+async def test_a_range_for_a_unit_that_stays_off_is_not_sent(coordinator, cloud, caplog):
+    """Off in the app right after the turn-on looks the same until it stays."""
+    device, sent, posts = await off_after_the_turn_on(coordinator, cloud)
+    await cloud.send(device, Y)
+    await cloud.run(40)
+    assert len(cloud.posts) == posts and "was not sent" in caplog.text
+    assert device.device_data["power"] == 0
+
+
+@pytest.mark.parametrize("copy_seen", [True, False])
+async def test_an_off_that_stays_ends_the_watch_on_the_turn_on(
+    coordinator, cloud, copy_seen
+):
+    """Off in the app before the unit said it was on, then on again there, in cool."""
+    if copy_seen:
+        device, sent, posts = await off_after_the_turn_on(coordinator, cloud)
+    else:
+        device = await turned_on(coordinator, cloud)
+        sent, posts = cloud.posts[-1][0], len(cloud.posts)
+        cloud.report(sent + 0.8, 17, 24.5, mode="off", power=0)
+    await cloud.run(35)
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["power"] == 0
+    cloud.report(sent + 60, 17, 24.5, mode="cool")
+    for _ in range(50):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+        assert device.device_data["operationMode"] == (
+            "off" if cloud.t < sent + 60 else "cool"
+        )
+    assert len(cloud.posts) == posts
+
+
+async def test_a_unit_that_reported_off_first_is_still_put_back_in_heat_cool(
+    coordinator, cloud
+):
+    device, sent, posts = await off_after_the_turn_on(coordinator, cloud)
+    cloud.report(sent + 6.5, 17, 24.5)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)
+    cloud.report(sent + 26, 17, 24.5, mode="cool")
+    await cloud.run(20)
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["operationMode"] == "auto"
+    await cloud.run(180)
+    assert [c["operationMode"] for _, c in cloud.posts[posts:]] == ["auto"]
+
+
+async def refused_after_a_turn_on(coordinator, cloud, answers: int) -> tuple:
+    """Turned on in cool, and a fan call 6 s later that the cloud refuses at first."""
+    device = await start(coordinator, cloud, 17, 24.5, mode="off")
+    cloud.report(0.2, 17, 24.5, mode="off", power=0)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.send(device, {"operationMode": "cool"})
+    await cloud.run(5.6)
+    coordinator.api.send_results[:] = [KumoCloudRefusedError("HTTP error: 400")] * answers
+    return device, await cloud.send(device, {"fanSpeed": "low"}, ())
+
+
+async def test_a_command_refused_right_after_a_turn_on_is_tried_again(coordinator, cloud):
+    _, call = await refused_after_a_turn_on(coordinator, cloud, 1)
+    assert not call.done()
+    await cloud.run(8)
+    assert call.exception() is None
+    assert [c for _, c in cloud.posts[1:]] == [{"fanSpeed": "low"}]
+
+
+async def test_a_command_refused_for_longer_fails(coordinator, cloud):
+    _, call = await refused_after_a_turn_on(coordinator, cloud, 9)
+    await cloud.run(15)
+    assert "400" in str(call.exception()) and len(cloud.posts) == 1
+    assert len(coordinator.api.send_results) == 7  # tried twice
+
+
+@pytest.mark.parametrize(
+    "commands", [{"operationMode": "heat"}, {"fanSpeed": "low"}], ids=["mode", "after off"]
+)
+async def test_not_every_refused_command_is_tried_again(coordinator, cloud, commands):
+    """A mode is not refused for a unit being off, and an off is not a turn-on."""
+    device, call = await refused_after_a_turn_on(coordinator, cloud, 0)
+    await cloud.run(6)
+    if "fanSpeed" in commands:
+        await cloud.send(device, {"operationMode": "off"}, ())
+        await cloud.run(5)
+    else:
+        await cloud.send(device, {"operationMode": "cool"})
+        await cloud.run(5)
+    coordinator.api.send_results[:] = [KumoCloudRefusedError("HTTP error: 400")] * 2
+    call = await cloud.send(device, commands, ())
+    await cloud.run(1)
+    assert "400" in str(call.exception()) and len(coordinator.api.send_results) == 1
+
+
+async def test_a_command_is_not_tried_again_after_a_shutdown(coordinator, cloud):
+    _, call = await refused_after_a_turn_on(coordinator, cloud, 1)
+    coordinator._shut_down = True
+    await cloud.run(8)
+    assert call.done() and call.exception() is not None and len(cloud.posts) == 1
+
+
+async def test_a_command_is_not_tried_again_for_a_unit_that_left(coordinator, cloud, api):
+    _, call = await refused_after_a_turn_on(coordinator, cloud, 1)
+    api.zones = []
+    await coordinator._async_update_data()
+    await cloud.run(8)
+    assert call.done() and len(cloud.posts) == 1
+
+
+async def test_off_does_not_wait_for_a_command_that_is_tried_again(coordinator, cloud):
+    device, call = await refused_after_a_turn_on(coordinator, cloud, 1)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    await cloud.run(1)
+    assert "400" in str(call.exception())
+    await cloud.run(5)
+    assert [c for _, c in cloud.posts[1:]] == [{"operationMode": "off"}]
+
+
+async def test_a_waiting_range_does_not_replace_a_mode_chosen_elsewhere(
+    coordinator, cloud, caplog
+):
+    """Turned on in the app with its own setpoint, after the cloud dropped our turn-on."""
+    device = await turned_on(coordinator, cloud)
+    at = cloud.t
+    took = datetime.fromtimestamp(cloud.wall + at, UTC).isoformat()
+    off = {"mode": "off", "power": 0, "updatedAt": took}
+    cloud.report(at, 17, 24.5, **{**off, "mode": "auto"}, realValues={"operationMode": "off"})
+    await cloud.run(1)
+    await coordinator.async_refresh_device(LIVING)
+    cloud.report(at + 2, 17, 24.5, **off)
+    await cloud.run(5)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.send(device, X)
+    posts = len(cloud.posts)
+    cloud.report(at + 40, 17, 22, mode="cool")
+    for _ in range(60):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+    assert len(cloud.posts) == posts and "was not sent" in caplog.text
+    assert (device.device_data["operationMode"], *shown(device)) == ("cool", 17, 22)
+
+
+async def test_a_running_mode_the_cloud_still_holds_is_read_late_enough(coordinator, cloud):
+    """Unlike an off it leaves updatedAt alone, so its copy looks like an old record."""
+    device = await start(coordinator, cloud, 18, 24)
+    await cloud.send(device, X)
+    cloud.report(5, 17, 25)
+    await cloud.run(107)
+    await coordinator.async_refresh_device(LIVING)
+    at = cloud.t + 0.1
+    before = datetime.fromtimestamp(cloud.wall + 5, UTC).isoformat()
+    cloud.report(
+        at, 17, 25, mode="cool", updatedAt=before, realValues={"operationMode": "autoCool"}
+    )
+    cloud.report(at + 151, 17, 25, updatedAt=before)
+    await cloud.send(device, {"operationMode": "cool"}, ())
+    for _ in range(35):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+    assert [c["operationMode"] for _, c in cloud.posts[1:]] == ["cool", "cool"]
+
+
+async def test_a_mode_undone_late_is_read_after_the_cloud_gave_up(coordinator, cloud):
+    """An off 100 s after a heat_cool command is first read after 30 s. A command the
+    cloud still holds then is read again once the cloud cannot hold it any more."""
+    device = await start(coordinator, cloud, 18, 24)
+    await cloud.send(device, X)
+    cloud.report(5, 17, 25)
+    await cloud.run(100)
+    await coordinator.async_refresh_device(LIVING)
+    at = cloud.t + 0.1
+    copied = datetime.fromtimestamp(cloud.wall + at, UTC).isoformat()
+    cloud.report(
+        at, 17, 25, mode="off", power=0, updatedAt=copied,
+        realValues={"operationMode": "autoCool", "power": 1},
+    )
+    cloud.report(at + 151, 17, 25, mode="autoCool", updatedAt=copied)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    await cloud.run(175)
+    assert [c["operationMode"] for _, c in cloud.posts[1:]] == ["off", "off"]

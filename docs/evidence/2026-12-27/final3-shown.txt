@@ -1,0 +1,3 @@
+second_floor: 85 states, 20 trials, 0 jumps in 0 trials, 0 s in all
+primary_bedroom: 88 states, 20 trials, 0 jumps in 0 trials, 0 s in all
+living_kitchen: 85 states, 20 trials, 0 jumps in 0 trials, 0 s in all

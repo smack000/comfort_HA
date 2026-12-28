@@ -64,6 +64,15 @@ class Hold:
     restarted: bool = False
     matched: bool = False
     off_target: bool = False
+    # Its request was cut off: the setpoints may never have reached the cloud. They are
+    # waited for, but never shown or sent for a key to keep; the last ones the cloud
+    # took are (`accepted`).
+    uncertain: bool = False
+    accepted: Hold | None = None
+    # Setpoints from longer ago that a late report can still bring back for a moment.
+    older: dict[str, list[float]] = field(default_factory=dict)
+    # The settle check behind it has ended: what the unit reports is shown.
+    judged: bool = False
     # A read failed: no more reads, the cap decides.
     read_failed: bool = False
 
@@ -147,28 +156,39 @@ class Hold:
 
     def follow(self, before: Hold) -> None:
         """Take over what may still come back from the command before this one."""
+        if self.uncertain:
+            self.accepted = before.accepted if before.uncertain else before
+        self.older = before.older
         self.add_stale(before.target, before.sent + STALE_FOR)
         for key, values in before.stale.items():
             for value, until in values:
                 self.add_stale({key: value}, until)
 
-    def overlay(self, record: dict[str, Any], busy: set[str], now: float) -> None:
+    def overlay(
+        self, record: dict[str, Any], busy: set[str], now: float, older: bool = False
+    ) -> None:
         """Show the setpoint sent over one a late report brought back.
 
         A key to keep takes its value from the record when a request is built: it
         must not be an older command's. Any other value is someone else's change
-        and stays. Not for keys a pending command sets (`busy`).
+        and stays. Not for keys a pending command sets (`busy`). `older`: over
+        setpoints from longer ago too.
         """
+        if self.uncertain:
+            if self.accepted is not None:
+                self.accepted.overlay(record, busy, now, older)
+            return
         if commanded_mode(record) != "auto":
             return
         for key, target in self.target.items():
             value = record.get(key)
+            known = [v for v, until in self.stale.get(key, []) if now < until]
+            if older and now < self.sent + STALE_FOR:
+                known += self.older.get(key, [])
             if (
                 key not in busy
                 and _number(value)
-                and any(
-                    _same(value, v) for v, until in self.stale.get(key, []) if now < until
-                )
+                and any(_same(value, v) for v in known)
             ):
                 record[key] = target
 

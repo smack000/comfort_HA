@@ -7,7 +7,7 @@ import logging
 import statistics
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
 from typing import Any
@@ -40,6 +40,14 @@ class KumoCloudAuthError(KumoCloudError):
 
 class KumoCloudConnectionError(KumoCloudError):
     """Connection error."""
+
+
+class CommandSuperseded(KumoCloudError):
+    """A command was not sent: it was no longer wanted when its turn came."""
+
+
+class KumoCloudRefusedError(KumoCloudConnectionError):
+    """The cloud answered 400: it does not take this request, and did nothing with it."""
 
 
 class KumoCloudUncertainError(KumoCloudConnectionError):
@@ -265,11 +273,14 @@ class KumoCloudAPI:
         *,
         once: bool = False,
         timeout: float = 30,
+        still_wanted: Callable[[], Awaitable[bool]] | None = None,
     ) -> dict[str, Any]:
         """Make an authenticated request to the API.
 
         `once` gives up at the first timeout or 429 instead of waiting minutes
         to try again: for a read whose caller has its own next step.
+        `still_wanted` is asked right before each try, which can be a minute after
+        the call: after a new token, or a wait for the rate limit. It may read the unit.
         """
         url = f"{self.base_url}/{API_VERSION}{endpoint}"
 
@@ -283,6 +294,8 @@ class KumoCloudAPI:
             if attempt and self.closed:
                 # The integration shut down during the token refresh.
                 raise KumoCloudConnectionError("Shut down")
+            if still_wanted is not None and not await still_wanted():
+                raise CommandSuperseded("No longer wanted")
             headers = {
                 "x-app-version": API_APP_VERSION,
                 "Authorization": f"Bearer {self.access_token}",
@@ -348,7 +361,8 @@ class KumoCloudAPI:
                         # request, a command least of all.
                         raise KumoCloudConnectionError("Shut down") from err
                     continue
-                raise KumoCloudConnectionError(f"HTTP error: {err.status}") from err
+                refused = KumoCloudRefusedError if err.status == 400 else KumoCloudConnectionError
+                raise refused(f"HTTP error: {err.status}") from err
             except aiohttp.ClientConnectorError as err:
                 # DNS failure, refused connection, TLS: nothing was sent.
                 raise KumoCloudConnectionError(f"Connection error: {err}") from err
@@ -434,8 +448,13 @@ class KumoCloudAPI:
             raise
 
     async def send_command(
-        self, device_serial: str, commands: dict[str, Any]
+        self,
+        device_serial: str,
+        commands: dict[str, Any],
+        still_wanted: Callable[[], Awaitable[bool]] | None = None,
     ) -> dict[str, Any]:
         """Send command to device."""
         data = {"deviceSerial": device_serial, "commands": commands}
-        return await self._request("POST", "/devices/send-command", data)
+        return await self._request(
+            "POST", "/devices/send-command", data, still_wanted=still_wanted
+        )

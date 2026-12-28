@@ -10,7 +10,8 @@ send-queue rules, and the next change to them should start here.
 
 - The cloud keeps **one record per unit, written by two parties**: a command from us writes
   its values into the record at once, and every report from the unit's adapter overwrites the
-  whole record. `updatedAt` moves only with an adapter report.
+  whole record. `updatedAt` moves with an adapter report, and with a command that turns the
+  unit on or off (section 3.13).
 - So **a read right after a command shows our own command back**, not the unit. Only a
   report (`updatedAt` newer than the send) says anything about the unit.
 - **In heat_cool (Kumo Auto), reports can be stale for up to about 100 s after a command,
@@ -60,6 +61,10 @@ send-queue rules, and the next change to them should start here.
 - **Not covered: a change made in the app about 40 s after one from Home Assistant** can be
   lost the same way (2 of 3, section 3.11). Home Assistant cannot tell that from a change
   back, so it shows what the unit reports and does nothing.
+- **A fan change 25 to 36 s after a setpoint change can lose the setpoints** (7 of 33, 2026-12-26 and 27, sections 3.15
+  and 3.16). The 3-minute check sends them again.
+- **An off in the app can be hidden by the cloud's copy of a command sent just after it**, and looks like a dropped turn-on
+  when that copy is taken back (section 3.15). An off is undone only if the unit was already off when the command went out.
 
 ## 1. What the cloud record is
 
@@ -114,7 +119,7 @@ from what the unit has, and a later report overwrites the record, stale or not.
 - How the adapter reaches the cloud (Austin gateway's connection table and a 4-packet
   capture, 2026-12-21 18:03 UTC): each of the three adapters holds **one long-lived TCP
   connection that it opened itself, to port 8883** (the usual MQTT-over-TLS port) on AWS
-  us-west-2 servers (`ec2-52-27-225-82`, `ec2-52-43-69-139`; two adapters share one). The
+  us-west-2 servers (two adapters share one). The
   payload is TLS (records start `17 03 03`: TLS 1.2 application data), so the content can't be
   read on the network. No inbound port is used: the cloud sends commands down this connection.
   The local API (pykumo) needs a `cryptoSerial` that `/v3/devices/{serial}/status` no longer
@@ -483,6 +488,195 @@ new setpoints; cool or heat after heat_cool.
 - **The cloud refuses a fan command to a unit that is off** with HTTP 400 (3 of 3); Home Assistant
   shows the caller the error, and the off stays.
 
+### 3.13 What Home Assistant shows, and two more kinds of loss (2026-12-22, 15:37 to 20:45 UTC)
+
+Two runs of the build after 1.6.0, which keeps showing what was sent (section 5), again through
+Home Assistant's services with a second cloud session reading every unit
+([`evidence/2026-12-22/`](evidence/2026-12-22/README.md)). `shown.py` compares the calls with every state
+the entities had: 1.6.0 showed something nobody asked for in 113 of the 153 trials of 2026-12-21
+it could judge; this build in **3 of 66**, each only when the check gave up after 180 s.
+
+**First run, 66 trials: 57 right, 2 repaired, 7 not as asked.**
+
+| Not as asked | Trials | What happened |
+|---|---|---|
+| app change 20-40 s after Home Assistant's | 4 of 6 | the known limit of section 3.11 |
+| bare heat_cool 25 s after an app change | 2 of 3 | the shown setpoints were sent; 10-24 s later the unit was back on the app's value and stayed |
+| `turn_on` 10 s after an off | 1 of 18 | **the cloud dropped it**, below |
+
+- **The dropped command** (Living & Kitchen, 17:47:10.492): the record said `auto`, power 0, with
+  `off` in `realValues`, `updatedAt` = the moment of the command, in 30 reads 5 s apart until 17:49:35.8.
+  At 17:49:41.0 it said `off` with `realValues` empty and the same `updatedAt`: **the cloud gives up on a
+  command the unit has not taken after about 150 s** (145-151 s here, once). No report ever came.
+- After an off of 4 minutes an older setpoint never stayed (0 of 9).
+
+**Second run, with both fixed: 39 trials, 38 right, 1 repaired, 0 wrong.**
+
+- The app's value came back once in 6 and stayed; the check sent Home Assistant's again after 180 s
+  and that held (Second Floor, 20:40:42).
+- `turn_on` 10 s after an off: 12 of 12 right, none dropped, so the repair of a dropped command has
+  not been seen live; a test in `test_settle.py` replays the recorded one. Both runs: 1 of 30.
+- **An off from the app 1, 5 or 15 s after a `turn_on` stayed off, 9 of 9.** At 5 and 15 s Home
+  Assistant showed it after 2-26 s. At 1 s, before the first read of the record, only when the check
+  ended, after 180 s (3 of 3): no read ever showed the `turn_on`, so it still counted as on its way.
+- Mode changes with no heat_cool command near (cool, off, and cool or off again 10 s later): 12 of
+  12 right, none dropped. These had no check in that build; every mode command has one since.
+
+Changes from the reviews came after the second run, from the review of the port to JoeQuantum's integration, and
+have run in tests only: a waiting range is kept when the unit falls out of heat_cool by itself; a
+failed `off` stops the repeat of the turn-on before it; a repair whose request waits for the rate limit
+or a new token is dropped if it is no longer called for, and never shares a request with another call; a mode chosen elsewhere after the unit had already
+fallen out of heat_cool is left alone once the 2 minutes are over; every mode command is checked for a
+drop (section 5); a push without `updatedAt`, and a record
+without setpoints, never lead to a mode being sent again (0 of 2,568 pushes and 0 of 12,210 reads that
+day).
+
+### 3.14 A late off after a turn-on, and `dry` (2026-12-25, 16:21 to 23:20 UTC)
+
+The build with every change up to then (log tag `[v13]`; the last two runs on the next one, `[v14]`),
+again through Home Assistant's services with a second cloud session reading every unit ([`evidence/2026-12-25/`](evidence/2026-12-25/README.md)). Rooms
+at 16.5 to 19 C.
+
+**First run, 51 trials: 39 right, 2 repaired, 10 not as expected.**
+
+| Not as expected | Trials | What happened |
+|---|---|---|
+| `dry` 110 s after a range | 3 of 3 | the unit left `dry` again, below |
+| off, on, and a new range 5 s later | 1 of 9 | the late off, below |
+| cool in the app, then a setpoint from Home Assistant | 4 of 9 | the unit stayed in cool; the setpoint was refused, because Home Assistant still showed heat_cool: the app's setpoint was one the unit had in the last 15 minutes (section 5) |
+| cool in the app on the same setpoints | 2 of 3 | expected to be overridden; it stayed, and showed |
+
+- **An off from the app 5, 30 or 90 s after a turn-on, then a range from Home Assistant: 9 of 9
+  stayed off**, and the range was refused.
+- **After a turn-on the unit's next report can still say off.** 28 of 156 turn-ons over the runs of
+  2026-12-22 and this day, 0.5 to 4.5 s after the call; the next report, 5 s later (once 10 s),
+  said `autoCool` every time. Usually harmless. In Living & Kitchen b12 (18:26 UTC) a range came in
+  those 5 s: the cloud refuses setpoints for a unit whose record says off (HTTP 400). 20 s later the
+  unit fell back to cool and stayed there: the check on the turn-on had taken the cloud's own copy
+  of the command (`auto`, `realValues` empty, `updatedAt` = the moment of the command) for the
+  unit's report, and so the off for someone's.
+
+**Second run, only to look at `dry`: it never stayed.** 22 of 22 over both runs, on all three
+units, counting one sent again by the check. The unit reported `dry` with `realValues` empty, and
+25 to 105 s after the command, in a new report of its own, it was back in the mode it had before: heat_cool, cool, fan only or
+off. A second `dry` 130 s after the first was undone as well. Cool and fan only, sent the same way,
+stayed (3 of 3 each). So this is not the late second application of a heat_cool command. Likely the
+indoor unit refuses `dry` in a room this cold; that is not proven, and nothing was tried in a warm
+room.
+
+**Third and fourth run, with the late off fixed: 51 trials, 48 right, 2 repaired, 1 wrong
+expectation, 0 wrong.** A range 1, 3, 5 or 8 s after a turn-on (27 trials), a fan change 3 s after
+it, an off from the app 2.5 to 5 s after it, and an off from Home Assistant behind a fan change. The
+third run stopped early on a mistake in the test script (rc 2, everything restored); the fourth ran to
+the end.
+
+- The late off came after 11 of 39 turn-ons. The ranges set then waited and went out when their
+  wait was over; none was refused.
+- **The failure of the first run came again** (Second Floor b3, 22:05 UTC): the late off, `autoCool`,
+  and 20 s later `cool`. The waiting range went out with heat_cool, came back once on older setpoints, was
+  sent again, and stayed.
+- A fan change was refused twice, sent again 5 s later, and taken.
+- Off in the app 2.5 s after a turn-on, then cool in the app on the same setpoints a minute later: the
+  unit stayed in cool, every time (7 trials).
+- The one not as expected: `turn_on` as the first call after a restart of Home Assistant chose cool,
+  as documented, not heat_cool.
+
+### 3.15 Fan changes near a range, waits, and an off nobody saw (2026-12-26, 14:19 UTC on)
+
+Six runs through Home Assistant's services with a second cloud session reading every unit
+([`evidence/2026-12-26/`](evidence/2026-12-26/README.md)), on four builds.
+
+**Main test, `[v15]`, 54 trials: 49 right, 4 repaired, 1 not as asked** (a range in the same moment as a
+fan change; lost, repaired, lost again, and the trial ended before the second repair). Heat_cool asked
+for 33 s after cool was chosen in the app: 9 of 9 right. No entity showed anything nobody asked for.
+
+**Is a setpoint change near a fan change lost? 54 trials with nothing else sent for 130 s before.**
+
+| | Lost, then repaired |
+|---|---|
+| fan 5, 15 or 30 s before the range | 0 of 30 |
+| fan 5 or 25 s after the range | 1 of 15 (25 s) |
+| range alone | 0 of 9 |
+
+So a fan change does not disturb the range after it. One after it can: in this loss, and in the one
+of the main test, the fan command went out within about 3 s of a short stale report (all of them: end of this section).
+
+**Waits.** A command can wait 10 s after a 429, or for a new token. That never happened in the Austin logs of
+2026-12-08 to 25 (about 1,450 commands), so a test build had a service that makes the next command wait. Two runs, 51
+trials. The range went out after the wait, was dropped when someone had chosen off or another mode meanwhile, and
+the fan change that shared its request still went out. When the unit left heat_cool on the setpoints it
+had, as it does by itself, the range took heat_cool along. (The rows `*_same_cool` marked `WRONG` are the test's
+mistake: the range was still held, or a read showed the app's cool on its way in `realValues`; keeping cool is right.)
+
+**The bug they found: an off in the app was undone, 2 of 6.** Living & Kitchen, UTC:
+
+| | |
+|---|---|
+| 19:49:42.550 | off in the app; the record says so at once |
+| 19:49:44.739 | the unit reports `cool`, power 1: from before the off, and the record now says that again |
+| 19:49:47.9 | a range goes out with heat_cool; nothing showed the off |
+| 19:49:49.756 | the unit reports power 0: it did turn off, and does not take heat_cool |
+| 19:52:22 | the cloud takes heat_cool back: `off`, `updatedAt` still 19:49:49.756 |
+| 19:52:48 | the check takes that for a dropped turn-on, sends it again, and the unit runs |
+
+The recorded drop of section 3.13 was a turn-on to a unit that was off. This unit was on, so the off was
+someone's. Since then only an off the unit already had counts as a dropped command (section 5).
+
+**Third run, with that fixed, off 5, 3 and 1 s before the range goes out: 22 trials.** 16 of 17 offs stayed, one of
+them after the same hidden off. The other (Second Floor b6): the range went out about 3 s after the
+off, which no read or push had shown yet, and the unit took it. It needs a 429, a unit that fell out of
+heat_cool, and an off elsewhere within those 10 s. Fixed the next day: section 3.16.
+
+**A running report soon after an off is common:** in the last two of these runs 14 of 69 offs were followed by one
+dated 0.1 to 2.5 s after it (`cool` 12 times).
+
+**Main test again, with the fixed code (`[v16]`), 22:46 UTC on, 60 trials:** 56 right, 3 repaired by the check
+(a return from cool, two ranges with a fan change 30 s after), 1 marked `WRONG` by a mistake in the test: the app's cool
+showed in Home Assistant within 3 s, so the range after it was refused and cool stayed on. Two different calls that both name
+heat_cool, close together: 6 of 6. An off in the app: 6 of 6 trials right. The entities showed
+one thing nobody asked for, for 0.07 s: the range before, when a waiting one was dropped because the app had turned the unit off.
+
+**A fan change 25 to 36 s after a range, over all three runs of the day with one:** the setpoints were lost in 4 of 24 trials
+(`range_fan25` 1 of 6, `fan_range` 3 of 12, `on_fan_range4` 0 of 6); 5 s after, 0 of 9. Three were right after
+one resend. The fourth was lost again after the resend, and the trial ended before the next one. **Limit:** the unit then
+runs on the older setpoints for 3 minutes, or 6; the entity keeps showing the ones asked for.
+
+### 3.16 The unit is read before a command that waited (2026-12-27, 14:37 UTC on)
+
+The off of Second Floor b6 above was in the cloud's record when the range went out. Nothing had shown it to Home
+Assistant. So a request that waited and can turn a unit on now reads the unit right before each try (section 5).
+
+**Forced waits of 10 s (`[v1799]`, 33 trials,
+[`evidence/2026-12-27/`](evidence/2026-12-27/README.md)): 33 right.**
+
+| What waited | Off in the app, before the send | Trials | Result |
+|---|---|---|---|
+| a range that takes heat_cool along | 5, 3 or 1 s | 15 | stayed off |
+| cool, asked for in Home Assistant | 3 or 1 s | 9 | stayed off |
+| a range, `turn_on` or cool | none | 9 | sent, and taken |
+
+In one of the 24 (Living & Kitchen b7, off 5 s before) a report from before the off hid it from the read too. The range went
+out, the unit did not take it, the cloud took its copy back after about 155 s, and the check left the unit off.
+**Limit:** the entity showed heat_cool until then.
+
+That build read before every mode that had waited 2 s. The one after it waits for 6 s if a caller named the mode: an off and a
+turn-on in Home Assistant within the 5 s gap between two commands would else cancel each other. The forced waits are longer than
+both, so the table stands for it too.
+
+**Main test with the final code (`[v17]`, released as 1.7.0, log tag `[v18]`), 16:29 UTC on, 60 trials:** 54 right, 5 repaired by the check, 1 marked `WRONG` by a
+mistake in the test. No entity showed anything nobody asked for. An off in the app: 6 of 6 right. Two calls that both
+name heat_cool: 6 of 6. The five: two ranges with a fan change 35 s after, a return from cool, a range just before an off and a
+`turn_on`, and a held range with two fan changes meanwhile. A seventh resend, between two trials, held too.
+
+**The older value can come back after a resend as well, for a while.** The three ranges with a fan change 35 s after that
+were lost (Second Floor b4, Living & Kitchen b7 and b8) were sent again after 3 minutes, went back 10 to 25 s later, and were
+right again 85 to 100 s after the resend, with nothing more sent. That is the late second application of section 4. The test
+stopped watching Second Floor 25 s before that and called it `WRONG`; the same may be true of the trials of
+2026-12-26 that ended "lost again" (section 3.15).
+
+**A fan change 25 to 36 s after a range, both days:** 7 of 33 lost (`range_fan25` 1 of 6, `fan_range` 6 of 18,
+`on_fan_range4` 0 of 9).
+
 ## 4. Working model
 
 Confidence: **confirmed** = seen directly; **likely** = fits every observation, not proven.
@@ -513,19 +707,22 @@ Open questions:
 
 - Does a stale report also change what the unit does, or only what is reported? The lost
   cases stay for minutes, so the adapter at least believes it.
-- Can a resend be lost again? Not seen in 3 tries.
+- Can a resend be lost again for good? Never seen. The older value comes back for a while (3 of 7 resends in the main test of
+  2026-12-27; 85 to 100 s after the resend it was right again, section 3.16).
 - Why did losses cluster (3 in the first 45 minutes of the break test, none in the next 33
   trials)? Probably the trial mix: those were pair trials (section 3.8).
 - Can a resend go out earlier than 180 s after the send? A read at 60 s already showed the
   final answer in 39 of 39 mode returns, but no resend that early was tried (section 3.10).
-- Is a fan or vane command close behind the setpoints applied with the old setpoints? Never
-  tried; the integration waits again after one.
+- Why does a fan command 25 s behind the setpoints sometimes lose them (7 of 33, section 3.16)? Vane
+  commands were never tried. The integration waits again after either.
 - Do only pairs that widen the range lose? All 3 daytime losses did
   (widening 8 of 18 at 20 s over both runs, narrowing 0 of 6; one-sided p = 0.06). Overnight
   every pair was a widening one.
 - What sets the timing of the stale report (8-99 s)?
 - What was the heat report of 17.5 at 21:19:21 (section 3.7): a stale report in heat after
   all, set off by the forced report, or something else? Seen once in 37 forced reports.
+
+- Does `dry` stay in a warm room? Section 3.14 is the only test of it.
 
 ## 5. What this means for the integration
 
@@ -548,11 +745,20 @@ Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claud
   - A mode set in the app or at the unit while something waits ends the wait: the setpoints are
     dropped with a WARNING, not sent into that mode. **Limit:** a setpoint changed in the app
     meanwhile is overwritten by the ones that waited.
+  - A waiting call that names heat_cool itself is dropped too, if the unit was turned off or changed after the call
+    was made (by the cloud's clock); one made after that goes out.
   - A setpoint a held call only keeps is not taken from a stale report: an older value gives way
     to the one sent; any other value (set in the app) stays.
 - **The read 1 s after a send is not a confirmation**, and neither is the first matching
-  report: a stale one can follow it. Pending commands still clear on the first matching
-  read (that is about display); the settle check is separate.
+  report: a stale one can follow it. The report right after that read can still be from before
+  the command (off, then `cool` for 5 s, then off), in any mode. So the
+  entities keep showing a value that reads show only as the cloud's copy (`updatedAt` not newer
+  than the moment the cloud took it; or the setting still in `realValues`. An off or a turn-on
+  moves `updatedAt` at once; a switch between running modes does not (11 of 11, 2026-12-22), nor
+  does a setpoint): until a report shows it, or 30 s
+  after the send (`ECHO_FOR`; the latest such flip ended 11.5 s after it). If the last report
+  still shows something else then, the unit is read once first, since pushes get lost. This is
+  for showing only (`pending.Echo`): what is sent does not use it. The settle check is separate.
 - **Settle check, heat_cool setpoints only.** A send with explicit setpoints to a unit in
   heat_cool starts it; 180 s after the last accepted send to the unit (any command), the unit's record is read with a GET (never
   the pushed state, which missed every break-test loss). It is judged only if its
@@ -560,7 +766,8 @@ Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claud
   each other, no clock comparison), it is a report (`autoHeat` / `autoCool`, and no
   `realValues` for a setpoint) and the mode is still heat_cool:
   - a setpoint on the target: done;
-  - on a value a stale report can bring back (the value held before the first send, a value
+  - on a value a stale report can bring back (the value the unit held when a command overwrote
+    it, also one set in the app or for a setpoint the call only kept, a value
     sent in the same check and replaced, setpoints a mode command carried just before, the
     unit's last heat_cool setpoints when it was not in heat_cool, those sent to it in another
     mode before the return): the setpoints are sent
@@ -569,12 +776,72 @@ Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claud
   - any other value: set elsewhere; that setpoint leaves the check.
   The pair losses ended on the FIRST command of the pair, not on the value before the pair,
   which is why replaced values count.
-- **Limit, accepted:** a person who sets a unit back to a value Home Assistant sent in the
-  last minutes looks the same as a lost command and is overridden, at most twice. No field
+- **Limit, accepted:** a person who sets a unit back to a value Home Assistant sent or
+  replaced in the last minutes looks the same as a lost command and is overridden, at most twice. No field
   separates the two.
 - **While a check runs**, the state commands are built from shows the sent setpoints over a
   stale report, so a mode change or `turn_on` within the next minutes does not copy stale
-  setpoints into a real command (it did before). The entity shows what the cloud reports.
+  setpoints into a real command (it did before). **The entity shows what was sent, not the report
+  that undid it** (since the release after 1.6.0; setpoints, mode and `off` alike), and goes back
+  to the reported state when the check gives up. What is covered is what the check would
+  send again, and any other setpoint the unit had in heat_cool in the 15 minutes before the
+  command (`RECENT_FOR`): 2026-12-22, a value from 4 minutes and two commands before came back for
+  5 s. Such an older one shows, and is not undone, if it is still there when the check reads. Any
+  other value was set elsewhere and shows at once. A request that
+  was cut off ends the check: older setpoints are then covered for 180 s after the last send, and
+  shown if they are still reported.
+- **A return to heat_cool is checked with its mode** (`UnitCheck.back`): 2026-12-22, `turn_on` 10 s
+  after an `off`, the unit reported `autoCool` at once, `cool` 10 s later, and stayed there. So a
+  report of heat_cool proves nothing here either. Read after 180 s like the setpoints; a unit that
+  fell back to cool or heat within 120 s of the command, on setpoints it was told before, gets
+  heat_cool sent again, once. Later than that it is someone's choice. So is an off, and an off
+  after the unit was seen in heat_cool ends this watch: what follows is someone's too. With one
+  exception:
+- **A mode command the cloud took back is sent again, once** (`UnitCheck.dropped`). 2026-12-22,
+  1 of 30 trials of `turn_on` 10 s after an `off`: the record said `auto` with `off` in
+  `realValues`, and later `off` with empty `realValues`, `updatedAt` still that of the command. The
+  unit never reported and stayed off. A report, or an off or turn-on made elsewhere, moves
+  `updatedAt`, so exactly this stamp shows that nobody chose it. An off counts only if the unit was off, or had been
+  told to be, when the command went out, and has not reported running since (`UnitCheck.known_off`): else someone's off was
+  covered by the cloud's copy (section 3.15). **Limits:** a running report from just before an off clears that too, so a
+  turn-on right after it that the cloud drops is not repeated; and a mode asked for here within seconds of an off elsewhere
+  that nothing showed yet is not repeated either. The unit then stays off, and shows as off. Replayed in tests, not yet seen live. A switch between running modes
+  made elsewhere before the unit's first report does not move it and would be undone once. Every
+  mode command is covered. One with no heat_cool command near has a check for this alone
+  (`UnitCheck.copy_only`), read after 160 s (`COPY_DELAY`): the cloud keeps the command for about 150 s, and
+  an idle unit reports about once a minute (median 55 s over 156 gaps, 2026-12-20 to 22), after which
+  the drop can't be told from a change made elsewhere. Whatever else the unit does was someone's
+  choice, and shows at once. The copy is taken from reads only, and only until the unit has reported
+  the mode: a copy seen later belongs to someone else's command.
+- **An off reported within 30 s of a turn-on can be from before it** (section 3.14;
+  `UnitCheck.still_off`), until the unit has named a stage (`autoHeat`, `autoCool`). The cloud
+  refuses setpoints meanwhile, so they wait, also if they are the ones just sent. If the unit is
+  still off after that, someone turned it off: they are dropped, and what the unit does next is
+  someone's too, so the turn-on is not sent again. **Limit:** the 30 s rest on those 156 turn-ons,
+  where every unit that took the command said so within 14 s; one that took longer would be left as it is. The cloud's own copy of a
+  turn-on (`auto`, or an `updatedAt` from the moment of the command) does not count as the unit's
+  report, whatever `realValues` says: it is empty in some of them. Outside heat_cool, and for a fan
+  or vane change, a request refused with 400 within 15 s of a turn-on is tried again every 5 s
+  (`TURNING_ON`), unless a newer mode waits. It names no mode, so it can never turn a unit on.
+- **Setpoints for a unit that fell out of heat_cool, or never got it, go with heat_cool.** They
+  wait like in heat_cool. Before they go the unit is read once more, and right before the POST
+  it is asked again whether the newest record still allows it: an off or another mode from the
+  app may not have been seen yet. Then they are refused, as a newer choice stands. Without that
+  read a range could turn on a unit that someone had just turned off (found in review, never live).
+- **A request that can turn a unit on and waited reads the unit right before each try** (section 3.16; `wanted` in `_deliver`).
+  A wait is a 429, a new token, or the unit's command before it.
+  - Setpoints that take heat_cool along, and repairs: read if they and the last read are over 2 s old (`LOOK_AFTER`). Not sent
+    if the record no longer allows it, or if the read fails.
+  - A mode a caller named: read if the call waited over 6 s (`LONG_WAIT`). Not sent if the record says off, dated after the call,
+    and the unit was neither off when asked nor told off since. The check then ends, the entity shows off, and the call fails.
+    Sent if the read fails.
+  - An off from Home Assistant that is queued behind a waiting mode drops that mode, without a read.
+  - **Limits:** an off between that read and the send, or hidden by a late report, is not seen. One made just before the
+    call and reported after it drops the call. Another running mode chosen elsewhere meanwhile is replaced by the one asked for here.
+- **A setpoint from the app that a command overwrote can come back too.** 2026-12-22, 2 of 3
+  trials: a bare heat_cool call sent the shown setpoints 24-26 s after an app change, and the
+  unit went back to the app's value 10-24 s later and stayed. It is sent again (once needed in 6 later
+  trials, and it held). Diagnostics and the DEBUG log keep the raw record.
 - **A repair never outranks newer intent:** it is dropped if a caller's command setting a
   mode or setpoint goes out with it or before it, or while a reconnect is being watched.
   A request cut off (timeout, dropped connection) ends the check: what the unit holds is

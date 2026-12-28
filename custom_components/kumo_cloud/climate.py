@@ -31,6 +31,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import KumoCloudDataUpdateCoordinator, KumoCloudDevice, _VersionedLogger
 from .entity import KumoCloudEntity
+from .settle import mode_on_its_way
 from .temperature import c_to_f, f_to_c
 from .last_hvac_mode import recall as recall_last_hvac_mode
 from .last_hvac_mode import remember as remember_last_hvac_mode
@@ -538,19 +539,24 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         # If a mode was requested, queue the operationMode change and treat that
         # mode as the effective mode for interpreting the setpoint kwargs below.
         # One batch with the setpoints, instead of a second, rate-limited send.
-        # Left out only when the mode the cloud accepted and the mode shown are
-        # both already it and no mode command is undecided: one still out may be
-        # refused, one waiting may be dropped with its cancelled caller, and this
-        # call must then carry the mode itself.
+        # Left out only when the unit reports that mode, the mode the cloud accepted and
+        # the mode shown are both it too, and no mode command is undecided: one still
+        # out may be refused, one waiting may be dropped with its cancelled caller, and
+        # this call must then carry the mode itself.
         requested_mode = kwargs.get(ATTR_HVAC_MODE)
+        reported = self.coordinator.devices.get(self.device.device_serial, {})
         if requested_mode is not None and not (
             requested_mode == _hvac_mode_of(self.device.accepted_data) == self.hvac_mode
+            and requested_mode == _hvac_mode_of(reported)
+            and not mode_on_its_way(reported)
             and "operationMode" not in self.device.undecided_keys
         ):
             kumo_mode = HVAC_TO_KUMO_MODE.get(requested_mode)
             if kumo_mode:
                 commands["operationMode"] = kumo_mode
         hvac_mode = requested_mode if requested_mode is not None else self.hvac_mode
+        # Without one, the setpoints are meant for the mode shown. The coordinator sends
+        # that along where the unit is not in it.
 
         _LOGGER.debug(
             "async_set_temperature for %s: kwargs=%s, effective hvac_mode=%s, device_data spHeat=%s spCool=%s",
@@ -644,9 +650,8 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
         remembered = None
         if (
             device_data.get("power") == 0
+            # A unit turned off here that a late command turned on again shows as off.
             or operation_mode == OPERATION_MODE_OFF
-            # Turned off here moments ago, and running again on a late command.
-            or self.device.meant_off
         ):
             remembered = recall_last_hvac_mode(self.hass, self.unique_id, self.hvac_modes)
             if remembered is None and self.device.meant_off:

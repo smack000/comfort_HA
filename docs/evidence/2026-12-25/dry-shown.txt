@@ -1,0 +1,20 @@
+second_floor: 25 states, 6 trials, 6 jumps in 4 trials, 2430 s in all
+    b2 dry_twice asked ('dry', None, None) showed ('heat_cool', 64, 75) after 68.1 s for 61.9 s (to the next call)
+    b2 dry_twice asked ('dry', None, None) showed ('heat_cool', 64, 75) after 73.1 s for 555.9 s (to the next call)
+    b3 dry_long asked ('dry', None, None) showed ('heat_cool', 64, 75) after 32.8 s for 596.2 s (to the next call)
+    b4 dry_after_off asked ('dry', None, None) showed ('off', None, None) after 30.5 s for 598.2 s (to the next call)
+    b5 dry_after_fan asked ('dry', None, None) showed ('fan_only', None, None) after 42.4 s for 586.5 s (to the next call)
+    restore asked ('heat_cool', 60, 80) showed ('heat_cool', 61, 78) after 561.7 s for 31.0 s (to the next call)
+primary_bedroom: 24 states, 6 trials, 5 jumps in 4 trials, 2307 s in all
+    b0 dry_twice asked ('dry', None, None) showed ('heat_cool', 60, 80) after 67.0 s for 63.0 s (to the next call)
+    b0 dry_twice asked ('dry', None, None) showed ('heat_cool', 60, 80) after 77.0 s for 551.9 s (to the next call)
+    b2 dry_long asked ('dry', None, None) showed ('heat_cool', 60, 75) after 61.6 s for 567.4 s (to the next call)
+    b4 dry_after_fan asked ('dry', None, None) showed ('fan_only', None, None) after 106.1 s for 522.5 s (to the next call)
+    b5 dry_after_off asked ('dry', None, None) showed ('off', None, None) after 26.2 s for 602.6 s (to the next call)
+living_kitchen: 25 states, 6 trials, 6 jumps in 4 trials, 2373 s in all
+    b0 dry_long asked ('dry', None, None) showed ('heat_cool', 60, 80) after 69.2 s for 559.7 s (to the next call)
+    b2 dry_after_fan asked ('dry', None, None) showed ('fan_only', None, None) after 38.3 s for 590.4 s (to the next call)
+    b3 dry_after_off asked ('dry', None, None) showed ('off', None, None) after 33.2 s for 595.7 s (to the next call)
+    b5 dry_twice asked ('dry', None, None) showed ('heat_cool', 62, 77) after 73.2 s for 56.8 s (to the next call)
+    b5 dry_twice asked ('dry', None, None) showed ('heat_cool', 62, 77) after 78.2 s for 550.6 s (to the next call)
+    restore asked ('heat_cool', 60, 80) showed ('heat_cool', 63, 76) after 561.8 s for 20.0 s (to the next call)

@@ -21,7 +21,8 @@ from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers import frame  # noqa: E402
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM  # noqa: E402
 
-from custom_components.kumo_cloud import hold  # noqa: E402
+from custom_components.kumo_cloud import hold, settle  # noqa: E402
+from custom_components.kumo_cloud.api import CommandSuperseded  # noqa: E402
 from custom_components.kumo_cloud.coordinator import (  # noqa: E402
     KumoCloudDataUpdateCoordinator,
 )
@@ -178,10 +179,14 @@ class FakeAPI:
         self._rotate()
         return {}
 
-    async def send_command(self, serial: str, commands: dict[str, Any]) -> dict[str, Any]:
+    async def send_command(
+        self, serial: str, commands: dict[str, Any], still_wanted: Any = None
+    ) -> dict[str, Any]:
         await _REAL_SLEEP(0)  # a real request always yields to the loop
         if self.send_gate is not None:
             await self.send_gate.wait()
+        if still_wanted is not None and not await still_wanted():
+            raise CommandSuperseded("No longer wanted")
         self.sent.append((serial, dict(commands)))
         if self.response_gate is not None:
             await self.response_gate.wait()
@@ -231,6 +236,15 @@ def no_hold(monkeypatch):
     the send queue and the settle check themselves. test_hold.py has the hold's."""
     monkeypatch.setattr(hold, "CAP", 0.0)
     monkeypatch.setattr(hold, "CAP_OFF", 0.0)
+
+
+@pytest.fixture
+def no_cover(monkeypatch):
+    """The settle check does not keep a sent command shown: for the tests of a
+    pending command's window alone. They cut it to a fraction of a second, while
+    the check that would keep the command shown still takes 180 s."""
+    monkeypatch.setattr(settle.UnitCheck, "cover", lambda *args: None)
+    monkeypatch.setattr(hold, "STALE_FOR", 0.0)
 
 
 @pytest.fixture

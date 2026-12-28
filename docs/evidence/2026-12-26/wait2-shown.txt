@@ -1,0 +1,7 @@
+second_floor: 33 states, 6 trials, 1 jumps in 1 trials, 2 s in all
+    b5 wait2_same_cool asked ('heat_cool', 63, 76) showed ('heat_cool', 60, 80) after 112.1 s for 2.0 s (to the next call)
+primary_bedroom: 38 states, 6 trials, 2 jumps in 2 trials, 4 s in all
+    b2 wait2_same_cool asked ('heat_cool', 60, 77) showed ('heat_cool', 60, 80) after 112.1 s for 2.0 s (to the next call)
+    b3 wait2_same_cool asked ('heat_cool', 60, 76) showed ('heat_cool', 60, 78) after 112.0 s for 2.0 s (to the next call)
+living_kitchen: 32 states, 6 trials, 1 jumps in 1 trials, 2 s in all
+    b2 wait2_same_cool asked ('heat_cool', 62, 77) showed ('heat_cool', 63, 76) after 112.0 s for 2.0 s (to the next call)

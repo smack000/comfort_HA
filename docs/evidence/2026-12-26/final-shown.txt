@@ -1,0 +1,4 @@
+second_floor: 76 states, 18 trials, 0 jumps in 0 trials, 0 s in all
+primary_bedroom: 76 states, 18 trials, 0 jumps in 0 trials, 0 s in all
+living_kitchen: 76 states, 18 trials, 1 jumps in 0 trials, 5 s in all
+    restore asked ('heat_cool', 60, 80) showed ('heat_cool', 61, 78) after 399.4 s for 5.0 s (to the next call)

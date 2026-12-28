@@ -16,6 +16,30 @@ Austin installs them through the Home Assistant Marketplace, which only sees pub
 4. Check that the **Release** workflow run for the tag succeeded and that `kumo_cloud.zip` is on
    the release: `gh run list -w Release -L 1` and `gh release view vX.Y.Z`.
 
+## The interface shows what the user asked for (Jack, 2026-12-22)
+
+"With all of the stuff happening in the background to work around adapter bugs, taking user changes
+optimistically and only rolling them back later in case of total retry failure seems to be the best
+approach to me." And: "Popping the temp back is the kind of stuff the app does - I want to do the best to
+reflect user intent in the UI like my statement says".
+
+- A change shows the moment it is made and stays shown while the integration waits, checks or sends
+  again. That goes for every kind of change: setpoints, mode, `off`, fan, vane.
+- The reported state replaces it only when the change has failed for good (refused, or the last retry
+  did not hold), or when someone changed the unit elsewhere.
+- A read that shows a command is not the unit's answer while `updatedAt` is no newer than the moment the
+  cloud took it (an `off` or a turn-on moves it by itself, at once; a switch between running modes and a
+  setpoint do not): the unit's next report can still be from before. Never clear what is shown on such a read.
+- A stale report, or a unit that undid a command, is ours to fix in the background. It never makes the
+  entity jump back.
+- What is shown may differ from what the unit reports. Setpoints to keep, the
+  checks, the DEBUG log and diagnostics still work from the raw record. Only a call that depends on
+  the current mode (`turn_on`, a temperature without a mode) goes by the mode shown.
+- "The Comfort app does it this way" is not a reason to do it here.
+- Where this has a cost (a unit that runs for a minute while shown as off), write it in the README.
+
+The code: `device_state` in `coordinator.py`, `Echo` in `pending.py`, `UnitCheck.cover` in `settle.py`, `Hold.overlay` in `hold.py`.
+
 ## Private information: scan and redact before committing logs
 
 This repo is public, and a push cannot be fully taken back: GitHub keeps old commits and pull
@@ -27,7 +51,7 @@ So before committing any log, capture, test output, script or review text:
      use made-up serials (`9999P...`)
    - local paths (drive letters, `/mnt/...`, home and Dropbox folders): a path relative to the repo
    - site, account, device and Home Assistant entry, automation and user ids; MAC and IP
-     addresses; Wi-Fi names; computer names
+     addresses; Wi-Fi names; computer names; the Kumo account number (`mak` and `baseMAK` in the site list)
    - passwords, tokens (also JWTs, `eyJ...`), cookies, session ids
    - email addresses, phone numbers, street addresses, coordinates, names of people and businesses
 2. **Scan the result**, not only the source: search every file for those patterns and for the
@@ -95,6 +119,14 @@ The rules that follow from them:
   One read, one resend, then it ends, so a person who turns the unit on later is never undone.
   Live: 69 of 69 with it (`ha_break.py --plan off`). An app change made about 40 s after one from
   Home Assistant can still be lost; the record cannot tell the two apart.
+- An `off` back in the record with the command's own `updatedAt` is a turn-on the cloud dropped only if the unit was
+  off, or told to be, when the command went out (`UnitCheck.known_off`). Otherwise it is someone's off that the cloud's
+  copy of the command covered: never undo it (2026-12-26: 2 of 6 undone before this rule, doc section 3.15).
+- A request that can turn a unit on and waited reads the unit right before each try (`wanted` in `_deliver`): setpoints that
+  take heat_cool along and repairs after 2 s, a mode a caller named after 6 s (`LONG_WAIT`). Not sooner: within the 5 s gap an off that is
+  dated after the call is usually Home Assistant's own (off, then on again).
+- A fan change 25-36 s after a heat_cool setpoint change can bring the older setpoints back (2026-12-26 and 27: 7 of 33;
+  0 of 9 at 5 s). A fan change before one does nothing (0 of 30). Only the 180 s check covers it.
 - Update the doc when a new test or log analysis changes any of this.
 
 ## Tests
@@ -103,3 +135,6 @@ The rules that follow from them:
 `ruff check --select E4,E7,E9,F custom_components tests` (ruff 0.17's default rules add style
 findings the code was not written to). If pytest stops on `distutils`, add `-p no:sugar`.
 `test_hold.py` runs on a virtual clock; the queue and settle tests turn the hold off (`no_hold`).
+On a Windows machine run the tests in WSL from a copy on the Linux disk, not from the mounted
+Windows drive: there the real-time tests in `test_send_queue.py` fail at random, a different one each time
+(2026-12-22: 1.6.0 failed 7 of 8 runs from that drive and 0 of 9 from the Linux disk).

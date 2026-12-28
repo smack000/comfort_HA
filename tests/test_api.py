@@ -339,3 +339,19 @@ async def test_no_retry_of_a_timed_out_read_after_shutdown(monkeypatch):
     with pytest.raises(KumoCloudConnectionError, match="Shut down"):
         await client.get_device_details("x")
     assert len(session.requests) == 1
+
+
+async def test_a_command_no_longer_wanted_after_a_wait_is_not_sent_again(
+    monkeypatch, fast_sleep
+):
+    """A 429 waits a minute before the second try: what was wanted can change."""
+    session = FakeSession(FakeResponse(429), FakeResponse(200, {}))
+    client = make_api(monkeypatch, session)
+    answers = iter([True, False])
+
+    async def wanted() -> bool:
+        return next(answers)
+
+    with pytest.raises(api_module.CommandSuperseded):
+        await client.send_command("S", {"operationMode": "auto"}, wanted)
+    assert len(session.requests) == 1

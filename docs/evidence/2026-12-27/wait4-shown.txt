@@ -1,0 +1,15 @@
+second_floor: 61 states, 11 trials, 4 jumps in 3 trials, 37 s in all
+    b5 wait4_mode_off3 asked ('cool', None, 80) showed ('heat_cool', 60, 80) after 145.0 s for 5.1 s (to the next call)
+    b8 wait4_mode_off1 asked ('cool', None, 80) showed ('heat_cool', 60, 80) after 146.9 s for 6.0 s (to the next call)
+    b9 wait4_mode_off3 asked ('cool', None, 80) showed ('heat_cool', 60, 80) after 145.1 s for 5.1 s (to the next call)
+    restore asked ('heat_cool', 60, 80) showed ('heat_cool', 64, 75) after 568.2 s for 20.4 s (to the next call)
+primary_bedroom: 65 states, 11 trials, 4 jumps in 3 trials, 21 s in all
+    b0 wait4_mode_off1 asked ('cool', None, 78) showed ('heat_cool', 60, 78) after 145.0 s for 7.1 s (to the next call)
+    b3 wait4_mode_off3 asked ('cool', None, 77) showed ('heat_cool', 60, 77) after 145.0 s for 5.1 s (to the next call)
+    b9 wait4_mode_off3 asked ('cool', None, 78) showed ('heat_cool', 60, 78) after 145.1 s for 5.1 s (to the next call)
+    restore asked ('heat_cool', 60, 80) showed ('heat_cool', 60, 75) after 568.4 s for 3.9 s (to the next call)
+living_kitchen: 64 states, 11 trials, 4 jumps in 3 trials, 47 s in all
+    b0 wait4_mode_off3 asked ('cool', None, 78) showed ('heat_cool', 61, 78) after 145.0 s for 5.0 s (to the next call)
+    b1 wait4_mode_off1 asked ('cool', None, 76) showed ('heat_cool', 63, 76) after 145.0 s for 7.1 s (to the next call)
+    b5 wait4_mode_off3 asked ('cool', None, 78) showed ('heat_cool', 61, 78) after 145.4 s for 5.2 s (to the next call)
+    restore asked ('heat_cool', 60, 80) showed ('heat_cool', 63, 76) after 568.4 s for 30.0 s (to the next call)

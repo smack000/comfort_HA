@@ -252,6 +252,7 @@ async def test_commands_arriving_while_queued_merge_last_write_wins(api, coordin
     assert sent(api) == [MODE, {"spCool": 24.0, "spHeat": 20.0}]
 
 
+@pytest.mark.usefixtures("no_cover")
 async def test_window_ends_and_unit_is_read_again(api, coordinator, fast_sleep, monkeypatch):
     monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.05)
     device = await start(coordinator)
@@ -265,6 +266,7 @@ async def test_window_ends_and_unit_is_read_again(api, coordinator, fast_sleep, 
     assert api.calls.count("get_zones") == calls + 1
 
 
+@pytest.mark.usefixtures("no_cover")
 async def test_window_does_not_drop_a_command_not_yet_sent(
     api, coordinator, fast_sleep, monkeypatch
 ):
@@ -483,6 +485,7 @@ async def test_both_callers_cancelled_request_runs_once(api, coordinator, fast_s
     assert sent(api) == [MODE, {"spCool": 25.0, "spHeat": 15.0}, {"fanSpeed": "low"}]
 
 
+@pytest.mark.usefixtures("no_cover")
 async def test_cancelled_owner_shown_while_out_window_from_the_answer(
     api, coordinator, fast_sleep, monkeypatch
 ):
@@ -538,6 +541,7 @@ async def test_setpoint_limits_in_celsius(lite_hass, api, coordinator, fast_slee
     assert sent(api)[-1]["spCool"] == 16.0
 
 
+@pytest.mark.usefixtures("no_cover")
 async def test_window_runs_from_the_answer_after_a_cancel(
     api, coordinator, fast_sleep, monkeypatch
 ):
@@ -661,6 +665,7 @@ async def test_send_during_the_window_end_read_reads_once(
     assert device.device_data["spHeat"] == 17.0
 
 
+@pytest.mark.usefixtures("no_cover")
 async def test_window_end_drops_its_commands_even_if_the_read_raises(
     api, coordinator, fast_sleep, monkeypatch
 ):
@@ -707,34 +712,35 @@ async def test_windows_ending_together_end_with_one_read(
     api, coordinator, fast_sleep, monkeypatch
 ):
     """A mode change and the setpoints a gap later: one read at the window's end."""
-    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.1)
-    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.1)
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.3)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.3)
     device = await start(coordinator)
     await device.send_command({"operationMode": "cool"})
-    await _REAL_SLEEP(0.04)  # the send gap, scaled down
+    await _REAL_SLEEP(0.12)  # the send gap, scaled down
     await device.send_command({"spCool": 22.0})
     polls = api.calls.count("get_zones")
-    await _REAL_SLEEP(0.4)
+    await _REAL_SLEEP(1.2)
     await settle()
     assert not coordinator.pending
     assert api.calls.count("get_zones") == polls + 1
 
 
+@pytest.mark.usefixtures("no_cover")
 async def test_a_later_command_keeps_its_own_window(
     api, coordinator, fast_sleep, monkeypatch
 ):
     """When the oldest window ends, a command accepted later stays shown."""
-    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.4)
-    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.01)
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 1.2)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.03)
     device = await start(coordinator)
     await device.send_command({"fanSpeed": "quiet"})  # never reported
-    await _REAL_SLEEP(0.2)
+    await _REAL_SLEEP(0.6)
     await device.send_command({"spHeat": 17.0})  # never reported either
-    await _REAL_SLEEP(0.26)  # 0.46: the fan's window is over, not this one
+    await _REAL_SLEEP(0.78)  # 1.38: the fan's window is over, not this one
     await settle()
     assert device.device_data["fanSpeed"] == "auto"
     assert device.device_data["spHeat"] == 17.0
-    await _REAL_SLEEP(0.3)  # 0.76: both over
+    await _REAL_SLEEP(0.9)  # 2.28: both over
     await settle()
     assert not coordinator.pending
     assert device.device_data["spHeat"] == 20
@@ -769,25 +775,25 @@ async def test_clearing_the_oldest_command_re_times_the_window(
     The timer stayed armed for A: it then ended B's window 8 s early and left C
     for a second read.
     """
-    # Windows end at 0.8, 1.0 and 1.2. Armed for B (1.0), the slack takes C
-    # too; still armed for A (0.8), it takes B but not C. 0.1 each side.
-    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 0.8)
-    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.3)
+    # Windows end at 1.6, 2.0 and 2.4. Armed for B (2.0), the slack takes C
+    # too; still armed for A (1.6), it takes B but not C. 0.2 each side.
+    monkeypatch.setattr(coordinator_module, "PENDING_WINDOW", 1.6)
+    monkeypatch.setattr(coordinator_module, "WINDOW_SLACK", 0.6)
     device = await start(coordinator)
     await device.send_command({"spCool": 22.0})
-    await _REAL_SLEEP(0.2)
+    await _REAL_SLEEP(0.4)
     await device.send_command({"fanSpeed": "quiet"})  # never reported
-    await _REAL_SLEEP(0.2)
+    await _REAL_SLEEP(0.4)
     await device.send_command({"spHeat": 17.0})  # never reported
-    await _REAL_SLEEP(0.1)
+    await _REAL_SLEEP(0.2)
     api.details[LIVING]["spCool"] = 22.0
-    await coordinator.async_refresh_device(LIVING)  # shows A, at 0.5
+    await coordinator.async_refresh_device(LIVING)  # shows A, at 1.0
     assert [c.commands for c in coordinator.pending[LIVING]] == [
         {"fanSpeed": "quiet"},
         {"spHeat": 17.0},
     ]
     polls = api.calls.count("get_zones")
-    await _REAL_SLEEP(1.1)
+    await _REAL_SLEEP(2.2)
     await settle()
     assert not coordinator.pending
     assert api.calls.count("get_zones") == polls + 1

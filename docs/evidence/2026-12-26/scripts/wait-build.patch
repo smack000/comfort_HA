@@ -1,0 +1,57 @@
+diff -u wbase/__init__.py waitbuild/__init__.py
+--- a/__init__.py	2026-12-26 15:08:35.091355300 -0600
++++ b/__init__.py	2026-12-26 10:45:23.845894300 -0600
+@@ -122,6 +122,12 @@
+     entry.async_on_unload(_remove_stop_listener)
+     push.start()
+ 
++    async def _test_wait(call: Any) -> None:  # TEST BUILD ONLY
++        from .api import TEST_WAIT
++        TEST_WAIT[call.data["serial"]] = call.data["kind"]
++
++    hass.services.async_register(DOMAIN, "test_wait", _test_wait)
++
+     _LOGGER.info(
+         "Kumo Cloud integration started (log_version=%d, site_id=%s)",
+         LOG_VERSION,
+diff -u wbase/api.py waitbuild/api.py
+--- a/api.py	2026-12-26 15:08:35.208150100 -0600
++++ b/api.py	2026-12-26 10:45:23.844894200 -0600
+@@ -65,6 +65,7 @@
+ # the unit's queue waits behind it, and a command sent minutes late can undo
+ # what was set meanwhile. Reads keep the long backoff.
+ COMMAND_RATE_LIMIT_DELAY = 10
++TEST_WAIT: dict[str, str] = {}
+ 
+ # The cloud's clock against ours, from the Date header of its answers.
+ CLOCK_SAMPLES = 50
+@@ -288,6 +289,20 @@
+         base_delay = 60
+ 
+         for attempt in range(max_retries + 1):
++            # TEST BUILD ONLY, never committed: the next command to a unit waits.
++            if endpoint in _NO_REPLAY and attempt == 0:
++                kind = TEST_WAIT.pop(data["deviceSerial"], None)
++                if kind == "token":
++                    _LOGGER.warning("TEST: the token counts as expired")
++                    self.token_expires_at = datetime.now()
++                elif kind == "rate":
++                    if still_wanted is not None and not still_wanted():
++                        raise CommandSuperseded("No longer wanted")
++                    _LOGGER.warning("TEST: as if rate limited (429)")
++                    await asyncio.sleep(COMMAND_RATE_LIMIT_DELAY)
++                    if self.closed:
++                        raise KumoCloudConnectionError("Shut down")
++                    continue
+             # Checked on every attempt, not once: a retry can come minutes
+             # after the first try, by which time the token may have expired.
+             await self._ensure_token_valid()
+diff -u wbase/const.py waitbuild/const.py
+--- a/const.py	2026-12-26 15:08:35.583297500 -0600
++++ b/const.py	2026-12-26 10:46:37.175822900 -0600
+@@ -59,4 +59,4 @@
+ 
+ # Monotonically increasing log version — bump this when deploying a new build
+ # so log output identifies which code version is running
+-LOG_VERSION = 15
++LOG_VERSION = 1599

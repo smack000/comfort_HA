@@ -1,0 +1,150 @@
+== living_kitchen b0 app_off15 plan [[0, 'set', [63, 76]], [20, 'mode', 'off'], [60, 'on', None], [75, 'app', {'operationMode': 'off'}]] end 207.4
+    -73.7 ha_call set_temperature
+    -53.8 ha_call set_hvac_mode
+    -13.6 ha_call turn_on
+    0.0 app_send {'operationMode': 'off'}
+    208.8 ha_call set_temperature
+    rec -14.7 (0, 'off', '2026-12-22T18:58:00.562Z', '{}')
+    rec -10.9 (1, 'autoCool', '2026-12-22T18:58:35.527Z', '{}')
+    rec 0.5 (0, 'off', '2026-12-22T18:58:46.462Z', '{}')
+    rec 4.1 (0, 'off', '2026-12-22T18:58:50.578Z', '{}')
+    HA  -76.1 ('heat_cool', 60, 80)
+    HA  -75.0 ('heat_cool', 63, 76)
+    HA  -55.0 ('off', None, None)
+    HA  -15.0 ('heat_cool', 63, 76)
+    HA  4.1 ('off', None, None)
+    HA  207.4 ('heat_cool', 64, 75)
+== second_floor b1 app_off15 plan [[0, 'set', [60, 80]], [20, 'mode', 'off'], [60, 'on', None], [75, 'app', {'operationMode': 'off'}]] end 207.4
+    -73.7 ha_call set_temperature
+    -53.8 ha_call set_hvac_mode
+    -13.9 ha_call turn_on
+    0.0 app_send {'operationMode': 'off'}
+    208.8 ha_call set_temperature
+    rec -13.6 (1, 'auto', '2026-12-22T19:02:29.968Z', '{"spCool": 25}')
+    rec -13.4 (1, 'autoCool', '2026-12-22T19:02:31.538Z', '{}')
+    rec 1.5 (0, 'off', '2026-12-22T19:02:46.459Z', '{"operationMode": "autoCool", "power": 1}')
+    rec 6.6 (0, 'off', '2026-12-22T19:02:51.490Z', '{}')
+    rec 11.5 (0, 'off', '2026-12-22T19:02:56.476Z', '{}')
+    rec 16.5 (0, 'off', '2026-12-22T19:03:01.452Z', '{}')
+    HA  -76.1 ('heat_cool', 62, 77)
+    HA  -75.1 ('heat_cool', 60, 80)
+    HA  -55.0 ('off', None, None)
+    HA  -15.1 ('heat_cool', 60, 80)
+    HA  1.5 ('off', None, None)
+    HA  207.4 ('heat_cool', 64, 75)
+== primary_bedroom b1 app_off1 plan [[0, 'set', [62, 77]], [20, 'mode', 'off'], [60, 'on', None], [61, 'app', {'operationMode': 'off'}]] end 207.7
+    -60.9 ha_call set_temperature
+    -39.8 ha_call set_hvac_mode
+    0.0 app_send {'operationMode': 'off'}
+    0.4 ha_call turn_on
+    209.0 ha_call set_temperature
+    rec -14.2 (0, 'off', '2026-12-22T19:07:51.885Z', '{}')
+    rec 1.1 (0, 'off', '2026-12-22T19:08:27.439Z', '{}')
+    rec 4.4 (0, 'off', '2026-12-22T19:08:31.848Z', '{}')
+    HA  -62.1 ('heat_cool', 64, 75)
+    HA  -61.0 ('heat_cool', 62, 77)
+    HA  -40.9 ('off', None, None)
+    HA  -1.0 ('heat_cool', 62, 77)
+    HA  179.6 ('off', None, None)
+    HA  207.8 ('heat_cool', 64, 75)
+== living_kitchen b3 app_off1 plan [[0, 'set', [60, 80]], [20, 'mode', 'off'], [60, 'on', None], [61, 'app', {'operationMode': 'off'}]] end 208.2
+    -59.6 ha_call set_temperature
+    -39.7 ha_call set_hvac_mode
+    0.0 app_send {'operationMode': 'off'}
+    0.9 ha_call turn_on
+    209.4 ha_call set_temperature
+    rec -10.2 (0, 'off', '2026-12-22T19:21:05.596Z', '{}')
+    rec 0.0 (0, 'off', '2026-12-22T19:21:39.601Z', '{}')
+    rec 1.0 (1, 'autoCool', '2026-12-22T19:21:40.641Z', '{}')
+    rec 6.0 (0, 'off', '2026-12-22T19:21:45.558Z', '{}')
+    HA  -62.1 ('heat_cool', 64, 75)
+    HA  -61.0 ('heat_cool', 60, 80)
+    HA  -40.9 ('off', None, None)
+    HA  -1.0 ('heat_cool', 60, 80)
+    HA  180.0 ('off', None, None)
+    HA  208.2 ('heat_cool', 64, 75)
+== second_floor b5 app_off1 plan [[0, 'set', [64, 75]], [20, 'mode', 'off'], [60, 'on', None], [61, 'app', {'operationMode': 'off'}]] end 207.6
+    -59.9 ha_call set_temperature
+    -39.6 ha_call set_hvac_mode
+    0.0 app_send {'operationMode': 'off'}
+    0.2 ha_call turn_on
+    209.1 ha_call set_temperature
+    rec -10.5 (0, 'off', '2026-12-22T19:22:31.504Z', '{}')
+    rec -0.2 (1, 'auto', '2026-12-22T19:23:09.694Z', '{}')
+    rec 1.0 (1, 'autoCool', '2026-12-22T19:23:11.539Z', '{}')
+    rec 5.9 (0, 'off', '2026-12-22T19:23:16.446Z', '{}')
+    HA  -62.1 ('heat_cool', 62, 77)
+    HA  -61.1 ('heat_cool', 64, 75)
+    HA  -40.9 ('off', None, None)
+    HA  -1.0 ('heat_cool', 64, 75)
+    HA  179.2 ('off', None, None)
+    HA  207.7 ('heat_cool', 64, 75)
+== second_floor b6 app_off5 plan [[0, 'set', [61, 78]], [20, 'mode', 'off'], [60, 'on', None], [65, 'app', {'operationMode': 'off'}]] end 207.3
+    -63.6 ha_call set_temperature
+    -43.5 ha_call set_hvac_mode
+    -3.9 ha_call turn_on
+    0.0 app_send {'operationMode': 'off'}
+    208.5 ha_call set_temperature
+    rec -12.8 (0, 'off', '2026-12-22T19:31:01.537Z', '{}')
+    rec -3.3 (1, 'autoCool', '2026-12-22T19:31:41.506Z', '{}')
+    rec 1.8 (0, 'off', '2026-12-22T19:31:46.528Z', '{"operationMode": "cool", "power": 1}')
+    rec 6.8 (0, 'off', '2026-12-22T19:31:51.584Z', '{}')
+    HA  -66.1 ('heat_cool', 64, 75)
+    HA  -65.0 ('heat_cool', 61, 78)
+    HA  -44.9 ('off', None, None)
+    HA  -5.1 ('heat_cool', 61, 78)
+    HA  25.1 ('off', None, None)
+    HA  207.3 ('heat_cool', 64, 75)
+== living_kitchen b11 app_off5 plan [[0, 'set', [61, 78]], [20, 'mode', 'off'], [60, 'on', None], [65, 'app', {'operationMode': 'off'}]] end 207.4
+    -63.7 ha_call set_temperature
+    -43.8 ha_call set_hvac_mode
+    -3.6 ha_call turn_on
+    0.0 app_send {'operationMode': 'off'}
+    208.9 ha_call set_temperature
+    rec -13.4 (0, 'off', '2026-12-22T20:23:15.751Z', '{}')
+    rec -3.2 (1, 'auto', '2026-12-22T20:23:43.365Z', '{}')
+    rec -2.3 (1, 'autoCool', '2026-12-22T20:23:45.705Z', '{}')
+    rec 1.9 (0, 'off', '2026-12-22T20:23:48.058Z', '{}')
+    rec 2.6 (1, 'cool', '2026-12-22T20:23:50.607Z', '{}')
+    rec 7.7 (0, 'off', '2026-12-22T20:23:55.706Z', '{}')
+    HA  -66.1 ('heat_cool', 63, 76)
+    HA  -65.1 ('heat_cool', 61, 78)
+    HA  -45.0 ('off', None, None)
+    HA  -5.0 ('heat_cool', 61, 78)
+    HA  25.6 ('off', None, None)
+    HA  207.5 ('heat_cool', 64, 75)
+== primary_bedroom b11 app_off15 plan [[0, 'set', [62, 77]], [20, 'mode', 'off'], [60, 'on', None], [75, 'app', {'operationMode': 'off'}]] end 207.4
+    -73.9 ha_call set_temperature
+    -53.7 ha_call set_hvac_mode
+    -13.7 ha_call turn_on
+    0.0 app_send {'operationMode': 'off'}
+    208.8 ha_call set_temperature
+    rec -14.9 (1, 'cool', '2026-12-22T20:24:46.904Z', '{}')
+    rec -12.2 (1, 'auto', '2026-12-22T20:24:56.847Z', '{}')
+    rec -12.0 (1, 'autoCool', '2026-12-22T20:24:56.847Z', '{}')
+    rec 0.4 (0, 'off', '2026-12-22T20:25:08.994Z', '{}')
+    rec 2.9 (0, 'off', '2026-12-22T20:25:11.859Z', '{}')
+    HA  -76.1 ('heat_cool', 64, 75)
+    HA  -75.1 ('heat_cool', 62, 77)
+    HA  -54.9 ('off', None, None)
+    HA  -14.9 ('heat_cool', 62, 77)
+    HA  15.5 ('off', None, None)
+    HA  207.4 ('heat_cool', 64, 75)
+== primary_bedroom b12 app_off5 plan [[0, 'set', [60, 80]], [20, 'mode', 'off'], [60, 'on', None], [65, 'app', {'operationMode': 'off'}]] end 207.4
+    -63.5 ha_call set_temperature
+    -43.8 ha_call set_hvac_mode
+    -3.8 ha_call turn_on
+    0.0 app_send {'operationMode': 'off'}
+    208.8 ha_call set_temperature
+    rec -12.6 (0, 'off', '2026-12-22T20:33:01.826Z', '{}')
+    rec -2.4 (1, 'auto', '2026-12-22T20:33:37.994Z', '{}')
+    rec -1.1 (1, 'autoCool', '2026-12-22T20:33:41.800Z', '{}')
+    rec 2.7 (0, 'off', '2026-12-22T20:33:42.951Z', '{}')
+    rec 3.9 (1, 'cool', '2026-12-22T20:33:46.856Z', '{}')
+    rec 9.0 (0, 'off', '2026-12-22T20:33:51.896Z', '{}')
+    HA  -66.1 ('heat_cool', 64, 75)
+    HA  -64.9 ('heat_cool', 60, 80)
+    HA  -45.0 ('off', None, None)
+    HA  -5.0 ('heat_cool', 60, 80)
+    HA  25.3 ('off', None, None)
+    HA  207.4 ('heat_cool', 64, 75)

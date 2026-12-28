@@ -1,0 +1,6 @@
+second_floor: 51 states, 13 trials, 1 jumps in 1 trials, 28 s in all
+    b5 app_off1 asked ('heat_cool', 64, 75) showed ('off', None, None) after 180.3 s for 28.5 s (to the next call)
+primary_bedroom: 55 states, 13 trials, 1 jumps in 1 trials, 28 s in all
+    b1 app_off1 asked ('heat_cool', 62, 77) showed ('off', None, None) after 180.7 s for 28.2 s (to the next call)
+living_kitchen: 54 states, 13 trials, 1 jumps in 1 trials, 28 s in all
+    b3 app_off1 asked ('heat_cool', 60, 80) showed ('off', None, None) after 181.1 s for 28.1 s (to the next call)

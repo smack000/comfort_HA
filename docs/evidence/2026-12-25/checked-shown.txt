@@ -1,0 +1,17 @@
+second_floor: 92 states, 17 trials, 5 jumps in 4 trials, 1094 s in all
+    b1 app_cool_temp70 asked ('heat_cool', 62, 77) showed ('cool', None, 77) after 12.4 s for 45.7 s (to the next call)
+    b1 app_cool_temp70 asked ('heat_cool', 62, 76) showed ('cool', None, 76) after 3.0 s for 205.9 s (to the next call)
+    b3 modes asked ('dry', None, None) showed ('cool', None, 76) after 98.7 s for 101.3 s (to the next call)
+    b10 app_cool_temp110 asked ('heat_cool', 60, 78) showed ('cool', None, 78) after 3.0 s for 205.7 s (to the next call)
+    b13 dry_at110 asked ('dry', None, None) showed ('heat_cool', 62, 77) after 93.8 s for 535.1 s (to the next call)
+primary_bedroom: 93 states, 17 trials, 3 jumps in 3 trials, 855 s in all
+    b1 modes asked ('dry', None, None) showed ('cool', None, 76) after 97.5 s for 102.5 s (to the next call)
+    b2 dry_at110 asked ('dry', None, None) showed ('heat_cool', 60, 77) after 82.3 s for 546.5 s (to the next call)
+    b4 app_cool_temp10 asked ('heat_cool', 60, 77) showed ('cool', None, 77) after 3.0 s for 205.7 s (to the next call)
+living_kitchen: 94 states, 17 trials, 6 jumps in 5 trials, 1660 s in all
+    b4 app_cool_temp110 asked ('heat_cool', 63, 78) showed ('cool', None, 78) after 3.0 s for 205.6 s (to the next call)
+    b7 dry_at110 asked ('dry', None, None) showed ('heat_cool', 63, 76) after 91.5 s for 537.6 s (to the next call)
+    b10 modes asked ('dry', None, None) showed ('cool', None, 76) after 95.2 s for 104.8 s (to the next call)
+    b12 off_on_range asked ('heat_cool', 63, 76) showed ('heat_cool', 60, 80) after 5.1 s for 0.2 s 
+    b12 off_on_range asked ('heat_cool', 63, 76) showed ('cool', None, 76) after 26.4 s for 606.3 s (to the next call)
+    b15 app_cool_temp70 asked ('heat_cool', 60, 76) showed ('cool', None, 76) after 3.0 s for 205.7 s (to the next call)

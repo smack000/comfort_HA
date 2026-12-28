@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 # Setpoints are stored at 0.5 C steps; a report within this shows the command.
@@ -41,9 +42,25 @@ class PendingCommand:
     # For a command the settle check sends again (settle.py): the check and its
     # generation when the repair was decided. None for a caller's command.
     repair: Any = None
+    # When it was asked for, by the cloud's clock (epoch seconds). None if not known.
+    asked: float | None = None
+    # loop.time() then, and the mode the unit was told to be in: a mode Home Assistant sent
+    # before this one goes out replaces it. None if not known.
+    called: float = 0.0
+    was: str | None = None
+    # For setpoints asked for without a mode: the mode the entity showed then, which they
+    # are meant for, and the one the unit was told to be in, None if that was undecided.
+    meant_for: str | None = None
+    told: str | None = None
     # Waiting for the unit to confirm the setpoints sent before it (hold.py).
     # Its caller was already told it succeeded: a failure is only logged.
     held: bool = False
+    # The record's updatedAt when its request went out: only a newer report is the
+    # unit's. None if the record had none.
+    stamp: datetime | None = None
+    # What was shown for the keys to preserve when a mode change was asked for: for
+    # showing only, and only until the request is built.
+    kept: dict[str, Any] = field(default_factory=dict)
 
     def accept(self, now: float) -> None:
         self.state = SENT
@@ -51,11 +68,12 @@ class PendingCommand:
 
     def apply(self, record: dict[str, Any]) -> None:
         """Change a report to show these commands done."""
-        record.update(self.commands)
-        mode = self.commands.get("operationMode")
-        if mode is not None and "power" not in self.commands:
-            # The cloud reports off as power 0; any other mode means on.
-            record["power"] = 0 if mode == "off" else 1
+        apply_values(record, self.commands)
+
+    def show(self, record: dict[str, Any]) -> None:
+        """Change a report to what the entities show for this command."""
+        record.update(self.kept)
+        self.apply(record)
 
     def shown_by(self, report: dict[str, Any], keys: set[str]) -> bool:
         """Whether a report shows these commands done, judged on `keys` only."""
@@ -64,6 +82,59 @@ class PendingCommand:
             for key, value in self.commands.items()
             if key in keys
         )
+
+
+def apply_values(record: dict[str, Any], values: dict[str, Any]) -> None:
+    """Change a record to show these values."""
+    record.update(values)
+    mode = values.get("operationMode")
+    if mode is not None and "power" not in values:
+        # The cloud reports off as power 0; any other mode means on.
+        record["power"] = 0 if mode == "off" else 1
+
+
+@dataclass
+class Echo:
+    """A value sent, that reads show so far only as the cloud's copy of the command.
+
+    The cloud writes a command into the unit's record at once. The unit's next report
+    can still be from before it, and the entity would jump back. So the value stays
+    shown until the unit reports it, or until `until`: a command that changes nothing
+    may get no report, and must not hide a change made elsewhere for long. For
+    showing only: nothing that is sent, or decided about the unit, uses it.
+    """
+
+    value: Any
+    until: float  # loop.time()
+    stamp: datetime | None  # The record's updatedAt before the command went out.
+
+    def reported(self, key: str, record: dict[str, Any], updated_at: datetime | None) -> bool:
+        """Whether a record holds the unit's own report of the value."""
+        return self.shown_in(key, record) and not is_echo(
+            key, record, updated_at, self.stamp
+        )
+
+    def shown_in(self, key: str, record: dict[str, Any]) -> bool:
+        return _shows(record, key, self.value)
+
+
+def is_echo(
+    key: str,
+    record: dict[str, Any],
+    updated_at: datetime | None,
+    stamp: datetime | None,
+) -> bool:
+    """Whether a record shows a key only as the cloud wrote it, not as reported.
+
+    updatedAt moves with the unit's own reports only, and realValues keeps what the
+    unit last had for a key it has not taken yet.
+    """
+    if stamp is not None and (updated_at is None or updated_at <= stamp):
+        return True
+    real = record.get("realValues")
+    return isinstance(real, dict) and (
+        key in real or (key == "operationMode" and "power" in real)
+    )
 
 
 def _shows(report: dict[str, Any], key: str, value: Any) -> bool:

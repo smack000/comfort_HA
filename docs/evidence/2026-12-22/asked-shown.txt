@@ -1,0 +1,6 @@
+second_floor: 74 states, 22 trials, 0 jumps in 0 trials, 0 s in all
+primary_bedroom: 75 states, 22 trials, 1 jumps in 1 trials, 448 s in all
+    b10 recent_keep asked ('heat_cool', 60, 80) showed ('heat_cool', 60, 76) after 180.7 s for 448.2 s (to the next call)
+living_kitchen: 79 states, 22 trials, 2 jumps in 2 trials, 898 s in all
+    b13 recent_keep asked ('heat_cool', 60, 80) showed ('heat_cool', 60, 78) after 180.2 s for 449.7 s (to the next call)
+    b17 off_on_fast asked ('heat_cool', 63, 76) showed ('off', None, None) after 180.4 s for 448.3 s (to the next call)

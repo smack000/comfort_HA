@@ -1,0 +1,60 @@
+diff --git custom_components/kumo_cloud/__init__.py custom_components/kumo_cloud/__init__.py
+index b2f303a..71a9c32 100644
+--- custom_components/kumo_cloud/__init__.py
++++ custom_components/kumo_cloud/__init__.py
+@@ -122,6 +122,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+     entry.async_on_unload(_remove_stop_listener)
+     push.start()
+ 
++    async def _test_wait(call: Any) -> None:  # TEST BUILD ONLY
++        from .api import TEST_WAIT
++        TEST_WAIT[call.data["serial"]] = call.data["kind"]
++
++    hass.services.async_register(DOMAIN, "test_wait", _test_wait)
++
+     _LOGGER.info(
+         "Kumo Cloud integration started (log_version=%d, site_id=%s)",
+         LOG_VERSION,
+diff --git custom_components/kumo_cloud/api.py custom_components/kumo_cloud/api.py
+index 3750c0b..a1342fa 100644
+--- custom_components/kumo_cloud/api.py
++++ custom_components/kumo_cloud/api.py
+@@ -65,6 +65,7 @@ _NO_REPLAY = frozenset({"/devices/send-command"})
+ # the unit's queue waits behind it, and a command sent minutes late can undo
+ # what was set meanwhile. Reads keep the long backoff.
+ COMMAND_RATE_LIMIT_DELAY = 10
++TEST_WAIT: dict[str, str] = {}
+ 
+ # The cloud's clock against ours, from the Date header of its answers.
+ CLOCK_SAMPLES = 50
+@@ -288,6 +289,20 @@ class KumoCloudAPI:
+         base_delay = 60
+ 
+         for attempt in range(max_retries + 1):
++            # TEST BUILD ONLY, never committed: the next command to a unit waits.
++            if endpoint in _NO_REPLAY and attempt == 0:
++                kind = TEST_WAIT.pop(data["deviceSerial"], None)
++                if kind == "token":
++                    _LOGGER.warning("TEST: the token counts as expired")
++                    self.token_expires_at = datetime.now()
++                elif kind == "rate":
++                    if still_wanted is not None and not await still_wanted():
++                        raise CommandSuperseded("No longer wanted")
++                    _LOGGER.warning("TEST: as if rate limited (429)")
++                    await asyncio.sleep(COMMAND_RATE_LIMIT_DELAY)
++                    if self.closed:
++                        raise KumoCloudConnectionError("Shut down")
++                    continue
+             # Checked on every attempt, not once: a retry can come minutes
+             # after the first try, by which time the token may have expired.
+             await self._ensure_token_valid()
+diff --git custom_components/kumo_cloud/const.py custom_components/kumo_cloud/const.py
+index 354150e..518a199 100644
+--- custom_components/kumo_cloud/const.py
++++ custom_components/kumo_cloud/const.py
+@@ -59,4 +59,4 @@ PUSH_DEVICE_FIELDS = (
+ 
+ # Monotonically increasing log version — bump this when deploying a new build
+ # so log output identifies which code version is running
+-LOG_VERSION = 17
++LOG_VERSION = 1799
