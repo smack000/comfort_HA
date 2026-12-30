@@ -451,9 +451,12 @@ class KumoCloudAPI:
         self,
         device_serial: str,
         commands: dict[str, Any],
-        still_wanted: Callable[[], Awaitable[bool]] | None = None,
+        still_wanted: Callable[[], Awaitable[bool]],
     ) -> dict[str, Any]:
-        """Send command to device."""
+        """Send command to device.
+
+        `still_wanted` is required: it is asked right before each try (see _request),
+        and no command may go out without that last look."""
         data = {"deviceSerial": device_serial, "commands": commands}
         return await self._request(
             "POST", "/devices/send-command", data, still_wanted=still_wanted

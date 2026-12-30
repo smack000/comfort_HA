@@ -180,12 +180,13 @@ class FakeAPI:
         return {}
 
     async def send_command(
-        self, serial: str, commands: dict[str, Any], still_wanted: Any = None
+        self, serial: str, commands: dict[str, Any], still_wanted: Any
     ) -> dict[str, Any]:
         await _REAL_SLEEP(0)  # a real request always yields to the loop
         if self.send_gate is not None:
             await self.send_gate.wait()
-        if still_wanted is not None and not await still_wanted():
+        # Required, as in KumoCloudAPI: asked right before the POST.
+        if not await still_wanted():
             raise CommandSuperseded("No longer wanted")
         self.sent.append((serial, dict(commands)))
         if self.response_gate is not None:

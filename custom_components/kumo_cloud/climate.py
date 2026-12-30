@@ -582,6 +582,21 @@ class KumoCloudClimate(KumoCloudEntity, ClimateEntity):
                 commands["spCool"] = self._setpoint(target_temp_high, "cool")
             if target_temp_low is not None:
                 commands["spHeat"] = self._setpoint(target_temp_low, "heat")
+            # Home Assistant checks low against high only when both are given. One side
+            # alone is checked here against the other side shown, which it keeps; the
+            # coordinator checks the value it keeps once more before the request goes.
+            # A switch to heat_cool with neither side goes with the pair the unit has.
+            heat = commands.get("spHeat", device_data.get("spHeat"))
+            cool = commands.get("spCool", device_data.get("spCool"))
+            if (
+                (target_temp_high is not None or target_temp_low is not None)
+                and isinstance(heat, (int, float)) and isinstance(cool, (int, float))
+                and heat >= cool
+            ):
+                raise ServiceValidationError(
+                    f"In heat_cool the low setpoint ({self._kumo_to_ha(heat)}) must be "
+                    f"below the high one ({self._kumo_to_ha(cool)})"
+                )
         else:
             # Handle single setpoint modes
             target_temp = kwargs.get(ATTR_TEMPERATURE)

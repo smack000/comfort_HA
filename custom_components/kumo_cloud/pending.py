@@ -24,7 +24,9 @@ class PendingCommand:
     # Keys to keep at what the unit holds, not to change: their values are
     # read from the accepted state when the request is built, and only then
     # added to `commands` (a value copied when the call is made can belong to a
-    # command the cloud then refuses).
+    # command the cloud then refuses). Never one the call sets itself, so what it
+    # asked for is always `commands` without them (`asked_for`): each build of a
+    # request takes the kept values out first and reads them again.
     preserve: frozenset[str] = frozenset()
     state: str = QUEUED
     # loop.time() when the cloud accepted it (or its request was cut off); the
@@ -52,8 +54,9 @@ class PendingCommand:
     # are meant for, and the one the unit was told to be in, None if that was undecided.
     meant_for: str | None = None
     told: str | None = None
-    # Waiting for the unit to confirm the setpoints sent before it (hold.py).
-    # Its caller was already told it succeeded: a failure is only logged.
+    # Waiting for the unit to confirm the setpoints sent before it (hold.py), and still
+    # True once released. Its caller was already told it succeeded: a failure is only
+    # logged.
     held: bool = False
     # The record's updatedAt when its request went out: only a newer report is the
     # unit's. None if the record had none.
@@ -61,6 +64,24 @@ class PendingCommand:
     # What was shown for the keys to preserve when a mode change was asked for: for
     # showing only, and only until the request is built.
     kept: dict[str, Any] = field(default_factory=dict)
+    # For setpoints: the values the unit had, or reported in heat_cool in the 15 minutes
+    # before, when they were asked for. Such a value seen while they are held is never
+    # taken for a change made elsewhere since.
+    had: dict[str, list[Any]] = field(default_factory=dict)
+    # Held, and out to the cloud, when a report showed setpoints changed elsewhere: it
+    # does not go out (the request's last look before the POST sees this), and is no
+    # longer shown.
+    set_elsewhere: bool = False
+    # Its request passed its last look before a POST: the cloud may have it, and its
+    # copy in the record can be this command's.
+    posted: bool = False
+    # The operationMode that POST carried (None: none): a later command in the same
+    # request can have replaced this one's. Only that mode can have a copy in the record.
+    posted_mode: str | None = None
+
+    def asked_for(self) -> dict[str, Any]:
+        """What the call itself set: its commands without the values kept for it."""
+        return {k: v for k, v in self.commands.items() if k not in self.preserve}
 
     def accept(self, now: float) -> None:
         self.state = SENT

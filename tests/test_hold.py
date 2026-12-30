@@ -208,9 +208,9 @@ class Cloud:
                 record.update(commands)
         return record
 
-    async def post(self, serial: str, commands: dict[str, Any], still_wanted: Any = None):
+    async def post(self, serial: str, commands: dict[str, Any], still_wanted: Any):
         await asyncio.sleep(0)
-        if still_wanted is not None and not await still_wanted():
+        if not await still_wanted():
             raise CommandSuperseded("No longer wanted")
         self.posts.append((round(self.t, 1), dict(commands)))
         self.api.sent.append((serial, dict(commands)))
@@ -234,6 +234,11 @@ class Cloud:
         task = asyncio.ensure_future(device.send_command(commands, keep))
         await self.run(0.4)
         return task
+
+
+async def yes() -> bool:
+    """For a stand-in that asked the request's own last look already."""
+    return True
 
 
 @pytest_asyncio.fixture
@@ -1003,10 +1008,8 @@ async def test_an_older_mode_still_in_a_read_is_not_a_newer_command(coordinator,
     check = coordinator._checks[LIVING]
     copy = detail(operationMode="cool", realValues={"operationMode": "off"})
     now = datetime.now(UTC)
-    check.watch_copy(copy, now, check.reads_from)
-    assert check.back
-    check.watch_copy(copy, now, now)
-    assert not check.back
+    assert not check.watch_copy(copy, now, check.reads_from)
+    assert check.watch_copy(copy, now, now)
 
 
 @pytest.mark.parametrize("where", ["app", "Home Assistant"])
@@ -1027,7 +1030,7 @@ async def test_the_mode_shown_is_not_sent_ahead_of_a_newer_off(
         await gate.wait()
         if still_wanted is not None and not await still_wanted():
             raise CommandSuperseded("No longer wanted")
-        return await cloud.post(serial, commands)
+        return await cloud.post(serial, commands, yes)
 
     monkeypatch.setattr(api, "send_command", waits)
     call = await cloud.send(device, {"spHeat": 17, "spCool": 24.5})
@@ -1266,7 +1269,7 @@ async def test_a_range_alone_is_stopped_by_a_newer_mode_too(
         await gate.wait()
         if still_wanted is not None and not await still_wanted():
             raise CommandSuperseded("No longer wanted")
-        return await cloud.post(serial, commands)
+        return await cloud.post(serial, commands, yes)
 
     monkeypatch.setattr(api, "send_command", waits)
     call = await cloud.send(device, {"spHeat": 16, "spCool": 26})
@@ -1580,7 +1583,7 @@ async def test_an_off_while_the_request_waits_stops_the_added_mode(
         await gate.wait()
         if still_wanted is not None and not await still_wanted():
             raise CommandSuperseded("No longer wanted")
-        return await cloud.post(serial, commands)
+        return await cloud.post(serial, commands, yes)
 
     monkeypatch.setattr(api, "send_command", waits)
     call = await set_range(cloud, entity)
@@ -2196,3 +2199,656 @@ async def test_a_mode_undone_late_is_read_after_the_cloud_gave_up(coordinator, c
     await cloud.send(device, {"operationMode": "off"}, ())
     await cloud.run(175)
     assert [c["operationMode"] for _, c in cloud.posts[1:]] == ["off", "off"]
+
+
+# ---- the five sequences of the review of PR 26 ---------------------------------
+# Each one a delayed command that must not go out: to a unit that left, over a newer
+# choice made elsewhere, or into an invalid range.
+
+FIRST = {"spHeat": 17, "spCool": 25}
+SECOND = {"spHeat": 19, "spCool": 26}
+
+
+@pytest.mark.parametrize("back", [False, True])
+async def test_a_range_released_while_the_unit_leaves_is_not_sent(
+    coordinator, cloud, monkeypatch, api, back
+):
+    """The hold released the range, the request waits (a 429, a new token), and the unit
+    leaves the account, perhaps to come back under the same serial: the old request is
+    not the new unit's."""
+    await pair(coordinator, cloud, second=SECOND)
+    gate = gated(cloud, monkeypatch, api)
+    cloud.report(20, 17, 25)
+    await cloud.run(15)
+    assert LIVING in coordinator._deliveries
+    assert [c for _, c in cloud.posts] == [X]
+    zones = api.zones
+    api.zones = []
+    await coordinator._async_update_data()
+    assert LIVING not in coordinator.devices
+    if back:
+        api.zones = zones
+        await coordinator._async_update_data()
+        assert LIVING in coordinator.devices
+    gate.set()
+    await cloud.run(4)
+    assert [c for _, c in cloud.posts] == [X]
+    assert LIVING not in coordinator._deliveries
+    assert not coordinator._held(LIVING)
+
+
+async def test_heat_from_elsewhere_after_a_confirmed_off_ends_the_off_check(coordinator, cloud):
+    """A read shows heat on its way from elsewhere (off still in realValues), then the
+    unit reports heat: that is someone's choice, not the late heat_cool command."""
+    device = await start(coordinator, cloud, 18, 24)
+    entity = KumoCloudClimate(device)
+    entity.hass = coordinator.hass
+    await cloud.send(device, FIRST)
+    cloud.report(5, 17, 25)
+    await cloud.run(9.6)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    cloud.report(15, 17, 25, mode="off", power=0)
+    await cloud.run(10)
+    await coordinator.async_refresh_device(LIVING)
+    assert entity.hvac_mode == "off"
+    assert coordinator._checks[LIVING].confirmed
+    cloud.report(
+        30, 17, 25, mode="heat", power=1, realValues={"operationMode": "off", "power": 0}
+    )
+    await cloud.run(10)
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator.devices[LIVING]["realValues"]["power"] == 0
+    cloud.report(38, 17, 25, mode="heat", power=1)
+    await cloud.run(65)
+    await coordinator.async_refresh_device(LIVING)
+    assert device.device_data["operationMode"] == "heat"
+    shown_mode = entity.hvac_mode
+    await cloud.run(45)
+    assert ([c for _, c in cloud.posts], shown_mode) == (
+        [FIRST, {"operationMode": "off"}], "heat"
+    )
+
+
+async def repair_waits(coordinator, cloud, monkeypatch, api, commands, heat, cool):
+    """The check finds the command lost at 181 s; its repair waits (a 429, a new token)."""
+    device = await start(coordinator, cloud, 18, 24)
+    await cloud.send(device, commands)
+    cloud.report(5, heat, cool)
+    cloud.report(60, 18, 24)
+    await cloud.run(170)
+    gate = gated(cloud, monkeypatch, api)
+    await cloud.run(12)
+    assert LIVING in coordinator._deliveries
+    assert len(cloud.posts) == 1
+    return device, gate
+
+
+async def test_a_repair_is_checked_against_the_other_setpoint_before_it_goes(
+    coordinator, cloud, monkeypatch, api, caplog
+):
+    """Heat 21 is to be sent again; meanwhile cool went to 20 in the app. 21 with 20 is
+    no range: the repair is not sent, and the check ends."""
+    device, gate = await repair_waits(
+        coordinator, cloud, monkeypatch, api, {"spHeat": 21}, 21, 24
+    )
+    cloud.report(184, 18, 20)
+    await cloud.run(5)
+    assert coordinator.apply_push_update(
+        LIVING, {"spCool": 20, "updatedAt": cloud_stamp(cloud, 184)}
+    )
+    assert coordinator.devices[LIVING]["spCool"] == 20
+    with caplog.at_level(logging.WARNING):
+        gate.set()
+        await cloud.run(5)
+        assert len(cloud.posts) == 1
+        await cloud.run(300)
+    assert len(cloud.posts) == 1
+    assert caplog.text.count("invalid range") == 1
+    assert LIVING not in coordinator._checks
+    assert shown(device) == (18, 20)
+
+
+async def test_a_repair_that_waited_reads_the_unit_first(coordinator, cloud, monkeypatch, api):
+    """The app set 20-27 after the read that decided the repair, and nothing pushed it."""
+    device, gate = await repair_waits(coordinator, cloud, monkeypatch, api, FIRST, 17, 25)
+    cloud.report(184, 20, 27)
+    await cloud.run(5)
+    gate.set()
+    await cloud.run(5)
+    assert [c for _, c in cloud.posts] == [FIRST]
+    await cloud.run(60)
+    assert [c for _, c in cloud.posts] == [FIRST]
+    assert LIVING not in coordinator._checks
+    assert shown(device) == (20, 27)
+
+
+async def test_a_held_range_gives_way_to_a_range_set_in_the_app(coordinator, cloud, caplog):
+    """Neither of the app's setpoints is one Home Assistant sent or the unit had."""
+    device, _ = await pair(coordinator, cloud, second=SECOND)
+    cloud.report(50, 20, 27)
+    with caplog.at_level(logging.WARNING):
+        await cloud.run(70)
+    assert shown(device) == (20, 27)
+    assert "changed on the unit elsewhere" in caplog.text
+    await cloud.run(60)
+    assert [c for _, c in cloud.posts] == [X]
+
+
+async def test_a_range_from_the_app_drops_what_waits_for_good(coordinator, cloud):
+    """A late report with the setpoints sent before does not bring the held range back."""
+    device, _ = await pair(coordinator, cloud, second=SECOND)
+    cloud.report(50, 20, 27)
+    cloud.report(53, 17, 25)
+    await cloud.run(130)
+    assert [c for _, c in cloud.posts] == [X]
+    await coordinator.async_refresh_device(LIVING)
+    assert shown(device) == (17, 25)
+
+
+async def test_a_setpoint_the_unit_had_minutes_ago_is_no_change_from_the_app(
+    coordinator, cloud
+):
+    """16-27 was reported 3 minutes before the first range: back for a moment, it is a
+    late report, and what waits still goes out."""
+    device = await start(coordinator, cloud, 16, 27)
+    cloud.report(60, 18, 24)
+    await cloud.run(61)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.run(120)
+    sent = cloud.t
+    await cloud.send(device, X)
+    cloud.report(sent + 5, 17, 25)
+    await cloud.run(9.6)
+    await cloud.send(device, SECOND)
+    cloud.report(sent + 50, 16, 27)
+    await cloud.run(130)
+    assert [c for _, c in cloud.posts] == [X, SECOND]
+
+
+async def test_a_range_from_the_app_seen_before_the_call_does_not_drop_it(coordinator, cloud):
+    device = await start(coordinator, cloud, 18, 24)
+    await cloud.send(device, X)
+    cloud.report(5, 17, 25)
+    cloud.report(8, 20, 27)
+    await cloud.run(8.6)
+    await coordinator.async_refresh_device(LIVING)
+    await cloud.send(device, SECOND)
+    assert [c for _, c in cloud.posts] == [X]
+    await cloud.run(130)
+    assert [c for _, c in cloud.posts] == [X, SECOND]
+
+
+async def test_a_released_range_is_read_for_before_it_goes(
+    coordinator, cloud, monkeypatch, api, caplog
+):
+    """Released, then held up (a 429, a new token); the app's range comes meanwhile."""
+    device, _ = await pair(coordinator, cloud, second=SECOND)
+    gate = gated(cloud, monkeypatch, api)
+    cloud.report(20, 17, 25)
+    await cloud.run(12)
+    assert LIVING in coordinator._deliveries
+    cloud.report(cloud.t, 20, 27)
+    await cloud.run(5)
+    with caplog.at_level(logging.WARNING):
+        gate.set()
+        await cloud.run(4)
+    assert [c for _, c in cloud.posts] == [X]
+    assert "changed on the unit elsewhere" in caplog.text
+    assert shown(device) == (20, 27)
+
+
+async def test_a_mode_that_took_a_released_range_along_still_goes_without_it(
+    coordinator, cloud, monkeypatch, api
+):
+    """Cool takes the held range along, and waits; the app sets a range meanwhile. Cool
+    goes out with the setpoints the unit has, not the held ones."""
+    device, _ = await pair(coordinator, cloud, second=SECOND)
+    gate = gated(cloud, monkeypatch, api)
+    await cloud.send(device, {"operationMode": "cool"})
+    assert LIVING in coordinator._deliveries
+    cloud.report(cloud.t, 20, 27)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert [c for _, c in cloud.posts] == [
+        X, {"operationMode": "cool", "spHeat": 20, "spCool": 27}
+    ]
+
+
+async def test_a_repair_whose_read_fails_is_tried_later_and_ends(
+    coordinator, cloud, monkeypatch, api
+):
+    """The unit can not be read right before the repair: it does not go out blind. The
+    check's own retries follow, and it ends."""
+    _, gate = await repair_waits(coordinator, cloud, monkeypatch, api, FIRST, 17, 25)
+    await cloud.run(3)
+    cloud.read_error = KumoCloudConnectionError("Request timeout")
+    gate.set()
+    await cloud.run(4)
+    assert [c for _, c in cloud.posts] == [FIRST]
+    assert coordinator._checks[LIVING].retries == 1
+    await cloud.run(200)
+    assert [c for _, c in cloud.posts] == [FIRST]
+    assert LIVING not in coordinator._checks
+
+
+# ---- round 1 of the review of these fixes ------------------------------------------
+
+
+async def test_a_bound_not_asked_for_follows_the_app_while_the_other_waits(
+    coordinator, cloud
+):
+    """Only heat 16 was asked for. Cool 27 from the app is no reason to drop it: cool is
+    kept at what the unit has, and that is now 27."""
+    _, call = await pair(coordinator, cloud, second={"spHeat": 16})
+    cloud.report(30, 17, 27)
+    await cloud.run(130)
+    assert call.done() and call.exception() is None
+    assert cloud.posts[1][1] == {"spHeat": 16, "spCool": 27}
+
+
+async def test_a_released_heat_goes_with_the_cool_set_in_the_app_meanwhile(
+    coordinator, cloud, monkeypatch, api
+):
+    """The same rule once released, while the request waits (a 429, a new token): the
+    kept cool is what the unit has when it goes, not when the request was built."""
+    await pair(coordinator, cloud, second={"spHeat": 16})
+    gate = gated(cloud, monkeypatch, api)
+    cloud.report(20, 17, 25)
+    await cloud.run(12)
+    assert LIVING in coordinator._deliveries
+    cloud.report(cloud.t, 17, 27)
+    await cloud.run(3)
+    gate.set()
+    await cloud.run(4)
+    assert [c for _, c in cloud.posts] == [X, {"spHeat": 16, "spCool": 27}]
+
+
+async def test_a_kept_cool_that_leaves_no_range_stops_the_held_heat(
+    coordinator, cloud, caplog
+):
+    """Cool, kept for heat 16, went to 16 in the app: 16-16 is no range, and nothing goes
+    out. The heat the app shows (15.5) is one the unit had."""
+    await pair(coordinator, cloud, second={"spHeat": 16}, heat=15.5, cool=24)
+    cloud.report(30, 15.5, 16)
+    with caplog.at_level(logging.WARNING):
+        await cloud.run(130)
+    assert [c for _, c in cloud.posts] == [X]
+    assert "invalid range (spHeat 16 is not below spCool 16)" in caplog.text
+
+
+def push(coordinator, cloud, heat, cool) -> None:
+    """The app's range, pushed (the cloud's record has it too)."""
+    cloud.report(cloud.t, heat, cool)
+    assert coordinator.apply_push_update(
+        LIVING, {"spHeat": heat, "spCool": cool, "updatedAt": cloud_stamp(cloud, cloud.t)}
+    )
+
+
+async def test_a_mode_that_took_a_held_heat_along_keeps_the_apps_range(
+    coordinator, cloud, monkeypatch, api
+):
+    """Cool takes the held heat along, and fills in the kept cool; the request waits. The
+    app sets 20-27 meanwhile: the held heat stays out, and cool goes with the app's
+    range, not with the cool filled in before."""
+    device, _ = await pair(coordinator, cloud, second={"spHeat": 16})
+    gate = gated(cloud, monkeypatch, api)
+    await cloud.send(device, {"operationMode": "cool"})
+    assert LIVING in coordinator._deliveries
+    push(coordinator, cloud, 20, 27)
+    await cloud.run(1)
+    assert shown(device) == (20, 27)
+    gate.set()
+    await cloud.run(4)
+    assert [c for _, c in cloud.posts] == [
+        X, {"operationMode": "cool", "spHeat": 20, "spCool": 27}
+    ]
+
+
+async def test_a_range_from_the_app_shows_while_the_released_one_waits(
+    coordinator, cloud, monkeypatch, api
+):
+    """Dropped at the push, not when the request comes to its last look."""
+    device, _ = await pair(coordinator, cloud, second=SECOND)
+    gate = gated(cloud, monkeypatch, api)
+    cloud.report(20, 17, 25)
+    await cloud.run(12)
+    assert LIVING in coordinator._deliveries
+    push(coordinator, cloud, 20, 27)
+    assert shown(device) == (20, 27)
+    assert not {"spHeat", "spCool"} & coordinator._pending_keys(LIVING)
+    gate.set()
+    await cloud.run(4)
+    assert [c for _, c in cloud.posts] == [X]
+
+
+async def test_a_mode_from_the_app_seen_by_an_off_repairs_own_read_ends_the_check(
+    coordinator, cloud, monkeypatch, api
+):
+    """A confirmed off is undone by the late heat_cool command; the off is sent again,
+    and waits. Its last look finds heat on its way from the app (off still in
+    realValues), and the next read heat taken. The repair never went out, so that heat
+    is nobody's copy of it: the check ends, and no off follows."""
+    device = await start(coordinator, cloud, 18, 24)
+    await cloud.send(device, FIRST)
+    cloud.report(5, 17, 25)
+    await cloud.run(9.6)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    cloud.report(15, 17, 25, mode="off", power=0)
+    await cloud.run(10)
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator._checks[LIVING].confirmed
+    gate = gated(cloud, monkeypatch, api)
+    cloud.report(cloud.t, 17, 25)  # running again: the late heat_cool command
+    for _ in range(40):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+        if LIVING in coordinator._deliveries:
+            break
+    assert LIVING in coordinator._deliveries
+    assert len(cloud.posts) == 2
+    await cloud.run(3)
+    at = cloud.t
+    cloud.report(
+        at, 17, 25, mode="heat", power=1, updatedAt=cloud_stamp(cloud, at),
+        realValues={"operationMode": "off", "power": 0},
+    )
+
+    async def then_taken(serial, *, once=False, timeout=30):
+        record = await cloud.get(serial, once=once, timeout=timeout)
+        if record.get("realValues"):
+            # Right after that read the unit reports heat: every read from now on.
+            later = cloud.t + 0.2
+            cloud.report(cloud.t, 17, 25, mode="heat", updatedAt=cloud_stamp(cloud, later))
+        return record
+
+    monkeypatch.setattr(api, "get_device_details", then_taken)
+    gate.set()
+    await cloud.run(0.4)
+    assert LIVING not in coordinator._checks
+    for _ in range(40):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+    assert [c for _, c in cloud.posts] == [FIRST, {"operationMode": "off"}]
+    assert device.device_data["operationMode"] == "heat"
+
+
+async def test_a_read_for_a_unit_that_left_and_came_back_is_not_kept(
+    coordinator, cloud, monkeypatch, api
+):
+    """The last look's read is still out when the unit leaves the account and comes back
+    under the same serial: what it brings is the old unit's, and is not kept."""
+    await pair(coordinator, cloud, second=SECOND)
+    gate = gated(cloud, monkeypatch, api)
+    cloud.report(20, 17, 25)
+    await cloud.run(12)
+    assert LIVING in coordinator._deliveries
+    reading, answer = asyncio.Event(), asyncio.Event()
+
+    async def slow(serial, *, once=False, timeout=30):
+        if once:
+            reading.set()
+            await answer.wait()
+        return await cloud.get(serial, once=once, timeout=timeout)
+
+    monkeypatch.setattr(api, "get_device_details", slow)
+    gate.set()
+    await cloud.run(1)
+    assert reading.is_set() and [c for _, c in cloud.posts] == [X]
+    zones = api.zones
+    api.zones = []
+    await coordinator._async_update_data()
+    api.zones = zones
+    await coordinator._async_update_data()
+    assert LIVING in coordinator.devices
+    record = dict(coordinator.devices[LIVING])
+    read_at, last_send = coordinator._read_at.get(LIVING), coordinator._last_send.get(LIVING)
+    cloud.report(cloud.t, 20, 27)
+    answer.set()
+    await cloud.run(2)
+    assert [c for _, c in cloud.posts] == [X]
+    assert LIVING not in coordinator._deliveries
+    assert coordinator.devices[LIVING] == record
+    assert coordinator._read_at.get(LIVING) == read_at
+    assert coordinator._last_send.get(LIVING) == last_send
+
+
+async def test_an_off_does_not_wait_for_a_read_with_a_held_range(
+    coordinator, cloud, monkeypatch, api
+):
+    """Off takes the held range along. It goes at once, even if the unit can not be read
+    then: an off always wins."""
+    await pair(coordinator, cloud, second=SECOND)
+    hang = asyncio.Event()
+
+    async def stuck(serial, *, once=False, timeout=30):
+        if once:
+            await hang.wait()
+        return await cloud.get(serial, once=once, timeout=timeout)
+
+    monkeypatch.setattr(api, "get_device_details", stuck)
+    call = await cloud.send(device_of(coordinator), {"operationMode": "off"}, ())
+    await cloud.run(2)
+    assert [c for _, c in cloud.posts] == [X, {**SECOND, "operationMode": "off"}]
+    hang.set()  # The call itself waits for the read after it.
+    await cloud.run(2)
+    assert call.done() and call.exception() is None
+
+
+def device_of(coordinator) -> KumoCloudDevice:
+    return KumoCloudDevice(coordinator, "zone-091F", LIVING)
+
+
+# ---- round 2 of the review ----------------------------------------------------------
+
+
+async def two_reads_after_commands(coordinator, cloud, monkeypatch, api) -> tuple:
+    """Two fan changes; the read after each is still out when the next one starts."""
+    device = await start(coordinator, cloud)
+    answer, started = asyncio.Event(), []
+
+    async def slow(serial, *, once=False, timeout=30):
+        if once:
+            started.append(cloud.t)
+            await answer.wait()
+        return await cloud.get(serial, once=once, timeout=timeout)
+
+    monkeypatch.setattr(api, "get_device_details", slow)
+    await cloud.send(device, {"fanSpeed": "low"}, ())
+    await cloud.run(2)
+    first = coordinator._read_backs[LIVING]
+    await cloud.send(device, {"fanSpeed": "high"}, ())
+    await cloud.run(7)
+    assert len(cloud.posts) == 2 and len(started) == 2
+    second = coordinator._read_backs[LIVING]
+    assert first is not second and not first.done()
+    return answer, first, second
+
+
+async def test_a_read_after_a_command_does_not_reach_a_unit_that_came_back(
+    coordinator, cloud, monkeypatch, api
+):
+    answer, first, second = await two_reads_after_commands(
+        coordinator, cloud, monkeypatch, api
+    )
+    zones = api.zones
+    api.zones = []
+    await coordinator._async_update_data()
+    api.zones = zones
+    await coordinator._async_update_data()
+    record = dict(coordinator.devices[LIVING])
+    cloud.report(cloud.t, 20, 27)
+    answer.set()
+    await cloud.run(2)
+    assert first.done() and second.done()
+    assert coordinator.devices[LIVING] == record
+
+
+async def test_shutdown_ends_every_read_after_a_command(coordinator, cloud, monkeypatch, api):
+    answer, first, second = await two_reads_after_commands(
+        coordinator, cloud, monkeypatch, api
+    )
+    await coordinator.async_shutdown()
+    try:
+        assert first.done() and second.done()
+    finally:
+        answer.set()
+
+
+async def test_a_repair_stopped_by_its_own_read_is_judged_on_that_read(
+    coordinator, cloud, monkeypatch, api
+):
+    """The read right before the repair finds the app's 20-27; the next report is the
+    old 18-24 again, as the adapter can bring back. The check goes by the read that
+    stopped the repair: the app's choice, and no repair after it."""
+    _, gate = await repair_waits(coordinator, cloud, monkeypatch, api, FIRST, 17, 25)
+    cloud.report(184, 20, 27)
+    await cloud.run(5)
+
+    async def then_old(serial, *, once=False, timeout=30):
+        record = await cloud.get(serial, once=once, timeout=timeout)
+        if once and record.get("spHeat") == 20:
+            cloud.report(cloud.t, 18, 24, updatedAt=cloud_stamp(cloud, cloud.t + 0.2))
+        return record
+
+    monkeypatch.setattr(api, "get_device_details", then_old)
+    gate.set()
+    await cloud.run(2)
+    assert LIVING not in coordinator._checks
+    await cloud.run(120)
+    assert [c for _, c in cloud.posts] == [FIRST]
+
+
+async def test_a_repair_stopped_by_its_own_read_is_judged_on_it_with_a_fan_change_waiting(
+    coordinator, cloud, monkeypatch, api
+):
+    """As above, and a fan change is asked for while that read is out: the read is
+    still judged, not set aside for a later one that finds the old 18-24."""
+    device, gate = await repair_waits(coordinator, cloud, monkeypatch, api, FIRST, 17, 25)
+    cloud.report(184, 20, 27)
+    await cloud.run(5)
+    check, fan = coordinator._checks[LIVING], []
+
+    async def then_old(serial, *, once=False, timeout=30):
+        if once and not fan:
+            fan.append(asyncio.ensure_future(device.send_command({"fanSpeed": "low"}, [])))
+            await asyncio.sleep(0)
+        record = await cloud.get(serial, once=once, timeout=timeout)
+        if once and len(fan) == 1 and record.get("spHeat") == 20:
+            fan.append(None)
+            cloud.report(cloud.t, 18, 24, updatedAt=cloud_stamp(cloud, cloud.t + 0.2))
+        return record
+
+    monkeypatch.setattr(api, "get_device_details", then_old)
+    gate.set()
+    await cloud.run(2)
+    assert LIVING not in coordinator._checks and not check.target
+    for _ in range(200):  # Before the fix 17-25 went out again at about 1000 s.
+        await cloud.run(5)
+    assert fan[0].done() and fan[0].exception() is None
+    assert [c for _, c in cloud.posts] == [FIRST, {"fanSpeed": "low"}]
+
+
+async def test_a_pending_heat_with_power_off_is_no_copy_of_our_off(
+    coordinator, cloud, monkeypatch, api
+):
+    """Our off is sent again and is out, its answer not in. A read shows heat from the
+    app on its way, the unit still at power 0: that is not the copy of our off."""
+    device = await start(coordinator, cloud, 18, 24)
+    await cloud.send(device, FIRST)
+    cloud.report(5, 17, 25)
+    await cloud.run(9.6)
+    await cloud.send(device, {"operationMode": "off"}, ())
+    cloud.report(15, 17, 25, mode="off", power=0)
+    await cloud.run(10)
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator._checks[LIVING].confirmed
+    answer = asyncio.Event()
+
+    async def held(serial, commands, still_wanted):
+        result = await cloud.post(serial, commands, still_wanted)
+        await answer.wait()
+        return result
+
+    monkeypatch.setattr(api, "send_command", held)
+    cloud.report(cloud.t, 17, 25)  # running again: the late heat_cool command
+    for _ in range(40):
+        await cloud.run(5)
+        await coordinator.async_refresh_device(LIVING)
+        if len(cloud.posts) == 3:
+            break
+    assert cloud.posts[2][1]["operationMode"] == "off"
+    at = cloud.t
+    cloud.report(
+        at, 17, 25, mode="heat", power=0, updatedAt=cloud_stamp(cloud, at),
+        realValues={"operationMode": "off"},
+    )
+    await cloud.run(0.4)
+    await coordinator.async_refresh_device(LIVING)
+    try:
+        assert LIVING not in coordinator._checks
+    finally:
+        answer.set()
+        await cloud.run(2)
+
+
+async def test_shutdown_during_the_read_for_heat_cool_refuses_the_range(
+    coordinator, cloud, monkeypatch, api
+):
+    """The range waited, the unit fell out of heat_cool meanwhile, and the read before
+    heat_cool goes along is cut short by a shutdown: nothing went out."""
+    device = await turned_on(coordinator, cloud)
+    sent = cloud.posts[-1][0]
+    cloud.report(sent + 20, 17, 24.5)
+    await cloud.run(112)
+    await coordinator.async_refresh_device(LIVING)
+    posts, gate = len(cloud.posts), gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, X)
+    cloud.report(cloud.t, 17, 24.5, mode="cool")
+    await coordinator.async_refresh_device(LIVING)
+    assert coordinator.fell_out(LIVING)
+    reading, never = asyncio.Event(), asyncio.Event()
+
+    async def stuck(serial, *, once=False, timeout=30):
+        if once:
+            reading.set()
+            await never.wait()
+        return await cloud.get(serial, once=once, timeout=timeout)
+
+    monkeypatch.setattr(api, "get_device_details", stuck)
+    gate.set()
+    await cloud.run(1)
+    assert reading.is_set() and LIVING in coordinator._deliveries
+    await coordinator.async_shutdown()
+    never.set()
+    await cloud.run(1)
+    assert call.done() and "shutting down" in str(call.exception())
+    assert len(cloud.posts) == posts
+    assert not any(c.uncertain for c in coordinator.pending.get(LIVING, []))
+
+
+async def test_the_last_look_does_nothing_for_a_unit_that_came_back(
+    coordinator, cloud, monkeypatch, api
+):
+    """The request waited (a 429, a new token) while the unit left and came back: its
+    last look builds nothing for the new unit and leaves its state alone."""
+    device = await start(coordinator, cloud)
+    gate = gated(cloud, monkeypatch, api)
+    call = await cloud.send(device, {"spHeat": 17})
+    assert LIVING in coordinator._deliveries
+    zones = api.zones
+    api.zones = []
+    await coordinator._async_update_data()
+    api.zones = zones
+    await coordinator._async_update_data()
+    built, build = [], coordinator._request_for
+
+    def spy(serial, batch):
+        built.append(batch)
+        return build(serial, batch)
+
+    monkeypatch.setattr(coordinator, "_request_for", spy)
+    gate.set()
+    await cloud.run(2)
+    assert built == [] and cloud.posts == []
+    assert call.done() and "removed" in str(call.exception())

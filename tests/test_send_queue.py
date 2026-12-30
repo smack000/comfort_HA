@@ -591,9 +591,11 @@ async def test_no_window_armed_after_shutdown(api, coordinator, fast_sleep):
     await settle()
     await coordinator.async_shutdown()
     api.send_gate.set()
-    async with asyncio.timeout(5):
-        await task
-    assert coordinator._windows == {}
+    # The request's last look before the POST: nothing goes out after shutdown.
+    with pytest.raises(KumoCloudError, match="shutting down"):
+        async with asyncio.timeout(5):
+            await task
+    assert coordinator._windows == {} and api.sent == []
 
 
 async def test_unit_gone_during_the_rate_wait_fails_the_call(
@@ -1622,9 +1624,12 @@ async def test_lagging_read_does_not_clear_an_accepted_command_behind_a_cut_off_
 
 async def cut_off_after_pending(api, coordinator, device, cut: dict):
     api.response_gate = asyncio.Event()
+    posts = len(api.sent)
     task = asyncio.create_task(device.send_command(cut))
     async with asyncio.timeout(5):
-        while coordinator._deliveries.get(LIVING) is None:
+        # Out to the cloud, its answer not yet in: one cancelled before the POST was
+        # not cut off, and is refused (test_shutdown_ends_the_request_still_waiting...).
+        while len(api.sent) == posts:
             await asyncio.sleep(0)
     coordinator._deliveries[LIVING].cancel()
     with pytest.raises(KumoCloudError, match="cut off"):
@@ -1756,3 +1761,18 @@ async def test_cancelled_newer_command_puts_the_waiting_ones_value_back_in_the_g
     api.send_gate.set()
     async with asyncio.timeout(5):
         await asyncio.gather(a, b)
+
+
+async def test_shutdown_ends_the_request_still_waiting_to_go_out(api, coordinator, fast_sleep):
+    """No request's task is left behind by a shutdown, and none goes out after it."""
+    device = await start(coordinator)
+    api.send_gate = asyncio.Event()
+    task = asyncio.create_task(device.send_command({"spCool": 22.0}))
+    await settle()
+    delivery = coordinator._deliveries[LIVING]
+    await coordinator.async_shutdown()
+    assert delivery.done()
+    with pytest.raises(KumoCloudError, match="shutting down"):
+        async with asyncio.timeout(5):
+            await task
+    assert api.sent == [] and not coordinator.pending.get(LIVING)

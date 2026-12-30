@@ -333,3 +333,44 @@ async def test_device_info_without_model_or_a_first_read(lite_hass, api, coordin
         "prof",
         "SN1",
     )
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"target_temp_high": 66.0},  # 18.5 C, below the heat shown (20 C)
+        {"target_temp_low": 76.0},  # 24.5 C, above the cool shown (23.5 C)
+        {"target_temp_low": 74.0},  # 23.5 C, the same as the cool shown
+        {"target_temp_low": 75.0, "target_temp_high": 72.0},
+    ],
+)
+async def test_a_range_that_would_be_inverted_is_refused(
+    lite_hass, api, coordinator, fast_sleep, kwargs
+):
+    """One side alone is checked against the other side shown: the unit would get a
+    heat setpoint at or above its cool one."""
+    from homeassistant.exceptions import ServiceValidationError
+
+    entity = await make(lite_hass, api, coordinator)
+    with pytest.raises(ServiceValidationError, match="below"):
+        await entity.async_set_temperature(**kwargs)
+    assert api.sent == []
+
+
+async def test_a_switch_to_heat_cool_keeps_an_inverted_pair_as_before(
+    lite_hass, api, coordinator, fast_sleep
+):
+    """No setpoint asked for: the mode goes out with what the unit has, as it always
+    did, also when that pair is inverted (spHeat 22 over spCool 21 in cool)."""
+    entity = await make(lite_hass, api, coordinator, operationMode="cool", spHeat=22, spCool=21)
+    await entity.async_set_hvac_mode(HVACMode.HEAT_COOL)
+    await entity.async_set_temperature(hvac_mode=HVACMode.HEAT_COOL)
+    assert [commands for _, commands in api.sent] == [
+        {"operationMode": "auto", "spHeat": 22, "spCool": 21}
+    ] * 2
+
+
+async def test_one_side_that_keeps_a_range_goes_out(lite_hass, api, coordinator, fast_sleep):
+    entity = await make(lite_hass, api, coordinator)
+    await entity.async_set_temperature(target_temp_high=78.0)
+    assert api.sent == [(LIVING, {"spCool": 25.5, "spHeat": 20})]

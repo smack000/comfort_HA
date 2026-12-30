@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable, Collection, Coroutine
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import partial
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 import asyncio
 import logging
 import math
@@ -35,6 +35,7 @@ from .const import (
 )
 
 from .pending import (  # noqa: F401  (re-exported: tests import the states from here)
+    AUTO_MODES,
     IN_FLIGHT,
     QUEUED,
     REFUSED,
@@ -88,10 +89,42 @@ _NOT_READ = (
 _TURNED_OFF = "Not sent: the unit was turned off elsewhere while this waited"
 _GONE = "Not sent: the unit left the account, or the integration stopped"
 _OFF_SINCE = "Not sent: the unit was turned off after this was asked for"
+_SET_ELSEWHERE = "Setpoints not sent: they were changed on the unit elsewhere while they waited"
+_REMOVED = "Device removed while command was waiting"
+
+# What happens to the check when its repair does not go out (_RepairSuperseded.then).
+_JUDGE_NOW = "judge now"  # A read just before the POST shows it no longer due.
+_READ_FAILED = "read failed"  # That read failed: the check's own retries decide.
+_INVALID = "invalid"  # It would leave the unit no valid range: the check ends.
 
 
 class _RepairSuperseded(KumoCloudError):
     """A settle repair dropped before it went out: newer intent came first."""
+
+    def __init__(
+        self, message: str, then: str | None = None, read: _Read | None = None
+    ) -> None:
+        super().__init__(message)
+        # None: the unit is judged again after BUSY_DELAY.
+        self.then = then
+        # _JUDGE_NOW: the read that stopped it, which the check judges at once.
+        self.read = read
+
+
+class _Gone(KumoCloudConnectionError):
+    """A request's unit left the account (perhaps to come back under the same serial),
+    or the integration is stopping, while it waited to go out. Raised by the last look
+    before the POST; nothing else of the unit's is touched for it."""
+
+
+@dataclass(frozen=True)
+class _Read:
+    """A read made for a request right before it goes (_read_for_a_range): what the
+    cloud sent, and the record kept from it."""
+
+    raw: dict[str, Any]
+    kept: dict[str, Any]
+
 
 # A command the cloud accepted is shown until a report shows it, or until this
 # long after the cloud accepted that command; then the unit is read again. Each
@@ -126,6 +159,8 @@ LOOK_AFTER = 2.0
 # A mode asked for here gives way to such an off only after a longer wait than for the
 # request before it: in the seconds after an off from here, that one can look the same.
 LONG_WAIT = MIN_SEND_GAP + 1.0
+# How long a shutdown waits for the cancelled command tasks to end (they end at once).
+SHUTDOWN_WAIT = 10.0
 
 
 def _parse_updated_at(value: Any) -> datetime | None:
@@ -216,6 +251,16 @@ class FieldStamp:
 def _is_number(value: Any) -> bool:
     """A real number, not a bool and not None."""
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _copy_of(command: PendingCommand, record: dict[str, Any]) -> bool:
+    """Whether a record's mode can be the cloud's copy of a command's request: the mode
+    that POST carried (`posted_mode`, not the command's own, which a later command in
+    the request can have replaced) is the one the record names. By that alone: the copy
+    of a mode sent to a unit that is off can still say power 0, and so can someone's
+    turn-on on its way, so power 0 proves no off of ours (the copy of an off names off)."""
+    mode, seen = command.posted_mode, record.get("operationMode")
+    return mode is not None and (seen == mode or (mode == "auto" and seen in AUTO_MODES))
 
 
 def _placeholder_keys(record: dict[str, Any]) -> set[str]:
@@ -325,8 +370,13 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         self._hold_clock: Callable[[], float] = hass.loop.time
         self._wall_clock: Callable[[], float] = time.time
         # The read after each unit's last request, in its own task: the next
-        # command does not wait for it.
+        # command does not wait for it. Its caller waits for it; every one still
+        # running is in `_read_back_tasks`, which a shutdown ends.
         self._read_backs: dict[str, asyncio.Task[None]] = {}
+        self._read_back_tasks: set[asyncio.Task[None]] = set()
+        # One token per unit while it is on the account: a unit back under the same
+        # serial gets a new one, so a read started for the old one is not kept.
+        self._joined: dict[str, object] = {}
 
     # ---- after a reconnect -------------------------------------------------
 
@@ -436,6 +486,42 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # Changed since the check's read, by someone or by the unit itself.
             or not check.repair_due(record, at, c.commands)
         ]
+
+    def _repair_not_due(
+        self, device_serial: str, batch: list[PendingCommand], read: _Read | None
+    ) -> _RepairSuperseded | None:
+        """Why repairs about to go out must not, judged on the unit's newest record (the
+        `read` made just before, if any), or None: no longer called for, or the range
+        they would leave on the unit is not one it takes."""
+        check = self._checks.get(device_serial)
+        if check is None:
+            return None  # _repairs_wanted refuses them.
+        record = self.devices.get(device_serial, {})
+        at = _parse_updated_at(record.get("updatedAt"))
+        for command in batch:
+            if command.repair != (check, check.generation):
+                continue
+            if not check.repair_due(record, at, command.commands):
+                # Judged on that read at once (no second read: a stale report after it
+                # could hide what it showed); without one, a little later.
+                return _RepairSuperseded(
+                    f"Repair for {device_serial} no longer called for",
+                    _JUDGE_NOW if read is not None else None,
+                    read,
+                )
+            if command.commands.get("operationMode", "auto") != "auto":
+                continue
+            problem = settle.invalid_range(
+                {**settle.setpoints(record), **settle.setpoints(command.commands)},
+                self._profile(device_serial),
+            )
+            if problem is not None:
+                return _RepairSuperseded(
+                    f"with the unit's other setpoint it would leave an invalid range "
+                    f"({problem})",
+                    _INVALID,
+                )
+        return None
 
     def _repairs_wanted(self, device_serial: str, batch: list[PendingCommand]) -> bool:
         """Whether repairs whose request is about to go out still should."""
@@ -841,8 +927,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         if not self._zone_has(device_serial):
             self._end_check(device_serial, None)
             return
-        if self.hass.loop.time() > check.started + settle.DEADLINE:
-            self._give_up(device_serial, "out of time")
+        if self._out_of_time(device_serial, check):
             return
         if not isinstance(raw, dict) or not raw:
             self._retry_check(device_serial, check)
@@ -857,10 +942,31 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             return
         if not current():
             return
-        if self._check_busy(device_serial):
-            # The read itself may have started a reconnect watch or restore.
+        self._judge(device_serial, check, raw, kept)
+
+    @callback
+    def _judge(
+        self,
+        device_serial: str,
+        check: UnitCheck,
+        raw: dict[str, Any],
+        kept: dict[str, Any],
+    ) -> None:
+        """Judge the unit on one read (`raw`, and the record kept from it): the check's
+        own, or the one a repair made right before it would have gone out.
+
+        The read is judged even with a command waiting or out: what it shows set
+        elsewhere is retired, and a check it ends, ends. Only what it leaves to do, a
+        repair or another read, waits for the commands (BUSY_DELAY): setting the read
+        aside for a later one could judge a stale report instead. Not while a reconnect
+        is watched (the read itself may have started that): its values are the guard's.
+        """
+        if self._out_of_time(device_serial, check):
+            return
+        if (guard := self._guards.get(device_serial)) is not None and guard.watch is not None:
             self._arm_check(device_serial, settle.BUSY_DELAY)
             return
+        busy = self._check_busy(device_serial)
         raw_at = _parse_updated_at(raw.get("updatedAt"))
         if any(
             kept.get(key) != raw.get(key)
@@ -870,7 +976,10 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             )
         ):
             # Something newer won a judged field: this read is not the unit's last word.
-            self._retry_check(device_serial, check)
+            if busy:
+                self._arm_check(device_serial, settle.BUSY_DELAY)
+            else:
+                self._retry_check(device_serial, check)
             return
         verdict = check.judge(raw, raw_at)
         if verdict.result != settle.WAIT:
@@ -883,17 +992,20 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 "%s (%s): %s changed elsewhere to %s; not sending it again",
                 name, device_serial, key, value,
             )
-        if verdict.result == settle.WAIT:
+        if verdict.result == settle.LOST and check.resends >= settle.MAX_RESENDS:
+            # Nothing left to send or read: it ends now, commands waiting or not.
+            _LOGGER.warning(
+                "%s (%s) still shows %s after %d resends of %s",
+                name, device_serial, verdict.lost, check.resends,
+                verdict.payload(check.target),
+            )
+            self._give_up(device_serial, None)
+        elif busy and verdict.result in (settle.WAIT, settle.LOST):
+            # Judged again once the unit's commands are through.
+            self._arm_check(device_serial, settle.BUSY_DELAY)
+        elif verdict.result == settle.WAIT:
             self._retry_check(device_serial, check, verdict.copy)
         elif verdict.result == settle.LOST:
-            if check.resends >= settle.MAX_RESENDS:
-                _LOGGER.warning(
-                    "%s (%s) still shows %s after %d resends of %s",
-                    name, device_serial, verdict.lost, check.resends,
-                    verdict.payload(check.target),
-                )
-                self._give_up(device_serial, None)
-                return
             # The setpoints found lost or right. Not one set elsewhere, even at
             # the value just read: it may be changed again before this goes out.
             payload = verdict.payload(check.target)
@@ -908,6 +1020,13 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         else:
             self._end_check(device_serial, f"verdict {verdict.result}")
             self.async_update_listeners()
+
+    def _out_of_time(self, device_serial: str, check: UnitCheck) -> bool:
+        """Whether the check is past its deadline: then it gives up."""
+        if self.hass.loop.time() <= check.started + settle.DEADLINE:
+            return False
+        self._give_up(device_serial, "out of time")
+        return True
 
     def _retry_check(
         self, device_serial: str, check: UnitCheck, copy: bool = False
@@ -928,8 +1047,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
     ) -> None:
         try:
             await self.async_send(device_serial, payload, repair=repair)
-        except _RepairSuperseded:
-            _LOGGER.debug("Repair for %s superseded", device_serial)
+        except _RepairSuperseded as err:
+            _LOGGER.debug("Repair for %s superseded: %s", device_serial, err)
             if (
                 self._checks.get(device_serial) is repair[0]
                 and repair[0].generation == repair[1]
@@ -938,7 +1057,22 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 # Not replaced by a newer command (a reconnect watch, or a
                 # command that then failed): judge the unit again later. A
                 # command that went out instead has armed the full wait.
-                self._arm_check(device_serial, settle.BUSY_DELAY)
+                if err.then == _INVALID:
+                    _LOGGER.warning(
+                        "%s (%s): not sending %s again: %s",
+                        self._unit_name(device_serial), device_serial, payload, err,
+                    )
+                    self._give_up(device_serial, None)
+                elif err.then == _READ_FAILED:
+                    self._retry_check(device_serial, repair[0])
+                elif err.then == _JUDGE_NOW and err.read is not None:
+                    # The read that stopped it is the one judged: a stale report
+                    # after it must not bring the repair back.
+                    self._judge(device_serial, repair[0], err.read.raw, err.read.kept)
+                else:
+                    self._arm_check(
+                        device_serial, 0 if err.then == _JUDGE_NOW else settle.BUSY_DELAY
+                    )
         except Exception as err:  # noqa: BLE001  (a background task: log it)
             if self._checks.get(device_serial) is repair[0] and (
                 repair[0].generation == repair[1]
@@ -1013,6 +1147,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         apply_values(record, echoes)
         busy = self._pending_keys(device_serial) | echoes.keys()
         for command in self.pending.get(device_serial, []):
+            if command.set_elsewhere:
+                continue  # Its request may still be out, but it is not sent.
             command.show(record)
             busy |= command.kept.keys()
         if (check := self._checks.get(device_serial)) is not None:
@@ -1028,17 +1164,22 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
 
     def _pending_keys(self, device_serial: str, uncertain: bool = True) -> set[str]:
         """Keys a command on its way sets: newer than anything a check knows.
-        `uncertain`: also ones whose request was cut off."""
+        `uncertain`: also ones whose request was cut off. Not held setpoints that were
+        set elsewhere meanwhile: they do not go out."""
         return {
             key for command in self.pending.get(device_serial, [])
             for key in command.commands
-            if uncertain or not command.uncertain
+            if (uncertain or not command.uncertain) and not command.set_elsewhere
         }
 
     @callback
     def _note_report(self, device_serial: str, report: dict[str, Any]) -> None:
         """Keep a report at once. It clears no command: only _take_read does."""
         self.devices[device_serial] = report
+        # Before the report joins the unit's recent setpoints: it is judged against what
+        # was known before it.
+        self._drop_held_set_elsewhere(device_serial, report)
+        self._read_kept_again(device_serial)
         if (check := self._checks.get(device_serial)) is not None:
             at = _parse_updated_at(report.get("updatedAt"))
             if check.watch_mode(report, at, self.hass.loop.time()):
@@ -1218,10 +1359,14 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 self.async_update_listeners()
 
     @callback
-    def _forget_shown(self, device_serial: str) -> None:
+    def _forget_shown(
+        self,
+        device_serial: str,
+        followed: Collection[str] = (*settle.SETPOINTS, "operationMode"),
+    ) -> None:
         """The settle check has judged its keys: what is sent for them no longer shows
         over the report, where the unit never reported it."""
-        followed = {*settle.SETPOINTS, "operationMode"}
+        followed = set(followed)
         for key in followed:
             self._echoes.get(device_serial, {}).pop(key, None)
         self._drop_pending(
@@ -1342,7 +1487,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         return {
             key
             for command in self.pending.get(device_serial, [])
-            if command.state != SENT or command.uncertain
+            if (command.state != SENT or command.uncertain) and not command.set_elsewhere
             for key in command.commands
         }
 
@@ -1360,12 +1505,14 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         the next one (last write wins per key). `preserve` names keys to keep at
         what the unit holds, such as the setpoints that go with a mode: their
         values are read from accepted_state when the request is built, never
-        from a command the cloud has not accepted, which it may still refuse.
+        from a command the cloud has not accepted, which it may still refuse, and
+        again right before each try of the POST (_deliver).
 
         In heat_cool, setpoints that differ from the ones sent just before wait
         until the unit confirms those, two minutes at most (hold.py). Their call
-        returns at once, as a success; if the cloud then refuses them, that is
-        logged and the entity goes back to what the unit reports.
+        returns at once, as a success; if the cloud then refuses them, or a report
+        shows a setpoint changed elsewhere meanwhile, that is logged and the entity
+        goes back to what the unit reports.
 
         Each caller gets its own result. A request, once out, runs to its end in
         its own task (_deliver), whatever happens to the call that started it:
@@ -1388,6 +1535,13 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             )
         ):
             _LOGGER.debug("%s (%s): %s", self._unit_name(device_serial), device_serial, note)
+        if repair is None and settle.setpoints(commands):
+            # Seen before this call: never a change made elsewhere since (hold.py).
+            now = self.hass.loop.time()
+            for key, values in self._recent.get(device_serial, {}).items():
+                entry.had[key] = [value for value, until in values.items() if until > now]
+            for key, value in settle.setpoints(self.devices.get(device_serial, {})).items():
+                entry.had.setdefault(key, []).append(value)
         if repair is None and settle.setpoints(commands) and "operationMode" not in commands:
             entry.meant_for = settle.commanded_mode(self.device_state(device_serial))
             if "operationMode" not in self.undecided_keys(device_serial):
@@ -1523,30 +1677,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 still_wanted = partial(self._range_alone_wanted, device_serial)
         # What the unit held as the request went out (settle check).
         held_before = dict(self.devices.get(device_serial, {}))
-        request: dict[str, Any] = {}
-        for command in batch:
-            request.update(command.commands)
-        keep = frozenset().union(*(c.preserve for c in batch)) - request.keys()
-        if keep:
-            held = self.accepted_state(device_serial)
-            resolved = {key: held[key] for key in keep if _is_number(held.get(key))}
-            for command in batch:
-                # What is sent for them is shown, and cleared by a read, as the
-                # command's own values.
-                command.commands.update(
-                    {key: value for key, value in resolved.items() if key in command.preserve}
-                )
-            request.update(resolved)
-            # They go out as what the unit is meant to be in, like an explicit
-            # value: a reconnect puts back what was sent.
-            if resolved and (
-                note := self._guards.setdefault(device_serial, ReconnectGuard()).commanded(
-                    resolved
-                )
-            ):
-                _LOGGER.debug(
-                    "%s (%s): %s", self._unit_name(device_serial), device_serial, note
-                )
+        request = self._request_for(device_serial, batch)
         if not request:
             # Only keys to keep, and the unit holds none of them: nothing to send.
             now = loop.time()
@@ -1583,6 +1714,119 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         task.add_done_callback(_done)
         await asyncio.wait({task})
 
+    def _request_for(
+        self, device_serial: str, batch: list[PendingCommand]
+    ) -> dict[str, Any]:
+        """One request for a batch: last write wins per key, and the keys to keep that no
+        command sets take what the unit holds now (accepted_state).
+
+        Built again at the request's last look before each POST, after its last read
+        (_deliver), and for what is left of a batch: each build starts from what the
+        calls asked for, never from values kept by an earlier build."""
+        for command in batch:
+            for key in command.preserve:
+                command.commands.pop(key, None)
+        request: dict[str, Any] = {}
+        for command in batch:
+            request.update(command.commands)
+        keep = frozenset().union(*(c.preserve for c in batch)) - request.keys()
+        if keep:
+            held = self.accepted_state(device_serial)
+            resolved = {key: held[key] for key in keep if _is_number(held.get(key))}
+            for command in batch:
+                # What is sent for them is shown, and cleared by a read, as the
+                # command's own values.
+                command.commands.update(
+                    {key: value for key, value in resolved.items() if key in command.preserve}
+                )
+            request.update(resolved)
+            # They go out as what the unit is meant to be in, like an explicit
+            # value: a reconnect puts back what was sent.
+            if resolved and (
+                note := self._guards.setdefault(device_serial, ReconnectGuard()).commanded(
+                    resolved
+                )
+            ):
+                _LOGGER.debug(
+                    "%s (%s): %s", self._unit_name(device_serial), device_serial, note
+                )
+        return request
+
+    def _in_queue(self, device_serial: str, batch: list[PendingCommand]) -> bool:
+        """Whether a request's commands are still the unit's. Only the unit leaving the
+        account takes commands off its queue while their request is out: a unit that
+        comes back under the same serial has a new queue, without them."""
+        queue = self.pending.get(device_serial, [])
+        return all(any(c is queued for queued in queue) for c in batch)
+
+    def _member(self, device_serial: str, batch: list[PendingCommand]) -> bool:
+        """Whether the unit is still the one these commands were queued for: one of them
+        is still on its queue. A unit back under the same serial has a new queue."""
+        queue = self.pending.get(device_serial, [])
+        return any(c is queued for c in batch for queued in queue)
+
+    def _profile(self, device_serial: str) -> dict[str, Any] | None:
+        profiles = self.device_profiles.get(device_serial) or [{}]
+        profile = profiles[0] if isinstance(profiles, list) else profiles
+        return profile if isinstance(profile, dict) else None
+
+    def _range_problem(self, device_serial: str, request: dict[str, Any]) -> str | None:
+        """Why a request would leave the unit a heat_cool range it does not take, or None.
+
+        For a request in heat_cool that sets a setpoint, with values kept for its calls
+        (_deliver): the other one is the unit's as it is known now (accepted_state), so
+        a kept value read at the last look counts. What a call set itself was checked
+        when it was made (climate.py). Not judged while either setpoint is unknown: the
+        cloud then decides."""
+        if not settle.setpoints(request):
+            return None
+        state = self.accepted_state(device_serial)
+        if request.get("operationMode", settle.commanded_mode(state)) != "auto":
+            return None
+        values = {**settle.setpoints(state), **settle.setpoints(request)}
+        if not all(_is_number(values.get(key)) for key in settle.SETPOINTS):
+            return None
+        return settle.invalid_range(values, self._profile(device_serial))
+
+    @callback
+    def _abandon(
+        self, device_serial: str, batch: list[PendingCommand], err: BaseException
+    ) -> None:
+        """Refuse the commands of a request that did not go out because its unit left
+        (or the integration is stopping), with `err` for their callers. Nothing else of
+        the unit's is touched: the serial may already belong to the unit come back."""
+        for command in batch:
+            if command.state != IN_FLIGHT:
+                continue
+            command.error, command.state = err, REFUSED
+            if command.held:
+                _LOGGER.warning(
+                    "%s (%s): %s, held behind an earlier command, was not sent: %s",
+                    self._unit_name(device_serial), device_serial, command.commands, err,
+                )
+        if self._in_queue(device_serial, batch):
+            self._drop_pending(device_serial, batch)  # Shutting down: still queued.
+
+    @callback
+    def _stopped(self, device_serial: str, batch: list[PendingCommand]) -> None:
+        """A delivery was cancelled (the integration stops), anywhere in it: the
+        commands of `batch` not settled yet are cut off if their request went out
+        (`posted`, set by the last look right before the POST), else refused. A
+        request built again for some of them settles those itself."""
+        live = [c for c in batch if c.state == IN_FLIGHT]
+        if not live:
+            return
+        if any(c.posted for c in live):
+            self._cut_off(device_serial, live)
+            return
+        # Nothing went out.
+        why = "shutting down" if self._shut_down else "stopped before it went out"
+        err = KumoCloudError(f"Not sending to {device_serial}: {why}")
+        if self._in_queue(device_serial, live):
+            self._refuse(device_serial, live, err)
+        else:
+            self._abandon(device_serial, live, err)
+
     def _start_task(
         self, coro: Coroutine[Any, Any, None], name: str
     ) -> asyncio.Task[None]:
@@ -1605,6 +1849,15 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         error for its caller) or, when this task is cancelled with the request
         out, accepted as uncertain: shown until a read shows it or its window
         ends, never taken as what the unit holds, never sent again.
+
+        Right before each try of the POST (`gate`, asked by the API after any wait for
+        the rate limit or a new token) the request must still be wanted, and still the
+        unit's: a unit that left the account meanwhile, or came back under the same
+        serial, gets nothing, and neither does any unit once the integration stops.
+        Repairs and setpoints the hold released go by a read of the unit there (not with
+        an off). The kept values are read again there, after that read, and a heat_cool
+        request with kept values must leave a range the unit takes. Cancelled before any
+        POST, its commands are refused: nothing went out.
         """
         loop = self.hass.loop
         if self._shut_down:
@@ -1618,21 +1871,46 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         older = self._older_setpoints(device_serial, request, held_before or {})
         unwanted = KumoCloudError(_CHANGED_ELSEWHERE)
         explicit = [c for c in batch if "operationMode" in c.commands and c.meant_for is None]
-        if all(c.repair is not None for c in batch):
+        repairs = all(c.repair is not None for c in batch)
+        if repairs:
             still_wanted = partial(self._repairs_wanted, device_serial, batch)
             unwanted = _RepairSuperseded(f"Repair for {device_serial} superseded")
             explicit = []
+        # Released by the hold: setpoints that waited up to two minutes. They are read
+        # for, unless the hold's own reads failed: then the cap decides (hold.py). Not
+        # with an off: an off never waits for a read, and only a report already seen
+        # keeps them out of it.
+        late = any(c.held for c in batch)
+        hold = self._holds.get(device_serial)
+        read_late = (
+            late
+            and request.get("operationMode") != "off"
+            and not (hold is not None and hold.read_failed)
+        )
+        stripped = False  # The held ones were set elsewhere meanwhile: they stay out.
+        went_out = False  # A try passed the last look: the POST went to the cloud.
 
         async def wanted() -> bool:
-            nonlocal unwanted, held_before, older
+            nonlocal unwanted, held_before, older, stripped
             newer_off = partial(self._off_waits, device_serial)
             if explicit and request["operationMode"] != "off" and newer_off():
                 unwanted = KumoCloudError(_OFF_SINCE)
                 return False
-            if request.get("operationMode") not in (None, "off") and not (
+            mode_look = request.get("operationMode") not in (None, "off") and not (
                 explicit and loop.time() - explicit[-1].called <= LONG_WAIT
-            ):
-                read = await self._look_after_a_wait(device_serial, batch)
+            )
+            # True: no read was needed; else the read made here (False: it failed).
+            read: _Read | bool | None = True
+            if mode_look or repairs or read_late:
+                # A repair, and setpoints released by the hold, go by the unit's newest
+                # record: read it if the last read is older than LOOK_AFTER.
+                since = self._read_at.get(device_serial, -math.inf)
+                if mode_look and not (repairs or read_late):
+                    since = max(
+                        since, [c for c in batch if "operationMode" in c.commands][-1].called
+                    )
+                if loop.time() - since > LOOK_AFTER:
+                    read = await self._read_for_a_range(device_serial, batch)
                 if self._shut_down or read is None:
                     unwanted = KumoCloudError(_GONE)
                     return False
@@ -1641,6 +1919,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 older = self._older_setpoints(device_serial, request, held_before)
                 for command in batch:
                     command.stamp = _parse_updated_at(held_before.get("updatedAt"))
+            if mode_look:
                 if explicit:
                     if newer_off():
                         unwanted = KumoCloudError(_OFF_SINCE)
@@ -1650,71 +1929,156 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                         self._end_check(device_serial, "turned off elsewhere")
                         self._forget_shown(device_serial)
                         return False
-                elif not read:
-                    if batch[0].repair is None:
-                        unwanted = KumoCloudError(_NOT_READ)
+                elif not read and not repairs:
+                    unwanted = KumoCloudError(_NOT_READ)
                     return False
-            return still_wanted is None or still_wanted()
+            if late and any(c.held and c.set_elsewhere for c in batch):
+                unwanted, stripped = KumoCloudError(_SET_ELSEWHERE), True
+                return False
+            if repairs:
+                if not read:
+                    unwanted = _RepairSuperseded(
+                        f"Repair for {device_serial}: the unit could not be read", _READ_FAILED
+                    )
+                    return False
+                fresh = read if isinstance(read, _Read) else None
+                if (why := self._repair_not_due(device_serial, batch, fresh)) is not None:
+                    unwanted = why
+                    return False
+            if still_wanted is not None and not still_wanted():
+                return False
+            # The values kept for the calls are the unit's as it is now, after the last
+            # read: built again from what the calls asked for, and the whole request
+            # must leave a range the unit takes.
+            request.clear()
+            request.update(self._request_for(device_serial, batch))
+            older = self._older_setpoints(device_serial, request, held_before or {})
+            if not request:
+                unwanted = KumoCloudError(f"Nothing left to send to {device_serial}")
+                return False
+            # Only for a call that asked for a setpoint and keeps the other: a plain
+            # switch to heat_cool goes with whatever pair the unit has, as it always did.
+            if any(c.preserve and settle.setpoints(c.asked_for()) for c in batch) and (
+                problem := self._range_problem(device_serial, request)
+            ):
+                unwanted = KumoCloudError(
+                    f"Not sent: it would leave an invalid range ({problem})"
+                )
+                return False
+            return True
 
-        last_send = self._last_send.get(device_serial, -math.inf)
+        async def gate() -> bool:
+            """The last look before each POST: the request must still be the unit's.
+            Nothing awaits between this and the POST. A unit that left (or a shutdown)
+            while the request waited to go out is seen before the look, as well as after
+            its read: nothing of the look (the request built again, a check ended, a
+            value no longer shown) touches a unit come back under the same serial."""
+            nonlocal went_out
+
+            def still_ours() -> None:
+                if self._shut_down:
+                    raise _Gone(f"Not sending to {device_serial}: shutting down")
+                if not self._in_queue(device_serial, batch):
+                    raise _Gone(_REMOVED)
+
+            still_ours()
+            ok = await wanted()
+            still_ours()
+            if ok:
+                went_out = True
+                for command in batch:
+                    command.posted = True
+                    command.posted_mode = request.get("operationMode")
+            return ok
+
+        # One handler for a cancel anywhere below, the read before heat_cool goes
+        # along and the request built again included (_stopped).
         try:
             try:
-                response = await self._send_to_a_unit_turning_on(
-                    device_serial, request, wanted
-                )
-            finally:
-                self._last_send[device_serial] = loop.time()
-        except CommandSuperseded:
-            self._last_send[device_serial] = last_send  # Nothing went out.
-            if (
-                "operationMode" not in request
-                and self.fell_out(device_serial)
-                and not any(c.repair is not None for c in batch)
-            ):
-                # It fell out of heat_cool while the request waited for the rate limit
-                # or a new token: the range takes heat_cool along, after the same look.
-                if await self._read_for_a_range(device_serial) is False:
-                    unwanted = KumoCloudError(_NOT_READ)
-                elif self._zone_has(device_serial):
-                    last = [c for c in batch if c.meant_for is not None][-1]
-                    request["operationMode"] = last.commands["operationMode"] = "auto"
-                    held_before = dict(self.devices[device_serial])
-                    await self._deliver(
-                        device_serial, batch, request, held_before,
-                        partial(self._range_wanted, device_serial),
+                try:
+                    response = await self._send_to_a_unit_turning_on(
+                        device_serial, request, gate
                     )
+                finally:
+                    # The rate limit counts requests that went out, for the unit they were
+                    # for: not a last look that refused, nor a unit that left meanwhile.
+                    if went_out and self._in_queue(device_serial, batch):
+                        self._last_send[device_serial] = loop.time()
+            except _Gone as err:
+                _LOGGER.debug("Not sending %s to %s: %s", request, device_serial, err)
+                self._abandon(device_serial, batch, err)
+                return
+            except CommandSuperseded:
+                if stripped:
+                    # What else the request carried still goes, as asked for: a mode, a fan
+                    # or vane change, built again without the held setpoints.
+                    held = [c for c in batch if c.held]
+                    rest = [c for c in batch if not c.held]
+                    self._refuse(device_serial, held, unwanted)
+                    self._forget_shown(device_serial, settle.SETPOINTS)
+                    if rest:
+                        await self._deliver(
+                            device_serial, rest, self._request_for(device_serial, rest),
+                            held_before,
+                        )
                     return
-            # A fan or vane call with setpoints that are no longer wanted still is.
-            others = [
-                c for c in batch
-                if c.repair is None and c.meant_for is None and c not in explicit
-                and self._zone_has(device_serial)
-            ]
-            self._refuse(device_serial, [c for c in batch if c not in others], unwanted)
-            if others:
-                rest = {k: v for c in others for k, v in c.commands.items()}
-                await self._deliver(device_serial, others, rest, held_before)
-            return
+                if (
+                    "operationMode" not in request
+                    and self.fell_out(device_serial)
+                    and not any(c.repair is not None for c in batch)
+                ):
+                    # It fell out of heat_cool while the request waited for the rate limit
+                    # or a new token: the range takes heat_cool along, after the same look.
+                    read = await self._read_for_a_range(device_serial, batch)
+                    if read is None and not self._in_queue(device_serial, batch):
+                        # The unit left meanwhile, perhaps to come back: not its request.
+                        self._abandon(device_serial, batch, KumoCloudError(_REMOVED))
+                        return
+                    if read is False:
+                        unwanted = KumoCloudError(_NOT_READ)
+                    elif self._zone_has(device_serial):
+                        last = [c for c in batch if c.meant_for is not None][-1]
+                        request["operationMode"] = last.commands["operationMode"] = "auto"
+                        held_before = dict(self.devices[device_serial])
+                        await self._deliver(
+                            device_serial, batch, request, held_before,
+                            partial(self._range_wanted, device_serial),
+                        )
+                        return
+                # A fan or vane call with setpoints that are no longer wanted still is.
+                others = [
+                    c for c in batch
+                    if c.repair is None and c.meant_for is None and c not in explicit
+                    and self._zone_has(device_serial)
+                ]
+                self._refuse(device_serial, [c for c in batch if c not in others], unwanted)
+                if others:
+                    rest = {k: v for c in others for k, v in c.commands.items()}
+                    await self._deliver(device_serial, others, rest, held_before)
+                return
+            except KumoCloudUncertainError as err:
+                # The request may have reached the cloud: never sent again.
+                _LOGGER.warning(
+                    "Command to device %s may or may not have arrived: %s", device_serial, err
+                )
+                self._cut_off(device_serial, batch)
+                return
+            except Exception as err:
+                _LOGGER.error("Failed to send command to device %s: %s", device_serial, err)
+                if not self._in_queue(device_serial, batch):
+                    self._abandon(device_serial, batch, err)  # The unit left meanwhile.
+                    return
+                self._refuse(device_serial, batch, err)
+                check = self._checks.get(device_serial)
+                if check and check.wanted and any(
+                    c.repair is None and c.commands.get("operationMode", check.wanted) != check.wanted
+                    for c in batch
+                ):
+                    self._mode_refused(device_serial, check)
+                return
         except asyncio.CancelledError:
-            self._cut_off(device_serial, batch)
+            self._stopped(device_serial, batch)
             raise
-        except KumoCloudUncertainError as err:
-            # The request may have reached the cloud: never sent again.
-            _LOGGER.warning(
-                "Command to device %s may or may not have arrived: %s", device_serial, err
-            )
-            self._cut_off(device_serial, batch)
-            return
-        except Exception as err:
-            _LOGGER.error("Failed to send command to device %s: %s", device_serial, err)
-            self._refuse(device_serial, batch, err)
-            check = self._checks.get(device_serial)
-            if check and check.wanted and any(
-                c.repair is None and c.commands.get("operationMode", check.wanted) != check.wanted
-                for c in batch
-            ):
-                self._mode_refused(device_serial, check)
-            return
         try:
             _LOGGER.debug(
                 "Sent command to device %s: %s, Response: %s",
@@ -1724,6 +2088,12 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # from when they were asked for: a command that waited behind the
             # rate limit or a slow send must still get the whole window.
             accepted = loop.time()
+            if not self._in_queue(device_serial, batch):
+                # The unit left the account while the request was out, perhaps to come
+                # back: the cloud took it, and nothing more is done for it here.
+                for command in batch:
+                    command.accept(accepted)
+                return
             if (mode := request.get("operationMode")) is not None:
                 self._turned_on.pop(device_serial, None)
                 if mode != "off":
@@ -1760,18 +2130,30 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             return
         # Its own task: it happens once even if every caller was cancelled, and
         # the unit's next command does not wait for it.
-        self._read_backs[device_serial] = self._start_task(
-            self._read_back(device_serial), f"kumo_cloud read {device_serial}"
+        task = self._start_task(
+            self._read_back(device_serial, self._membership(device_serial)),
+            f"kumo_cloud read {device_serial}",
         )
+        self._read_backs[device_serial] = task
+        self._read_back_tasks.add(task)
+        task.add_done_callback(self._read_back_tasks.discard)
 
-    async def _read_back(self, device_serial: str) -> None:
+    def _membership(self, device_serial: str) -> object:
+        """The unit's token while it is on the account (`_joined`)."""
+        return self._joined.setdefault(device_serial, object())
+
+    async def _read_back(self, device_serial: str, member: object) -> None:
         """Wait a moment for a command to be processed, then read the unit,
         unless a newer command is already waiting to go out. A held one is not:
-        it goes out much later."""
+        it goes out much later. Not for a unit that left the account meanwhile."""
         await asyncio.sleep(1)
-        if not self._shut_down and not any(
-            c.state == QUEUED and not c.held
-            for c in self.pending.get(device_serial, [])
+        if (
+            not self._shut_down
+            and self._joined.get(device_serial) is member
+            and not any(
+                c.state == QUEUED and not c.held
+                for c in self.pending.get(device_serial, [])
+            )
         ):
             await self.async_refresh_device(device_serial)
 
@@ -1968,7 +2350,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             or self._must_wait(device_serial, batch)
         ):
             return False
-        read = await self._read_for_a_range(device_serial)
+        read = await self._read_for_a_range(device_serial, batch)
         if read is None:
             return False
         if read and self.fell_out(device_serial):
@@ -1980,17 +2362,6 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
                 why = _CHANGED_ELSEWHERE if read else _NOT_READ
                 self._refuse(device_serial, ranges, KumoCloudError(why))
         return False
-
-    async def _look_after_a_wait(
-        self, device_serial: str, batch: list[PendingCommand]
-    ) -> bool | None:
-        """Read the unit if a request about to turn it on waited. As _read_for_a_range,
-        and True if there was no need to."""
-        asked = [c for c in batch if "operationMode" in c.commands][-1].called
-        since = max(asked, self._read_at.get(device_serial, -math.inf))
-        if self.hass.loop.time() - since <= LOOK_AFTER:
-            return True
-        return await self._read_for_a_range(device_serial)
 
     def _turned_off_since(self, device_serial: str, command: PendingCommand) -> bool:
         """Whether someone turned the unit off after a mode was asked for here."""
@@ -2009,21 +2380,34 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             for c in self.pending.get(device_serial, [])
         )
 
-    async def _read_for_a_range(self, device_serial: str) -> bool | None:
-        """Read the unit now. False if that failed, None if the unit left meanwhile."""
+    async def _read_for_a_range(
+        self, device_serial: str, batch: list[PendingCommand]
+    ) -> _Read | Literal[False] | None:
+        """Read the unit now, for the commands of `batch`: the read, False if that
+        failed, None if the unit left meanwhile: then nothing the read brings is kept,
+        also when a unit came back under the same serial (_member). It is not that
+        unit's read."""
         started, read_from = dt_util.utcnow(), self.hass.loop.time()
+
+        def gone() -> bool:
+            return (
+                self._shut_down
+                or not self._zone_has(device_serial)
+                or not self._member(device_serial, batch)
+            )
+
         try:
             raw = await self._hold_get(device_serial)
-            if self._shut_down or not self._zone_has(device_serial):
+            if gone():
                 return None
             if settle.commanded_mode(raw) is None:
                 raise KumoCloudError("no mode in the record")
-            self._take_read(device_serial, raw, started, read_from)
+            kept = self._take_read(device_serial, raw, started, read_from)
             self._publish()
         except Exception as err:  # noqa: BLE001  (the calls get their own error)
             _LOGGER.debug("Read of %s before a range failed: %s", device_serial, err)
-            return False if self._zone_has(device_serial) else None
-        return True
+            return None if gone() else False
+        return _Read(raw, kept)
 
     def _mode_elsewhere(self, device_serial: str) -> bool:
         """Whether the unit is in a mode that someone chose over heat_cool."""
@@ -2108,6 +2492,96 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         return [
             c for c in self.pending.get(device_serial, []) if c.held and c.state == QUEUED
         ]
+
+    @callback
+    def _drop_held_set_elsewhere(self, device_serial: str, report: dict[str, Any]) -> None:
+        """Drop the held setpoints if a report shows a setpoint set elsewhere since.
+
+        Every read and push comes through here, so a later report that brings an older
+        value back does not bring them back: once seen, they are gone. One setpoint is
+        enough: a range is one request. Held ones already out to the cloud are marked;
+        the request's last look before the POST leaves them out.
+        """
+        held = [
+            c for c in self.pending.get(device_serial, [])
+            if c.held and c.state in (QUEUED, IN_FLIGHT) and not c.set_elsewhere
+        ]
+        if not held or not self._set_elsewhere(device_serial, report, held):
+            return
+        _LOGGER.debug(
+            "%s (%s): setpoints %s changed elsewhere while %s waited",
+            self._unit_name(device_serial), device_serial,
+            settle.setpoints(report), [c.commands for c in held],
+        )
+        for command in held:
+            command.set_elsewhere = True
+        if queued := [c for c in held if c.state == QUEUED]:
+            self._refuse(device_serial, queued, KumoCloudError(_SET_ELSEWHERE))
+        # The entities show the report, not the setpoints sent just before.
+        self._forget_shown(device_serial, settle.SETPOINTS)
+
+    @callback
+    def _read_kept_again(self, device_serial: str) -> None:
+        """A request still to go out shows the values kept for it as the unit has them
+        now: one changed in the app shows at once. Its last look reads them again
+        anyway, before the POST; once that went out, they are what was sent."""
+        batch = [
+            c for c in self.pending.get(device_serial, [])
+            if c.state == IN_FLIGHT and not c.set_elsewhere
+        ]
+        if any(c.preserve for c in batch) and not any(c.posted for c in batch):
+            self._request_for(device_serial, batch)
+
+    def _set_elsewhere(
+        self, device_serial: str, report: dict[str, Any], held: list[PendingCommand]
+    ) -> bool:
+        """Whether a report shows a setpoint that nobody here sent or saw: the unit's own
+        report in heat_cool, on a value that is neither one sent or held nor one a late
+        report can bring back (hold.py, settle.py), nor one the unit had when the held
+        calls were made. Not a setpoint still on its way (realValues): that report says
+        nothing about it yet.
+
+        Only the setpoints the held calls asked for count. One only kept at what the
+        unit has (the other side of a one-sided change) follows the app: it is read
+        again at the request's last look."""
+        asked = {key for c in held for key in settle.setpoints(c.asked_for())}
+        values = {
+            key: value for key, value in (auto_setpoints(report) or {}).items()
+            if key in asked
+        }
+        if not values:
+            return False
+        known: dict[str, list[Any]] = {}
+
+        def add(key: str, more: Collection[Any]) -> None:
+            known.setdefault(key, []).extend(more)
+
+        hold = self._holds.get(device_serial)
+        for watcher in (hold, hold and hold.accepted):
+            if watcher is None:
+                continue
+            for key, value in watcher.target.items():
+                add(key, [value])
+            for key, stale in watcher.stale.items():
+                add(key, [value for value, _ in stale])
+            for key, older in watcher.older.items():
+                add(key, older)
+        if (check := self._checks.get(device_serial)) is not None:
+            for source in (check.target, check.stale, check.older):
+                for key, value in source.items():
+                    add(key, value if isinstance(value, list) else [value])
+        for command in self.pending.get(device_serial, []):
+            for key, value in settle.setpoints(command.commands).items():
+                add(key, [value])
+        for command in held:
+            for key, had in command.had.items():
+                add(key, had)
+        real = report.get("realValues")
+        return any(
+            not (isinstance(real, dict) and key in real)
+            and not any(settle._same(value, seen) for seen in known.get(key, []))
+            for key, value in values.items()
+        )
 
     @callback
     def _start_hold(self, device_serial: str) -> None:
@@ -2250,6 +2724,8 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             if command.state == IN_FLIGHT:
                 command.accept(now)
                 command.uncertain = True
+        if not self._in_queue(device_serial, batch):
+            return  # The unit left the account while it was out: nothing else to do.
         modes = [c.commands["operationMode"] for c in batch if "operationMode" in c.commands]
         if modes and modes[-1] == "off":
             for waiting in self.pending.get(device_serial, []):
@@ -2377,13 +2853,22 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         self._expiry_timers = {}
         for device_serial in list(self._checks):
             self._end_check(device_serial, None)
-        for task in list(self._check_tasks.values()):
+        # Every task that can still send or read ends here, before the entry is gone: a
+        # request not out yet is refused, one that is out is cut off (_deliver).
+        tasks = [
+            *self._check_tasks.values(), *self._hold_tasks.values(),
+            *self._deliveries.values(), *self._read_back_tasks,
+        ]
+        for task in tasks:
             task.cancel()
         self._check_tasks = {}
-        for device_serial, task in list(self._hold_tasks.items()):
-            task.cancel()
+        for device_serial in list(self._hold_tasks):
             if held := self._held(device_serial):
                 self._refuse(device_serial, held, KumoCloudError("shutting down"))
+        if running := [task for task in tasks if not task.done()]:
+            _, left = await asyncio.wait(running, timeout=SHUTDOWN_WAIT)
+            if left:
+                _LOGGER.warning("%d command tasks did not end at shutdown", len(left))
         await super().async_shutdown()
 
     def _take_read(
@@ -2451,7 +2936,17 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # A push that beat this read knows better.
             kept.get(key) == raw.get(key) for key in ("operationMode", "power")
         ):
-            if check.watch_copy(raw, updated_at, started):
+            if check.watch_copy(raw, updated_at, started) and not any(
+                # Unless it can be the cloud's copy of a mode of ours: one whose request
+                # went out (or may have), and the mode the record shows. A repair still
+                # at its last look, or a mode cut off for another, has no copy there.
+                (c.uncertain or (c.state == IN_FLIGHT and c.posted))
+                and _copy_of(c, raw)
+                for c in self.pending.get(device_serial, [])
+            ):
+                # A newer mode from elsewhere: the check, its repair and what it keeps
+                # shown end together. What the unit does next is that command's.
+                self._end_check(device_serial, "a newer mode was chosen elsewhere")
                 self._forget_shown(device_serial)
         # Only a read ends an echo, by its own fields: a push can carry a new updatedAt
         # without the value, and never says what the unit has not taken yet.
@@ -2830,6 +3325,7 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
         # Store the data for access by entities
         self.zones = zones
         for gone in set(self.devices) - set(devices):
+            self._joined.pop(gone, None)
             self._forget_unit_hold(gone)
             del self.devices[gone]
             self.pending.pop(gone, None)
@@ -2871,10 +3367,12 @@ class KumoCloudDataUpdateCoordinator(DataUpdateCoordinator):
             # Before the request: a value pushed while it is out is newer.
             started = dt_util.utcnow()
             read_from = self.hass.loop.time()
+            member = self._membership(device_serial)
             device_detail = await self.api.get_device_details(device_serial, once=True)
-            if not self._zone_has(device_serial):
+            if not self._zone_has(device_serial) or self._joined.get(device_serial) is not member:
                 # The unit left the zone list while the request was out; keeping
-                # the answer would bring it back.
+                # the answer would bring it back, or give it to the unit that came
+                # back under the same serial.
                 _LOGGER.debug("Dropping read of removed device %s", device_serial)
                 return
 

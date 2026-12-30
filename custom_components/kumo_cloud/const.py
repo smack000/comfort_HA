@@ -59,4 +59,5 @@ PUSH_DEVICE_FIELDS = (
 
 # Monotonically increasing log version — bump this when deploying a new build
 # so log output identifies which code version is running
-LOG_VERSION = 18
+# 19: the PR #26 review fixes, unreleased and not yet tested on real units (CHANGELOG).
+LOG_VERSION = 19

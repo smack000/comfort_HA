@@ -28,7 +28,7 @@ from custom_components.kumo_cloud.climate import KumoCloudClimate
 from custom_components.kumo_cloud.coordinator import KumoCloudDevice
 from custom_components.kumo_cloud.settle import UnitCheck, explicit_setpoints
 
-from .conftest import _REAL_SLEEP, LIVING, detail
+from .conftest import _REAL_SLEEP, LIVING, PROFILE, detail
 from .test_api import FakeResponse, FakeSession, dns_error
 
 # Pairs of setpoints sent seconds apart; the wait between them is test_hold.py's.
@@ -297,6 +297,45 @@ async def test_resends_stop_at_the_limit(api, coordinator, fast_sleep, caplog):
     assert "after 2 resends" in caplog.text
 
 
+async def test_resends_stop_at_the_limit_with_a_command_waiting(
+    api, coordinator, fast_sleep, caplog
+):
+    """A fan change queued during the last read: the check still ends on that read
+    and the unit's own setpoints show, without waiting for the fan change."""
+    api.details[LIVING] = report(18, 24, 0)
+    device = await start(coordinator)
+    await device.send_command({"spHeat": 17, "spCool": 25})
+    for second in (30, 40):
+        api.details[LIVING] = report(18, 24, second)
+        await run_check(coordinator)
+    assert len(api.sent) == 1 + settle.MAX_RESENDS
+    check = coordinator._checks[LIVING]
+    gate = asyncio.Event()
+    api.detail_gates.append(gate)
+    api.details[LIVING] = report(18, 24, 50)
+    read = asyncio.create_task(coordinator._settle(LIVING, check, check.arm))
+    await flush()
+    api.send_gate = asyncio.Event()
+    fan = asyncio.create_task(device.send_command({"fanSpeed": "quiet"}))
+    await flush()
+    gate.set()
+    await read
+    await flush()
+    try:
+        assert LIVING not in coordinator._checks
+        assert "after 2 resends" in caplog.text
+        shown = coordinator.device_state(LIVING)
+        assert (shown["spHeat"], shown["spCool"]) == (18, 24)
+    finally:
+        api.send_gate.set()
+        for held in api.held_gates:
+            held.set()
+        await fan
+        await flush()
+    assert sent(api)[-1] == {"fanSpeed": "quiet"}
+    assert len(api.sent) == 2 + settle.MAX_RESENDS
+
+
 async def test_no_report_since_the_send_tries_again_then_ends(api, coordinator, fast_sleep):
     api.details[LIVING] = report(18, 24, 0)
     device = await start(coordinator)
@@ -439,11 +478,16 @@ def make_api(monkeypatch, session: FakeSession) -> KumoCloudAPI:
     return client
 
 
+async def wanted() -> bool:
+    """send_command's last look before the POST: always yes here."""
+    return True
+
+
 async def test_command_timeout_is_not_posted_again(monkeypatch, fast_sleep):
     session = FakeSession(TimeoutError(), FakeResponse(200))
     client = make_api(monkeypatch, session)
     with pytest.raises(KumoCloudUncertainError):
-        await client.send_command(LIVING, {"spHeat": 20})
+        await client.send_command(LIVING, {"spHeat": 20}, wanted)
     assert len(session.requests) == 1
 
 
@@ -451,14 +495,14 @@ async def test_command_dropped_connection_is_uncertain(monkeypatch):
     session = FakeSession(aiohttp.ServerDisconnectedError())
     client = make_api(monkeypatch, session)
     with pytest.raises(KumoCloudUncertainError):
-        await client.send_command(LIVING, {"spHeat": 20})
+        await client.send_command(LIVING, {"spHeat": 20}, wanted)
 
 
 async def test_command_connect_failure_is_a_plain_refusal(monkeypatch):
     session = FakeSession(dns_error())
     client = make_api(monkeypatch, session)
     with pytest.raises(KumoCloudConnectionError) as raised:
-        await client.send_command(LIVING, {"spHeat": 20})
+        await client.send_command(LIVING, {"spHeat": 20}, wanted)
     assert not isinstance(raised.value, KumoCloudUncertainError)
 
 
@@ -466,14 +510,14 @@ async def test_a_refused_request_is_told_apart(monkeypatch):
     for status, refused in ((400, True), (404, False)):
         client = make_api(monkeypatch, FakeSession(FakeResponse(status)))
         with pytest.raises(KumoCloudConnectionError) as raised:
-            await client.send_command(LIVING, {"spHeat": 20})
+            await client.send_command(LIVING, {"spHeat": 20}, wanted)
         assert isinstance(raised.value, KumoCloudRefusedError) is refused
 
 
 async def test_command_rate_limit_is_still_retried(monkeypatch, fast_sleep):
     session = FakeSession(FakeResponse(429), FakeResponse(200, {"devices": [LIVING]}))
     client = make_api(monkeypatch, session)
-    assert await client.send_command(LIVING, {"spHeat": 20}) == {"devices": [LIVING]}
+    assert await client.send_command(LIVING, {"spHeat": 20}, wanted) == {"devices": [LIVING]}
     assert len(session.requests) == 2
 
 
@@ -636,7 +680,7 @@ async def test_no_rate_limit_retry_after_shutdown(monkeypatch, fast_sleep):
     client = make_api(monkeypatch, session)
     client.closed = True
     with pytest.raises(KumoCloudConnectionError, match="Shut down"):
-        await client.send_command(LIVING, {"spHeat": 20})
+        await client.send_command(LIVING, {"spHeat": 20}, wanted)
     assert len(session.requests) == 1
 
 
@@ -675,7 +719,7 @@ async def test_command_server_error_may_have_arrived(monkeypatch, fast_sleep, st
     session = FakeSession(FakeResponse(status), FakeResponse(200))
     client = make_api(monkeypatch, session)
     with pytest.raises(KumoCloudUncertainError, match=str(status)):
-        await client.send_command(LIVING, {"spHeat": 20})
+        await client.send_command(LIVING, {"spHeat": 20}, wanted)
     assert len(session.requests) == 1
 
 
@@ -691,7 +735,7 @@ async def test_command_rate_limit_waits_seconds_not_minutes(monkeypatch, fast_sl
     session = FakeSession(FakeResponse(429), FakeResponse(429), FakeResponse(200))
     client = make_api(monkeypatch, session)
     with pytest.raises(KumoCloudConnectionError, match="429") as raised:
-        await client.send_command(LIVING, {"spHeat": 20})
+        await client.send_command(LIVING, {"spHeat": 20}, wanted)
     assert not isinstance(raised.value, KumoCloudUncertainError)
     assert len(session.requests) == 2
     assert fast_sleep == [api_module.COMMAND_RATE_LIMIT_DELAY]
@@ -1954,6 +1998,23 @@ def test_a_repair_waits_while_a_newer_command_is_on_its_way():
     for real in ({"spCool": 24}, {"operationMode": "cool"}):
         coming = {**lost, "realValues": real}
         assert not check_after_pair().repair_due(coming, at(30), target)
+    # Also a setpoint the repair leaves out: the range it would leave is not known yet.
+    heat_only = {"spHeat": 15.5}
+    assert check_after_pair().repair_due(lost, at(30), heat_only)
+    coming = {**lost, "realValues": {"spCool": 24}}
+    assert not check_after_pair().repair_due(coming, at(30), heat_only)
+
+
+def test_the_range_a_repair_would_leave():
+    limits = PROFILE[0]
+    assert settle.invalid_range({"spHeat": 15.5, "spCool": 26.5}, limits) is None
+    assert "below" in settle.invalid_range({"spHeat": 21, "spCool": 20}, limits)
+    assert "below" in settle.invalid_range({"spHeat": 21, "spCool": 21}, limits)
+    assert "not known" in settle.invalid_range({"spHeat": 21}, limits)
+    assert "0.5 steps" in settle.invalid_range({"spHeat": 20.3, "spCool": 25}, limits)
+    assert "0.5 steps" in settle.invalid_range({"spHeat": 17, "spCool": 32}, limits)
+    # No profile: the climate entity's own defaults.
+    assert "0.5 steps" in settle.invalid_range({"spHeat": 15.5, "spCool": 25}, None)
 
 
 def test_a_stage_from_before_the_send_proves_nothing():
@@ -2003,6 +2064,15 @@ def test_an_off_that_stays_is_someones():
     assert on.watch_mode(off_again, at(12), 20.0)
     assert check.watch_mode(off_again, at(12), 41.0)
     assert not check.back
+
+
+def test_a_newer_mode_on_its_way_leaves_the_check_as_it_was():
+    """watch_copy only says so: the caller may still find the mode to be a copy of
+    ours, and then the check goes on as it was, still following heat_cool's own."""
+    check = turned_on_check()
+    cool = {**report(17, 25, 20, mode="cool"), "realValues": {"operationMode": "off"}}
+    assert check.watch_copy(cool, at(20), at(20))
+    assert check.back and (check.confirmed, check.took) == (False, None)
 
 
 def test_the_clouds_copy_of_a_turn_on_is_not_the_units_report():
@@ -2507,8 +2577,9 @@ async def test_a_running_mode_chosen_after_the_unit_reported_ours_stays(
     await seen(api, coordinator, running(
         "cool", 18, 24, 12, realValues={"operationMode": "heat"}
     ))
+    # Someone's newer mode on its way: the check is over at once.
+    assert LIVING not in coordinator._checks
     await seen(api, coordinator, running("cool", 18, 24, 12))
-    await run_check(coordinator)
     assert len(api.sent) == 1 and LIVING not in coordinator._checks
     assert device.device_data["operationMode"] == "cool"
 

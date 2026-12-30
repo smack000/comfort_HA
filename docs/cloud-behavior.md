@@ -743,12 +743,30 @@ Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claud
   - `tests/test_hold_replay.py` runs the 64 real pair trials through it: the 32 smart ones end
     for the same reason as in the lab.
   - A mode set in the app or at the unit while something waits ends the wait: the setpoints are
-    dropped with a WARNING, not sent into that mode. **Limit:** a setpoint changed in the app
-    meanwhile is overwritten by the ones that waited.
+    dropped with a WARNING, not sent into that mode.
+  - So does a change in the app meanwhile to a setpoint the waiting calls set (since the release
+    after 1.7.0; it used to be overwritten by the ones that waited). A report in heat_cool with
+    such a setpoint on a value that is neither one Home Assistant sent or holds, nor one a late
+    report can bring back (the unit's setpoints before the send, ones replaced since, those it
+    reported in heat_cool in the 15 minutes before the send), nor one the unit had when the
+    waiting call was made, drops everything that waits, with a WARNING, and the entity shows the
+    report at once. One such setpoint is enough: a range is one request. Decided on every read
+    and push as it comes in, the same way before and after the release, so a stale report after
+    it does not bring the setpoints back; and also once they are released and out, by the read
+    right before the POST: a mode or fan change that took them along goes out without them, with
+    the setpoints the unit has then. A setpoint the calls only keep (the other side of a one-sided
+    change) drops nothing: it follows the app (below). Not seen live yet. **Limits:** a change in
+    the app to a value the unit had in those 15 minutes is not seen, and is overwritten as
+    before; an app change Home Assistant never saw, brought back later by a stale report, drops
+    what waits too.
   - A waiting call that names heat_cool itself is dropped too, if the unit was turned off or changed after the call
     was made (by the cloud's clock); one made after that goes out.
   - A setpoint a held call only keeps is not taken from a stale report: an older value gives way
-    to the one sent; any other value (set in the app) stays.
+    to the one sent; any other value (set in the app) stays, and goes out with the held one. It
+    is read again right before the POST, after the read there, from the newest record (since the
+    release after 1.7.0; before, the value of the moment the request was built went out). If with
+    it the range is not one the unit takes (heat below cool, within the profile's limits, in 0.5
+    steps), nothing is sent, with a WARNING.
 - **The read 1 s after a send is not a confirmation**, and neither is the first matching
   report: a stale one can follow it. The report right after that read can still be from before
   the command (off, then `cool` for 5 s, then off), in any mode. So the
@@ -828,10 +846,36 @@ Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claud
   it is asked again whether the newest record still allows it: an off or another mode from the
   app may not have been seen yet. Then they are refused, as a newer choice stands. Without that
   read a range could turn on a unit that someone had just turned off (found in review, never live).
-- **A request that can turn a unit on and waited reads the unit right before each try** (section 3.16; `wanted` in `_deliver`).
-  A wait is a 429, a new token, or the unit's command before it.
-  - Setpoints that take heat_cool along, and repairs: read if they and the last read are over 2 s old (`LOOK_AFTER`). Not sent
-    if the record no longer allows it, or if the read fails.
+- **A request that waited reads the unit right before each try** (section 3.16; `wanted` in `_deliver`): one that can turn a
+  unit on, every repair, and setpoints the hold released. A wait is a 429, a new token, or the unit's command before it.
+  - Every POST goes through that last look (`gate`; the API requires it). A request whose unit left the account while it
+    waited, also one that came back under the same serial since, is not sent; nor is anything after shutdown. A POST that
+    went out before such a change is taken as the cloud answered, and touches nothing of the unit's afterwards. Nor does
+    a read made there for a unit that left meanwhile: what it brings is not kept. The last look checks this before it
+    reads as well as after, so it never builds a request, ends a check or stops showing a value for a unit that came back.
+    The rate limit counts only requests that went out. Shutdown ends every request's task before it returns, wherever it
+    is cancelled (also in the read before heat_cool goes along): one not out yet is refused, one out is cut off, by whether
+    a POST passed the last look.
+  - The read a second after each request (`_read_back`): every one still running is ended at shutdown, and one started
+    for a unit that left the account since (also if it came back under the same serial) is dropped.
+  - What a call only keeps (the other side of a one-sided change, the setpoints that go with a mode) is read again there,
+    after that read, from the newest record; the request is built again from what the calls set. With such values, a
+    request in heat_cool that sets a setpoint must leave a range the unit takes, or it is not sent. A plain switch to
+    heat_cool sets none: it goes with the pair the unit has, as it always did, even an inverted one.
+  - Setpoints that take heat_cool along: read if they and the last read are over 2 s old (`LOOK_AFTER`). Not sent if the
+    record no longer allows it, or if the read fails.
+  - Repairs, setpoint-only ones too (since the release after 1.7.0): read if the last read is over 2 s old. Not sent if the
+    newest record no longer calls for one: then the check judges the unit at once on that read, with no second read (a
+    stale report after it must not bring the repair back), also with a command waiting or out (a fan change made
+    meanwhile): what it shows set elsewhere is retired and an end ends the check; only a repair or read still to do
+    waits for the commands (a check that has used its last resend ends at once); or if the read fails (the check tries again after 60 s, at
+    most twice, as for its own reads). Not sent either if, with the unit's other setpoint as reported, the range is not one
+    the unit takes (heat below cool, within the profile's limits, in 0.5 steps): the setpoint left out can have been changed
+    elsewhere since the check's read. Then the check ends with a WARNING, and the entity shows the unit.
+  - Setpoints the hold released: read if the last read is over 2 s old, unless the hold's own reads failed; not sent if
+    a setpoint they set was set elsewhere meanwhile (the hold above). Sent if the read fails: the cap decides, as in the hold.
+    An off that took them along is not read for: an off never waits for a read, and only a report already seen keeps them
+    out of it.
   - A mode a caller named: read if the call waited over 6 s (`LONG_WAIT`). Not sent if the record says off, dated after the call,
     and the unit was neither off when asked nor told off since. The check then ends, the entity shows off, and the call fails.
     Sent if the read fails.
@@ -843,7 +887,9 @@ Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claud
   unit went back to the app's value 10-24 s later and stayed. It is sent again (once needed in 6 later
   trials, and it held). Diagnostics and the DEBUG log keep the raw record.
 - **A repair never outranks newer intent:** it is dropped if a caller's command setting a
-  mode or setpoint goes out with it or before it, or while a reconnect is being watched.
+  mode or setpoint goes out with it or before it, or while a reconnect is being watched, or if
+  the unit's newest record shows a mode or setpoint from elsewhere on its way (`realValues`),
+  also for a setpoint the repair leaves out.
   A request cut off (timeout, dropped connection) ends the check: what the unit holds is
   then unknown, and nothing is replayed.
 - **No second POST after a timeout:** the cloud client re-sent a timed-out command after
@@ -858,7 +904,15 @@ Built in the fork (released in 1.6.0), each part reviewed by Copilot and a Claud
   the mode sent, on the setpoints sent or older ones, or if its setpoints are back on older
   ones, the mode and setpoints are sent again, **once**, and the check ends.
   - Setpoints set meanwhile join the check; they do not cancel an off. A mode or `turn_on` from
-    Home Assistant does.
+    Home Assistant does, and so does a mode from elsewhere that a read shows on its way (the
+    record says the new mode, `realValues` still the old one), also after the unit reported the
+    mode sent: the check, its repair and what it keeps shown end at once, and the unit's next
+    report is someone's choice (since the release after 1.7.0). Only a read started after the
+    mode was sent counts, and not when the mode it shows can be the cloud's copy of a mode of
+    ours whose request went out, or may have: the mode that POST carried is the one the record
+    names. Power 0 alone is no copy of an off: a mode from elsewhere on its way to a unit that is
+    off says power 0 too. A repair still at its last look has no copy there,
+    so the read it makes there ends the check too.
   - `turn_on` during the check goes back to the remembered mode, else heat_cool, with the
     setpoints that were sent, and those are then checked as usual.
   - **Limits:** the unit can run for a minute or so before it is turned off again. Someone who

@@ -96,3 +96,18 @@ def test_other_values_must_match_exactly():
     assert shown({"fanSpeed": "quiet"}, {"fanSpeed": "quiet"}) is True
     assert shown({"fanSpeed": "quiet"}, {"fanSpeed": "auto"}) is False
     assert shown({"fanSpeed": "quiet"}, {}) is False
+
+
+def test_a_copy_names_the_mode_the_post_carried():
+    """_copy_of goes by the mode the request carried, not power 0 or the command's own:
+    a later command in the same request can have replaced it."""
+    from custom_components.kumo_cloud.coordinator import _copy_of
+
+    off = PendingCommand({"operationMode": "off"}, posted=True, posted_mode="off")
+    assert _copy_of(off, {"operationMode": "off", "power": 0})
+    assert not _copy_of(off, {"operationMode": "heat", "power": 0})
+    replaced = PendingCommand({"operationMode": "cool"}, posted=True, posted_mode="off")
+    assert not _copy_of(replaced, {"operationMode": "cool", "power": 1})
+    auto = PendingCommand({"operationMode": "auto"}, posted=True, posted_mode="auto")
+    assert _copy_of(auto, {"operationMode": "autoCool", "power": 1})
+    assert not _copy_of(PendingCommand({"operationMode": "cool"}), {"operationMode": "cool"})

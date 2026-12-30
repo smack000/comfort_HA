@@ -118,13 +118,37 @@ The rules that follow from them:
   adapter's late second application can turn the unit back on in cool (2026-12-21: 3 times).
   One read, one resend, then it ends, so a person who turns the unit on later is never undone.
   Live: 69 of 69 with it (`ha_break.py --plan off`). An app change made about 40 s after one from
-  Home Assistant can still be lost; the record cannot tell the two apart.
+  Home Assistant can still be lost; the record cannot tell the two apart, unless a read catches the
+  app's mode while it is still on its way (`realValues`): that ends the check.
 - An `off` back in the record with the command's own `updatedAt` is a turn-on the cloud dropped only if the unit was
   off, or told to be, when the command went out (`UnitCheck.known_off`). Otherwise it is someone's off that the cloud's
   copy of the command covered: never undo it (2026-12-26: 2 of 6 undone before this rule, doc section 3.15).
-- A request that can turn a unit on and waited reads the unit right before each try (`wanted` in `_deliver`): setpoints that
-  take heat_cool along and repairs after 2 s, a mode a caller named after 6 s (`LONG_WAIT`). Not sooner: within the 5 s gap an off that is
-  dated after the call is usually Home Assistant's own (off, then on again).
+- Every POST goes through one last look (`gate` in `_deliver`; `still_wanted` is a required argument of
+  `send_command`, asked after any wait for the rate limit or a new token). It refuses a request whose commands are no
+  longer on the unit's queue (the unit left the account, perhaps to come back under the same serial) or that comes after
+  shutdown; a POST that went out before that touches nothing of the unit's afterwards, and neither does a read made at the
+  last look for such a unit (`_member`). The last look checks this before its read as well as after. Only a request that
+  went out moves the rate limit. Shutdown cancels and waits for every request task and every read after a request
+  (`_read_back_tasks`); a cancel anywhere in `_deliver` goes to one handler (`_stopped`): not out yet (`posted` unset) is
+  refused, out is cut off. A read started for a unit before it left the account is dropped (`_joined` token).
+- Values a call only keeps (`preserve`) are never what it asked for (`asked_for()`): every build of a request takes them
+  out and reads them again from `accepted_state` (`_request_for`), at the last look too, after its read. With kept values a
+  heat_cool request that sets a setpoint must leave a range the unit takes (`_range_problem`); climate.py refuses a
+  one-sided change against the side shown. A plain switch to heat_cool sets none and goes with the unit's pair, as before.
+- A request that waited reads the unit right before each try (`wanted` in `_deliver`): every repair, setpoints the hold
+  released (not with an off: an off never waits for a read), and setpoints that take heat_cool along after 2 s
+  (`LOOK_AFTER`, since the last read); a mode a caller named after 6 s (`LONG_WAIT`). Not sooner: within the 5 s gap an off
+  that is dated after the call is usually Home Assistant's own (off, then on again). A repair goes by that read: no longer
+  called for, the check judges that same read at once (`_judge`, no second GET: a stale report after it would bring the
+  repair back), also with commands waiting: only a repair or read it leaves to do waits for them (after the last resend it ends at once); a failed read counts as a failed check read; a range it would leave that the unit
+  does not take (heat not below cool, out of the profile's limits) ends the check (`settle.invalid_range`).
+- Held setpoints give way to setpoints set elsewhere: a report in heat_cool with a setpoint the held calls set on a value
+  nobody here sent, held or saw in the last 15 minutes drops all of them (`_drop_held_set_elsewhere`, decided in
+  `_note_report`, where every read and push enters, so a later stale report does not bring them back), also once released
+  and out; they stop showing at once (`set_elsewhere`). A setpoint they only keep follows the app instead. Likewise a mode
+  from elsewhere on its way in a read (`watch_copy`) ends any mode check at once, also after the unit confirmed the mode
+  sent, unless it can be the copy of a mode of ours whose request went out (`posted`; a repair at its last look has none):
+  the record names the mode that POST carried (`posted_mode`, `_copy_of`). Power 0 alone is never such a copy.
 - A fan change 25-36 s after a heat_cool setpoint change can bring the older setpoints back (2026-12-26 and 27: 7 of 33;
   0 of 9 at 5 s). A fan change before one does nothing (0 of 30). Only the 180 s check covers it.
 - Update the doc when a new test or log analysis changes any of this.

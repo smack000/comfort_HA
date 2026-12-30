@@ -430,17 +430,17 @@ class UnitCheck:
         """Note the cloud's own copy of the mode command: the mode sent, with the mode
         the unit still has in realValues. Only from a read: a push never says what the
         unit has not taken yet. `started`: when that read did.
-        Returns whether the read shows a newer mode from elsewhere instead."""
+        Returns whether the read shows a newer mode from elsewhere instead: then the
+        check is over, whatever it follows (the caller ends it), also after the unit
+        confirmed the mode sent. What the unit runs in later is that command's, not a
+        late heat_cool one's, even on setpoints that make it look like one."""
         if self.wanted is None or updated_at is None:
             return False
         if self.reads_from is not None and started <= self.reads_from:
             return False
         others = (self.wanted, *AUTO_STAGES, None)
         if self._pending(record) and record.get("operationMode") not in others:
-            # Another mode on its way to the unit is someone's newer command, also on
-            # setpoints that would make it look like the unit's own doing.
-            was, self.back = self.back, False
-            return was
+            return True
         if self.confirmed:
             return False
         if self._pending(record):
@@ -489,10 +489,12 @@ class UnitCheck:
     ) -> bool:
         """Whether the newest record still calls for a repair decided on a read: it
         shows what was lost, and nothing someone set since. If not, the unit is judged
-        again later."""
+        again. A setpoint the repair leaves out may have been set elsewhere: that alone
+        does not stop it (`invalid_range` then checks the range it would leave), but one
+        still on its way to the unit does."""
         real = record.get("realValues")
         if self._pending(record) or (
-            isinstance(real, dict) and any(key in real for key in payload)
+            isinstance(real, dict) and any(key in real for key in (*payload, *SETPOINTS))
         ):
             return False  # A newer command, made elsewhere, is on its way to the unit.
         held = {key: record.get(key) for key in SETPOINTS if key in payload}
@@ -617,6 +619,31 @@ def explicit_setpoints(commands: dict[str, Any], preserve: frozenset[str]) -> di
         for key, value in commands.items()
         if key in SETPOINTS and key not in preserve and _number(value)
     }
+
+
+def invalid_range(
+    values: dict[str, Any], profile: dict[str, Any] | None
+) -> str | None:
+    """Why the setpoints a heat_cool repair would leave on the unit are no range it
+    takes, or None: each within the profile's limits for its side (the climate entity's
+    defaults where the profile has none), in 0.5 C steps, and heat below cool.
+
+    `values`: the repair's setpoints over the unit's newest report. A setpoint the
+    repair leaves out can have been changed elsewhere since the check's read.
+    """
+    profile = profile or {}
+    lows = profile.get("minimumSetPoints") or {}
+    highs = profile.get("maximumSetPoints") or {}
+    for key, side in (("spHeat", "heat"), ("spCool", "cool")):
+        value = values.get(key)
+        if not _number(value):
+            return f"{key} is not known"
+        low, high = lows.get(side, 16.0), highs.get(side, 30.0)
+        if not low <= value <= high or abs(value * 2 - round(value * 2)) > 0.01:
+            return f"{key} {value:g} is not from {low:g} to {high:g} in 0.5 steps"
+    if values["spHeat"] >= values["spCool"]:
+        return f"spHeat {values['spHeat']:g} is not below spCool {values['spCool']:g}"
+    return None
 
 
 def auto_setpoints(record: dict[str, Any]) -> dict[str, Any] | None:
